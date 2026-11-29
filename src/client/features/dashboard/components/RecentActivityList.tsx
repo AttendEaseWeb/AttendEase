@@ -43,7 +43,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
             <motion.div
               variants={item}
               key={record.id}
-              className="flex items-center justify-between p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 hover:bg-m3-sys-light-surface-variant/40 hover:scale-[1.008] transition-all duration-200 transform-gpu"
+              className="flex items-center justify-between p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 hover:bg-m3-sys-light-surface-variant/40 transition-[background-color,border-color] duration-200"
             >
               <div className="flex items-center gap-3">
                 <div

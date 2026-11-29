@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({  activeTab,
         )}
       </AnimatePresence>
       <header
-        className={`pointer-events-auto w-full rounded-b-[2rem] px-4 sm:px-6 py-2.5 transition-all duration-300 backdrop-blur-2xl border-b ${isProfileOpen || isNotificationsOpen ? "bg-transparent border-transparent shadow-none" : "bg-white/90 dark:bg-zinc-900/90 border-zinc-200/90 dark:border-zinc-700/90 shadow-[0_4px_20px_rgb(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.4)]"}`}
+        className={`pointer-events-auto w-full rounded-b-[2rem] px-4 sm:px-6 py-2.5 transition-[background-color,border-color,box-shadow] duration-300 backdrop-blur-2xl border-b ${isProfileOpen || isNotificationsOpen ? "bg-transparent border-transparent shadow-none" : "bg-white/90 dark:bg-zinc-900/90 border-zinc-200/90 dark:border-zinc-700/90 shadow-[0_4px_20px_rgb(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgb(0,0,0,0.4)]"}`}
       >
         <div className="flex items-center justify-between gap-2 sm:gap-4 max-w-7xl mx-auto w-full min-w-0">
           {/* Left Section: Brand / Search */}
@@ -106,13 +106,16 @@ export const Navbar: React.FC<NavbarProps> = ({  activeTab,
             </div>
 
             {/* Responsive Search Bar */}
-            <div className="relative hidden md:block w-36 lg:w-48 xl:w-64 transition-all">
+            <div className="relative hidden md:block w-36 lg:w-48 xl:w-64">
               <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder="Search..."
-                className="w-full pl-9 pr-8 py-1.5 text-body-medium bg-m3-sys-light-surface-variant/40 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface placeholder-m3-sys-light-on-surface-variant dark:placeholder-m3-sys-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary focus:bg-m3-sys-light-surface dark:focus:bg-m3-sys-dark-surface shadow-expressive-sm transition-all"
+                name="search"
+                aria-label="Search"
+                autoComplete="off"
+                placeholder="Search…"
+                className="w-full pl-9 pr-8 py-1.5 text-body-medium bg-m3-sys-light-surface-variant/40 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface placeholder-m3-sys-light-on-surface-variant dark:placeholder-m3-sys-dark-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary focus-visible:bg-m3-sys-light-surface dark:focus-visible:bg-m3-sys-dark-surface shadow-expressive-sm transition-[border-color,box-shadow,background-color]"
               />
               <span className="absolute right-2.5 top-2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-m3-sys-light-surface-variant dark:bg-m3-sys-dark-surface-variant text-m3-sys-light-on-surface-variant font-semibold">
                 /
@@ -136,17 +139,14 @@ export const Navbar: React.FC<NavbarProps> = ({  activeTab,
                   setIsNotificationsOpen(!isNotificationsOpen);
                   setIsProfileOpen(false); // close profile if open
                 }}
-                className="relative p-2 rounded-full text-m3-sys-light-on-surface-variant hover:text-m3-sys-light-on-surface hover:bg-m3-sys-light-surface-variant/60 dark:hover:bg-m3-sys-dark-surface-variant/60 transition-all duration-150 ease-out hover:scale-110 active:scale-90 transform-gpu shrink-0 cursor-pointer"
+                className="relative min-h-11 min-w-11 p-2 rounded-full text-m3-sys-light-on-surface-variant hover:text-m3-sys-light-on-surface hover:bg-m3-sys-light-surface-variant/60 dark:hover:bg-m3-sys-dark-surface-variant/60 transition-[color,background-color] duration-150 ease-out shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
                 title="Notifications"
+                aria-label="Notifications"
+                aria-expanded={isNotificationsOpen}
               >
-                <motion.div
-                  animate={hasNotifications ? { rotate: [0, -15, 15, -15, 15, 0] } : {}}
-                  transition={{ duration: 0.6, delay: 1, repeat: hasNotifications ? Infinity : 0, repeatDelay: 5 }}
-                >
-                  <Bell className="w-4 h-4 shrink-0" />
-                </motion.div>
+                <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
                 {hasNotifications && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-m3-sys-light-error dark:bg-m3-sys-dark-error animate-pulse" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-m3-sys-light-error dark:bg-m3-sys-dark-error" />
                 )}
               </button>
 
@@ -191,10 +191,10 @@ export const Navbar: React.FC<NavbarProps> = ({  activeTab,
 
             {/* Persistent Network Status Indicator */}
             <div
-              className={`flex items-center justify-center gap-1.5 p-1.5 sm:px-3 sm:py-1 rounded-full text-label-medium font-bold border shrink-0 transition-all shadow-sm ${
+              className={`flex items-center justify-center gap-1.5 p-1.5 sm:px-3 sm:py-1 rounded-full text-label-medium font-bold border shrink-0 transition-[background-color,border-color,color] shadow-sm ${
                 isOnline
                   ? "bg-emerald-100 border-emerald-200 text-emerald-800 dark:bg-emerald-900/40 dark:border-emerald-800 dark:text-emerald-300"
-                  : "bg-amber-500 border-amber-600 text-white animate-pulse"
+                  : "bg-amber-500 border-amber-600 text-white"
               }`}
               title={
                 isOnline ? "System Online" : "System Offline (Sync Paused)"
@@ -203,7 +203,7 @@ export const Navbar: React.FC<NavbarProps> = ({  activeTab,
               {isOnline ? (
                 <Wifi className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
               ) : (
-                <WifiOff className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 animate-pulse" />
+                <WifiOff className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
               )}
               <span className="hidden sm:inline">
                 {isOnline ? "Online" : "Offline"}
