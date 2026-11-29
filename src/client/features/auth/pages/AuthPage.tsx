@@ -151,15 +151,27 @@ export const AuthPage: React.FC = () => {
         </div>
 
         {/* Auth Mode Tabs */}
-        <motion.div variants={itemVariants} className="flex bg-expressive-surface p-1.5 rounded-full shadow-sm relative">
+        <motion.div variants={itemVariants} role="tablist" aria-label="Authentication mode" className="flex bg-expressive-surface p-1.5 rounded-full shadow-sm relative">
           {["LOGIN", "REGISTER"].map((m) => {
             const isActive = mode === m;
             return (
               <button
                 key={m}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="auth-form"
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => changeMode(m as "LOGIN" | "REGISTER")}
-                className={`relative flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors ${
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                  event.preventDefault();
+                  const nextMode = mode === "LOGIN" ? "REGISTER" : "LOGIN";
+                  changeMode(nextMode);
+                  document.getElementById(nextMode === "LOGIN" ? "auth-mode-login" : "auth-mode-register")?.focus();
+                }}
+                id={m === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
+                className={`relative min-h-11 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary ${
                   isActive
                     ? "text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary font-medium"
                     : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:text-m3-sys-light-on-surface dark:hover:text-m3-sys-dark-on-surface"
@@ -189,51 +201,45 @@ export const AuthPage: React.FC = () => {
               <span>1-Click Test Login</span>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <motion.button
+              <button
                 type="button"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
                 onClick={() =>
                   handleQuickLogin("student.test@attendease.edu", "STUDENT")
                 }
-                className="px-2 py-3 rounded-[20px] bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container text-label-medium text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm"
+                className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container text-label-medium text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
               >
-                <GraduationCap className="w-5 h-5" />
+                <GraduationCap className="w-5 h-5" aria-hidden="true" />
                 <span className="truncate">Student</span>
-              </motion.button>
-              <motion.button
+              </button>
+              <button
                 type="button"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
                 onClick={() =>
                   handleQuickLogin("instructor.test@attendease.edu", "INSTRUCTOR")
                 }
-                className="px-2 py-3 rounded-[20px] bg-m3-sys-light-tertiary-container dark:bg-m3-sys-dark-tertiary-container text-label-medium text-m3-sys-light-on-tertiary-container dark:text-m3-sys-dark-on-tertiary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm"
+                className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-tertiary-container dark:bg-m3-sys-dark-tertiary-container text-label-medium text-m3-sys-light-on-tertiary-container dark:text-m3-sys-dark-on-tertiary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
               >
-                <UserCheck className="w-5 h-5" />
+                <UserCheck className="w-5 h-5" aria-hidden="true" />
                 <span className="truncate">Instructor</span>
-              </motion.button>
-              <motion.button
+              </button>
+              <button
                 type="button"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
                 onClick={() =>
                   handleQuickLogin("admin.test@attendease.edu", "ADMIN")
                 }
-                className="px-2 py-3 rounded-[20px] bg-m3-sys-light-error-container dark:bg-m3-sys-dark-error-container text-label-medium text-m3-sys-light-on-error-container dark:text-m3-sys-dark-on-error-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm"
+                className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-error-container dark:bg-m3-sys-dark-error-container text-label-medium text-m3-sys-light-on-error-container dark:text-m3-sys-dark-on-error-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
               >
-                <Shield className="w-5 h-5" />
+                <Shield className="w-5 h-5" aria-hidden="true" />
                 <span className="truncate">Admin</span>
-              </motion.button>
+              </button>
             </div>
           </motion.div>
         )}
 
         {/* Main Auth Form */}
-        <motion.form layout variants={itemVariants}
+        <motion.form variants={itemVariants}
+          id="auth-form"
+          role="tabpanel"
+          aria-labelledby={mode === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
           onSubmit={handleSubmit}
           className="p-6 sm:p-8 rounded-[36px] bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-expressive space-y-6"
         >
@@ -256,7 +262,8 @@ export const AuthPage: React.FC = () => {
                     key={r.id}
                     type="button"
                     onClick={() => setRole(r.id as UserRole)}
-                    className={`relative p-2 rounded-2xl text-label-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 ${
+                    aria-pressed={isActive}
+                    className={`relative min-h-11 p-2 rounded-2xl text-label-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary ${
                       isActive
                         ? "text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container font-medium"
                         : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/30 dark:hover:bg-m3-sys-dark-surface-variant/30"
@@ -269,7 +276,7 @@ export const AuthPage: React.FC = () => {
                         transition={{ type: "spring", stiffness: 400, damping: 30 }}
                       />
                     )}
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{r.label}</span>
                   </button>
                 );
@@ -296,6 +303,8 @@ export const AuthPage: React.FC = () => {
                 <div className="space-y-6 pt-2">
                   <Input
                     label="Full Name"
+                    name="name"
+                    autoComplete="name"
                     placeholder="e.g. Alex Morgan"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -304,13 +313,16 @@ export const AuthPage: React.FC = () => {
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5 flex flex-col">
-                      <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+                      <label htmlFor="gender" className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
                         Gender
                       </label>
                       <select
+                        id="gender"
+                        name="gender"
+                        autoComplete="sex"
                         value={gender}
                         onChange={(e) => setGender(e.target.value as "MALE" | "FEMALE")}
-                        className="w-full px-3 py-2 text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary"
+                        className="min-h-11 w-full px-3 py-2 text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
                       >
                         <option value="MALE">Male</option>
                         <option value="FEMALE">Female</option>
@@ -319,6 +331,9 @@ export const AuthPage: React.FC = () => {
                                         {role === "STUDENT" && (
                       <Input
                         label="Learner Reference Number (LRN)"
+                        name="studentId"
+                        autoComplete="off"
+                        spellCheck={false}
                         placeholder="ST-2026-1234"
                         value={studentId}
                         onChange={(e) => setStudentId(e.target.value)}
@@ -341,7 +356,10 @@ export const AuthPage: React.FC = () => {
                 <div className="space-y-6 pt-2">
                   <Input
                     label="Email Address"
+                    name="email"
                     type="email"
+                    autoComplete={mode === "LOGIN" ? "username" : "email"}
+                    spellCheck={false}
                     placeholder="you@attendease.edu"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -350,7 +368,10 @@ export const AuthPage: React.FC = () => {
                   />
                   <Input
                     label="Password"
+                    name="password"
                     type="password"
+                    autoComplete={mode === "LOGIN" ? "current-password" : "new-password"}
+                    spellCheck={false}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -373,8 +394,11 @@ export const AuthPage: React.FC = () => {
                 <div className="space-y-6 pt-2">
                   <Input
                     label="Learner Reference Number (LRN)"
+                    name="studentId"
                     type="text"
-                    placeholder="e.g. 123456789012"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="e.g. 123456789012…"
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     icon={<UserIcon className="w-4 h-4 text-slate-400" />}
@@ -395,7 +419,7 @@ export const AuthPage: React.FC = () => {
                 ? "Sign In to Portal"
                 : "Create AttendEase Account"}
             </span>
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </Button>
         </motion.form>
 

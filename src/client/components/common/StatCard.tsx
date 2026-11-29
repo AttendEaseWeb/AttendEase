@@ -50,14 +50,14 @@ export const StatCard: React.FC<StatCardProps> = ({
   return (
     <div
       id={id}
-      className="bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-[28px] p-5 shadow-expressive-sm hover:shadow-expressive hover:-translate-y-1 transition-all duration-200 transform-gpu group"
+      className="bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-[28px] p-5 shadow-expressive-sm hover:shadow-expressive transition-[border-color,box-shadow] duration-200"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-title-small font-semibold text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant truncate">
           {title}
         </span>
         <div
-          className={`p-2.5 rounded-2xl border ${colorBg[color]} shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 transform-gpu`}
+          className={`p-2.5 rounded-2xl border ${colorBg[color]} shrink-0`}
         >
           {icon}
         </div>

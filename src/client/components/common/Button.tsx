@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium transition-all duration-150 ease-out active:scale-[0.97] hover:scale-[1.02] transform-gpu focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
+    "inline-flex min-h-11 items-center justify-center font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
 
   const sizeStyles = {
     sm: "px-4 py-1.5 text-sm gap-1.5",
@@ -61,6 +61,7 @@ export const Button: React.FC<ButtonProps> = ({
           className="animate-spin -ml-1 mr-2 h-4 w-4 text-current"
           fill="none"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <circle
             className="opacity-25"
@@ -77,7 +78,7 @@ export const Button: React.FC<ButtonProps> = ({
           />
         </svg>
       ) : icon ? (
-        <span className="shrink-0">{icon}</span>
+        <span className="shrink-0" aria-hidden="true">{icon}</span>
       ) : null}
       {children}
     </button>

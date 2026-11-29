@@ -98,14 +98,8 @@ function MainLayout() {
       <div
         id="main-scroll-container"
         className="flex-1 overflow-y-auto min-w-0 flex flex-col"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0px, black 80px, black calc(100% - 120px), transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0px, black 80px, black calc(100% - 120px), transparent 100%)",
-        }}
       >
-        <main className="flex-1 p-3.5 sm:p-6 pt-24 sm:pt-28 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-[calc(10rem+env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 p-4 sm:p-6 pt-24 sm:pt-28 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-[calc(10rem+env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto min-w-0 overflow-x-hidden">
           <ScheduleNotice />
           <AnimatePresence mode="wait">
             <motion.div
