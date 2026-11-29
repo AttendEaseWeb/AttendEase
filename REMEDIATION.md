@@ -109,8 +109,9 @@ This document records what was fixed, what was verified, and what remains for th
 | `npm audit` | All fixable advisories resolved; `xlsx@0.18.5` remains the only known high-severity dependency issue and has no upstream npm fix |
 | Lighthouse warm run | Performance 100, Accessibility 86, Best Practices 100, SEO 82 |
 | Render logs | Observed Supabase connectivity falling back to in-memory storage |
-| Supabase project | `oizcqembqtpdecnchkav`, `ACTIVE_HEALTHY`; `select 1` succeeds; no public application tables, migrations, or policies are present |
-| Website → Supabase | Correct API URL and enabled publishable key reached Supabase; website currently falls back to memory because `public.users`, `public.class_sections`, `public.class_sessions`, and `public.attendance_records` are missing |
+| Supabase project | `oizcqembqtpdecnchkav`, `ACTIVE_HEALTHY`; `select 1` succeeds |
+| Website → Supabase | Correct API URL and enabled publishable key reached Supabase; initial schema is applied, but the deployed `main` app must be updated/restarted to use it |
+| Schema migration | `supabase/migrations/20261129220000_attendease_initial_schema.sql` creates `users`, `class_sections`, `class_sessions`, `attendance_records`, and `excuses`; `supabase/migrations/20261129223500_attendease_normalize_jsonb_inputs.sql` accepts legacy JSON-string inputs |
 
 ---
 
@@ -150,20 +151,29 @@ Set `REGISTRATION_SECRET` in Render if provisioning trusted instructor/admin acc
 
 ### 4.3 Fix Supabase configuration, schema, and RLS
 
-Render logs show Supabase connectivity falling back to in-memory storage.
+The Supabase URL and public key reach the project. The initial application schema is now committed in `supabase/migrations/` and applied to `oizcqembqtpdecnchkav`. It includes exact app-compatible camelCase columns, foreign keys, uniqueness/check constraints, JSONB arrays/objects, excuse persistence, indexes, and cascade behavior for deleted classes/sessions/students. `excuses` now has a repository method and uses `public.excuses` when Supabase is configured.
 
-Required:
+A transactional schema check inserted and read a user, class, session, attendance record, and excuse in every table, verified JSONB values, and rolled back without leaving test rows. Legacy JSON-string inputs are normalized to native JSONB. The in-memory store remains only a network/offline fallback; it is not durable.
 
-- set the Supabase project URL and credentials in Render;
-- verify network access from Render to Supabase;
-- document or commit the actual schema;
-- create tables, constraints, indexes, and foreign keys;
-- define cascade behavior for deleted users/classes;
-- enable and test Row Level Security;
-- add migrations and a seed strategy;
-- configure backups.
+Still required before production:
 
-Without this, data can still disappear after restarts.
+- deploy/restart the updated app and verify application-level `POST`/`GET` plus restart persistence against real Supabase credentials;
+- replace the current public-key, no-auth model with real server-side authentication;
+- use a server-only secret/service-role key for trusted backend access, not `VITE_SUPABASE_ANON_KEY`;
+- **enable Row Level Security on all five tables and add least-privilege policies**; currently Supabase reports `rls_disabled_in_public` for every table. Do not enable RLS without also adding working policies;
+- review cascade behavior for sensitive records, add a seed strategy if needed, and configure backups.
+
+**Security warning:** RLS is disabled on `public.users`, `public.class_sections`, `public.class_sessions`, `public.attendance_records`, and `public.excuses`. Anyone with the public/publishable key may be able to read or modify data. The migration does not auto-enable RLS. Owner action required after choosing the auth model; possible starting point, not a complete policy set:
+
+```sql
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.class_sections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.class_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.attendance_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.excuses ENABLE ROW LEVEL SECURITY;
+```
+
+Then add explicit policies for the trusted backend and intended `authenticated` users.
 
 ---
 
@@ -236,7 +246,7 @@ The repository contains `render.yaml`, but the existing service may not be Bluep
 
 ### 4.7 Move sensitive evidence uploads out of JSON/memory
 
-Excuse evidence photos are currently Base64 in JSON and may only exist in process memory.
+Excuse evidence photos are currently Base64 in JSON and, with the new schema, stored in `public.excuses."evidenceDataUrl"`; in-memory mode remains a fallback.
 
 Choose and configure persistent storage, for example:
 
