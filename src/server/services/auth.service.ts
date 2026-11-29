@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import {
   LoginRequest,
   RegisterRequest,
@@ -5,80 +6,69 @@ import {
   UserRole,
 } from "../../shared/types/auth";
 import { dbStore } from "../db/store";
+import { HttpError } from "../middleware/errorHandler";
 
-export class AuthService {
-  static async login(req: LoginRequest): Promise<AuthResponse> {
-    let user;
-    if (req.lrn) {
-      user = await dbStore.getUserByStudentId(req.lrn);
-      if (!user) throw new Error("Invalid LRN or student not found");
-    } else if (req.email) {
-      user = await dbStore.getUserByEmail(req.email);
-    }
-
-    if (!user && req.email) {
-      // Auto register for seamless testing if role provided
-      const role: UserRole = req.role || "STUDENT";
-      const name = req.email.split("@")[0].replace(".", " ");
-      const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
-
-      user = await dbStore.addUser({
-        id: `u-${Date.now()}`,
-        email: req.email,
-        name: capitalizedName,
-        role,
-        studentId:
-          role === "STUDENT"
-            ? `ST-2026-${Math.floor(1000 + Math.random() * 9000)}`
-            : undefined,
-        createdAt: new Date().toISOString(),
-      });
-    }
-
-    const tokenPayload = {
+function createToken(user: {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+}): string {
+  // This is an identifier payload, not yet an enforced credential. The API still
+  // needs server-side auth middleware before it can be considered secure.
+  return Buffer.from(
+    JSON.stringify({
       id: user.id,
       email: user.email,
       name: user.name,
       role: user.role,
-    };
+      issuedAt: new Date().toISOString(),
+    }),
+  ).toString("base64");
+}
 
-    const token = Buffer.from(JSON.stringify(tokenPayload)).toString("base64");
+export class AuthService {
+  static async login(req: LoginRequest): Promise<AuthResponse> {
+    let user;
 
-    return {
-      user,
-      token,
-    };
+    if (req.lrn) {
+      user = await dbStore.getUserByStudentId(req.lrn);
+      if (!user) {
+        throw new HttpError(401, "Invalid LRN or student not found");
+      }
+    } else if (req.email) {
+      user = await dbStore.getUserByEmail(req.email);
+      if (!user) {
+        throw new HttpError(401, "Invalid email or user not found");
+      }
+    } else {
+      throw new HttpError(400, "Email or LRN is required");
+    }
+
+    return { user, token: createToken(user) };
   }
 
   static async register(req: RegisterRequest): Promise<AuthResponse> {
-    const existing = await dbStore.getUserByEmail(req.email);
+    const email = req.email.trim().toLowerCase();
+    const existing = await dbStore.getUserByEmail(email);
     if (existing) {
-      throw new Error("User with this email already exists");
+      throw new HttpError(409, "User with this email already exists");
     }
 
     const user = await dbStore.addUser({
-      id: `u-${Date.now()}`,
+      id: `u-${crypto.randomUUID()}`,
       name: req.name,
-      email: req.email,
+      email,
       role: req.role,
       gender: req.gender,
       studentId:
         req.studentId ||
         (req.role === "STUDENT"
-          ? `ST-2026-${Math.floor(1000 + Math.random() * 9000)}`
+          ? `ST-2026-${crypto.randomInt(1000, 10000)}`
           : undefined),
       createdAt: new Date().toISOString(),
     });
 
-    const tokenPayload = {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    };
-
-    const token = Buffer.from(JSON.stringify(tokenPayload)).toString("base64");
-
-    return { user, token };
+    return { user, token: createToken(user) };
   }
 }

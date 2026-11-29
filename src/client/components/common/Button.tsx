@@ -2,7 +2,7 @@ import React from "react";
 import { triggerHaptic } from "../../utils/haptics";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "danger" | "ghost";
+  variant?: "primary" | "secondary" | "tonal" | "outline" | "danger" | "ghost";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
   icon?: React.ReactNode;
@@ -33,6 +33,8 @@ export const Button: React.FC<ButtonProps> = ({
       "bg-m3-sys-light-primary hover:bg-m3-sys-light-primary/90 text-m3-sys-light-on-primary dark:bg-m3-sys-dark-primary dark:hover:bg-m3-sys-dark-primary/90 dark:text-m3-sys-dark-on-primary shadow-sm hover:shadow focus:ring-m3-sys-light-primary",
     secondary:
       "bg-m3-sys-light-secondary-container hover:bg-m3-sys-light-secondary-container/80 text-m3-sys-light-on-secondary-container dark:bg-m3-sys-dark-secondary-container dark:hover:bg-m3-sys-dark-secondary-container/80 dark:text-m3-sys-dark-on-secondary-container focus:ring-m3-sys-light-secondary",
+    tonal:
+      "bg-m3-sys-light-primary-container hover:bg-m3-sys-light-primary-container/80 text-m3-sys-light-on-primary-container dark:bg-m3-sys-dark-primary-container dark:hover:bg-m3-sys-dark-primary-container/80 dark:text-m3-sys-dark-on-primary-container focus:ring-m3-sys-light-primary",
     outline:
       "border border-m3-sys-light-outline dark:border-m3-sys-dark-outline hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50 text-m3-sys-light-primary dark:text-m3-sys-dark-primary focus:ring-m3-sys-light-primary",
     danger:

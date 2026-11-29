@@ -7,6 +7,47 @@ import {
   AttendanceStatus,
 } from "../../shared/types/attendance";
 import { dbStore } from "../db/store";
+import { HttpError } from "../middleware/errorHandler";
+
+const ATTENDANCE_STATUSES: AttendanceStatus[] = [
+  "PRESENT",
+  "LATE",
+  "ABSENT",
+  "EXCUSED",
+];
+
+function requireId(value: unknown, field: string): string {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new HttpError(400, `${field} is required`);
+  }
+  return value.trim();
+}
+
+function calculateDistanceMeters(
+  first: { latitude: number; longitude: number },
+  second: { latitude: number; longitude: number },
+): number {
+  const earthRadiusMeters = 6_371_000;
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = toRadians(second.latitude - first.latitude);
+  const longitudeDelta = toRadians(second.longitude - first.longitude);
+  const squaredHalfChordLength =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(toRadians(first.latitude)) *
+      Math.cos(toRadians(second.latitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  const centralAngle =
+    2 * Math.atan2(Math.sqrt(squaredHalfChordLength), Math.sqrt(1 - squaredHalfChordLength));
+  return earthRadiusMeters * centralAngle;
+}
+
+function validateCoordinate(value: unknown, field: string): number {
+  const coordinate = Number(value);
+  if (!Number.isFinite(coordinate)) {
+    throw new HttpError(400, `${field} must be a number`);
+  }
+  return coordinate;
+}
 
 export class AttendanceService {
   static async getAllAttendance(): Promise<AttendanceRecord[]> {
@@ -26,22 +67,57 @@ export class AttendanceService {
   }
 
   static async checkIn(req: CheckInRequest): Promise<AttendanceRecord> {
-    const session = await dbStore.getSessionById(req.sessionId);
-    if (!session) {
-      throw new Error("Active session not found");
+    const sessionId = requireId(req.sessionId, "Session ID");
+    const studentId = requireId(req.studentId, "Student ID");
+
+    const session = await dbStore.getSessionById(sessionId);
+    if (!session) throw new HttpError(404, "Active session not found");
+    if (session.status !== "ACTIVE") {
+      throw new HttpError(409, "This session is not active");
     }
 
-    const student = await dbStore.getUserById(req.studentId);
-    if (!student) {
-      throw new Error("Student user record not found");
+    const student = await dbStore.getUserById(studentId);
+    if (!student) throw new HttpError(404, "Student user record not found");
+
+    const cls = await dbStore.getClassById(session.classId);
+    if (!cls) throw new HttpError(404, "Class section not found");
+    if (!cls.enrolledStudentIds.includes(student.id)) {
+      throw new HttpError(403, "Student is not enrolled in this class section");
     }
 
-    let status: AttendanceStatus = "PRESENT";
+    let verifiedLocation: AttendanceRecord["verifiedLocation"];
+    if (session.allowGeofence) {
+      if (
+        typeof session.latitude !== "number" ||
+        typeof session.longitude !== "number" ||
+        typeof session.radiusMeters !== "number"
+      ) {
+        throw new HttpError(503, "Session geofence is not configured");
+      }
+
+      const latitude = validateCoordinate(req.latitude, "Latitude");
+      const longitude = validateCoordinate(req.longitude, "Longitude");
+      const distance = calculateDistanceMeters(
+        { latitude: session.latitude, longitude: session.longitude },
+        { latitude, longitude },
+      );
+
+      if (distance > session.radiusMeters) {
+        throw new HttpError(403, "Student is outside the session geofence");
+      }
+
+      verifiedLocation = {
+        latitude,
+        longitude,
+        distanceMeters: Math.round(distance),
+      };
+    }
+
     const record: AttendanceRecord = {
-      id: `att-${Date.now()}`,
+      id: `att-${crypto.randomUUID()}`,
       sessionId: session.id,
       classId: session.classId,
-      classCode: session.classCode,
+      classCode: session.classCode || "",
       sectionName: session.sectionName,
       subject: session.subject,
       gradeLevel: session.gradeLevel,
@@ -49,23 +125,12 @@ export class AttendanceService {
       studentId: student.id,
       studentName: student.name,
       studentEmail: student.email,
-      studentNumber: student.studentId || "ST-2026-99",
+      studentNumber: student.studentId,
       checkInTime: new Date().toISOString(),
-      status,
+      status: "PRESENT",
       method: "GEO_CHECKIN",
-      verifiedLocation:
-        req.latitude && req.longitude
-          ? {
-              latitude: req.latitude,
-              longitude: req.longitude,
-              distanceMeters: 12,
-            }
-          : undefined,
-      notes: "Verified live class check-in",
-      // Backward compatibility aliases
-      courseId: session.classId,
-      courseCode: session.classCode,
-      courseTitle: session.sectionName,
+      verifiedLocation,
+      notes: "Live class check-in",
     };
 
     return await dbStore.addAttendanceRecord(record);
@@ -77,26 +142,35 @@ export class AttendanceService {
     status: AttendanceStatus;
     notes?: string;
   }): Promise<AttendanceRecord> {
-    const session = await dbStore.getSessionById(data.sessionId);
-    if (!session) throw new Error("Session not found");
+    const sessionId = requireId(data.sessionId, "Session ID");
+    const studentId = requireId(data.studentId, "Student ID");
+    if (!ATTENDANCE_STATUSES.includes(data.status)) {
+      throw new HttpError(400, "Invalid attendance status");
+    }
 
-    const student = await dbStore.getUserById(data.studentId);
-    if (!student) throw new Error("Student not found");
+    const session = await dbStore.getSessionById(sessionId);
+    if (!session) throw new HttpError(404, "Session not found");
 
-    // Check if there is an existing record to prevent duplicate email notifications
-    const existingRecords = await dbStore.getAttendanceBySessionId(
-      data.sessionId,
-    );
+    const student = await dbStore.getUserById(studentId);
+    if (!student) throw new HttpError(404, "Student not found");
+
+    const cls = await dbStore.getClassById(session.classId);
+    if (!cls) throw new HttpError(404, "Class section not found");
+    if (!cls.enrolledStudentIds.includes(student.id)) {
+      throw new HttpError(403, "Student is not enrolled in this class section");
+    }
+
+    const existingRecords = await dbStore.getAttendanceBySessionId(sessionId);
     const existingRecord = existingRecords.find(
-      (r) => r.studentId === data.studentId,
+      (record) => record.studentId === student.id,
     );
     const wasAlreadyAbsent = existingRecord?.status === "ABSENT";
 
     const record: AttendanceRecord = {
-      id: `att-${Date.now()}`,
+      id: existingRecord?.id || `att-${crypto.randomUUID()}`,
       sessionId: session.id,
       classId: session.classId,
-      classCode: session.classCode,
+      classCode: session.classCode || "",
       sectionName: session.sectionName,
       subject: session.subject,
       gradeLevel: session.gradeLevel,
@@ -104,63 +178,74 @@ export class AttendanceService {
       studentId: student.id,
       studentName: student.name,
       studentEmail: student.email,
-      studentNumber: student.studentId || "ST-2026-99",
-      checkInTime: new Date().toISOString(),
+      studentNumber: student.studentId,
+      checkInTime: existingRecord?.checkInTime || new Date().toISOString(),
       status: data.status,
       method: "MANUAL_ENTRY",
-      notes: data.notes || "Manual override by Instructor/Admin",
-      // Backward compatibility aliases
-      courseId: session.classId,
-      courseCode: session.classCode,
-      courseTitle: session.sectionName,
+      notes: data.notes || "Manual entry",
     };
 
     const savedRecord = await dbStore.addAttendanceRecord(record);
 
-    // Send email notification if marked ABSENT and wasn't already ABSENT
     if (data.status === "ABSENT" && !wasAlreadyAbsent && student.parentEmail) {
-      // We don't await this so it doesn't block the request or fail the attendance record if email fails
       EmailService.sendParentNotification(
         student.parentEmail,
         student.name,
         savedRecord,
-      ).catch((err) => {
-        console.error("Non-fatal error sending email in background:", err);
+      ).catch((error) => {
+        console.error("Non-fatal email delivery error:", error);
       });
 
-      // Also send a Push Notification!
       OneSignalService.sendAbsencePushNotification(
         student.parentEmail,
         student.name,
         savedRecord,
-      ).catch((err) => {
-        console.error(
-          "Non-fatal error sending push notification in background:",
-          err,
-        );
+      ).catch((error) => {
+        console.error("Non-fatal push delivery error:", error);
       });
     }
 
     return savedRecord;
   }
 
-  
-  static async submitJustification(data: { recordId: string; justification: string }): Promise<AttendanceRecord> {
-    const record = await dbStore.getAttendanceRecordById(data.recordId);
-    if (!record) throw new Error("Record not found");
-    record.justification = data.justification;
-    record.justificationStatus = "PENDING";
-    return await dbStore.updateAttendanceRecord(record.id, record);
+  static async submitJustification(data: {
+    recordId: string;
+    justification: string;
+  }): Promise<AttendanceRecord> {
+    const recordId = requireId(data.recordId, "Record ID");
+    const justification = requireId(data.justification, "Justification");
+    const record = await dbStore.getAttendanceRecordById(recordId);
+    if (!record) throw new HttpError(404, "Record not found");
+
+    const updated = await dbStore.updateAttendanceRecord(record.id, {
+      justification,
+      justificationStatus: "PENDING",
+    });
+    if (!updated) throw new HttpError(404, "Record not found");
+    return updated;
   }
 
-  static async resolveJustification(data: { recordId: string; status: "APPROVED" | "REJECTED" }): Promise<AttendanceRecord> {
-    const record = await dbStore.getAttendanceRecordById(data.recordId);
-    if (!record) throw new Error("Record not found");
-    record.justificationStatus = data.status;
-    if (data.status === "APPROVED") {
-      record.status = "EXCUSED";
+  static async resolveJustification(data: {
+    recordId: string;
+    status: "APPROVED" | "REJECTED";
+  }): Promise<AttendanceRecord> {
+    const recordId = requireId(data.recordId, "Record ID");
+    if (data.status !== "APPROVED" && data.status !== "REJECTED") {
+      throw new HttpError(400, "Invalid justification status");
     }
-    return await dbStore.updateAttendanceRecord(record.id, record);
+
+    const record = await dbStore.getAttendanceRecordById(recordId);
+    if (!record) throw new HttpError(404, "Record not found");
+    if (record.justificationStatus !== "PENDING") {
+      throw new HttpError(409, "This justification has already been resolved");
+    }
+
+    const updated = await dbStore.updateAttendanceRecord(record.id, {
+      justificationStatus: data.status,
+      ...(data.status === "APPROVED" ? { status: "EXCUSED" } : {}),
+    });
+    if (!updated) throw new HttpError(404, "Record not found");
+    return updated;
   }
 
   static async getStats(studentId?: string): Promise<AttendanceStats> {

@@ -25,7 +25,7 @@ export interface ClassSection {
   room?: string;
 }
 
-type SessionStatus = "UPCOMING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+export type SessionStatus = "UPCOMING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
 
 export interface ClassSession {
   id: string;

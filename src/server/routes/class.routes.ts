@@ -1,13 +1,12 @@
 import { Router } from "express";
 import { ClassService } from "../services/class.service";
+import { dbStore } from "../db/store";
 
 export const classRouter = Router();
 
-// Classes / Class Sections
 classRouter.get("/classes", async (_req, res, next) => {
   try {
-    const classes = await ClassService.getAllClasses();
-    res.json(classes);
+    res.json(await ClassService.getAllClasses());
   } catch (err) {
     next(err);
   }
@@ -25,8 +24,7 @@ classRouter.get("/classes/:id", async (req, res, next) => {
 
 classRouter.post("/classes", async (req, res, next) => {
   try {
-    const cls = await ClassService.createClass(req.body);
-    res.status(201).json(cls);
+    res.status(201).json(await ClassService.createClass(req.body));
   } catch (err) {
     next(err);
   }
@@ -34,8 +32,7 @@ classRouter.post("/classes", async (req, res, next) => {
 
 classRouter.put("/classes/:id", async (req, res, next) => {
   try {
-    const cls = await ClassService.updateClass(req.params.id, req.body);
-    res.json(cls);
+    res.json(await ClassService.updateClass(req.params.id, req.body));
   } catch (err) {
     next(err);
   }
@@ -43,19 +40,18 @@ classRouter.put("/classes/:id", async (req, res, next) => {
 
 classRouter.delete("/classes/:id", async (req, res, next) => {
   try {
-    const success = await ClassService.deleteClass(req.params.id);
-    res.json({ success });
+    await ClassService.deleteClass(req.params.id);
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }
 });
 
-// Student Enrollment Endpoints
 classRouter.post("/classes/:id/enroll", async (req, res, next) => {
   try {
-    const { studentId } = req.body;
-    const cls = await ClassService.enrollStudent(req.params.id, studentId);
-    res.json(cls);
+    res.json(
+      await ClassService.enrollStudent(req.params.id, req.body.studentId),
+    );
   } catch (err) {
     next(err);
   }
@@ -63,9 +59,9 @@ classRouter.post("/classes/:id/enroll", async (req, res, next) => {
 
 classRouter.post("/classes/:id/unenroll", async (req, res, next) => {
   try {
-    const { studentId } = req.body;
-    const cls = await ClassService.removeStudent(req.params.id, studentId);
-    res.json(cls);
+    res.json(
+      await ClassService.removeStudent(req.params.id, req.body.studentId),
+    );
   } catch (err) {
     next(err);
   }
@@ -73,22 +69,17 @@ classRouter.post("/classes/:id/unenroll", async (req, res, next) => {
 
 classRouter.put("/classes/:id/students", async (req, res, next) => {
   try {
-    const { studentIds } = req.body;
-    const cls = await ClassService.updateClassStudents(
-      req.params.id,
-      studentIds || [],
+    res.json(
+      await ClassService.updateClassStudents(req.params.id, req.body.studentIds),
     );
-    res.json(cls);
   } catch (err) {
     next(err);
   }
 });
 
-// Class Active Sessions
 classRouter.get("/sessions", async (_req, res, next) => {
   try {
-    const sessions = await ClassService.getAllSessions();
-    res.json(sessions);
+    res.json(await ClassService.getAllSessions());
   } catch (err) {
     next(err);
   }
@@ -106,10 +97,10 @@ classRouter.get("/sessions/:id", async (req, res, next) => {
 
 classRouter.post("/sessions", async (req, res, next) => {
   try {
-    const session = await ClassService.createSession(req.body);
-    res.status(201).json(session);
+    res.status(201).json(await ClassService.createSession(req.body));
   } catch (err) {
     next(err);
   }
 });
 
+export default classRouter;

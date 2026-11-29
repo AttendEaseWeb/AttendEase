@@ -2,7 +2,15 @@ import React from "react";
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?: "emerald" | "amber" | "rose" | "indigo" | "slate" | "purple";
+  variant?:
+    | "emerald"
+    | "amber"
+    | "rose"
+    | "indigo"
+    | "slate"
+    | "purple"
+    | "success"
+    | "primary";
   size?: "sm" | "md";
   className?: string;
 }
@@ -25,6 +33,8 @@ export const Badge: React.FC<BadgeProps> = ({
       "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700",
     purple:
       "bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800",
+    success: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
+    primary: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800",
   };
 
   const sizeStyles = {

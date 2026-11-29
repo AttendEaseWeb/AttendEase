@@ -41,11 +41,16 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <NotificationContext.Provider value={contextValue}>
       {children}
-      <div className="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-md w-full px-4 transform-gpu">
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        className="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-md w-full px-4 transform-gpu"
+      >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
+              role={toast.type === "error" ? "alert" : "status"}
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -71,7 +76,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 <span>{toast.message}</span>
               </div>
               <button
+                type="button"
                 onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss notification"
                 className="ml-3 text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />

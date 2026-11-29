@@ -7,6 +7,8 @@ export interface CardProps {
   subtitle?: string;
   action?: React.ReactNode;
   id?: string;
+  variant?: "filled" | "outlined";
+  hoverable?: boolean;
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -16,11 +18,19 @@ export const Card: React.FC<CardProps> = ({
   subtitle,
   action,
   id,
+  variant = "filled",
+  hoverable = false,
 }) => {
   return (
     <div
       id={id}
-      className={`bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-[28px] shadow-expressive-sm p-6 transition-all duration-200 ${className}`}
+      className={`${
+        variant === "outlined"
+          ? "bg-transparent border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40"
+          : "bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30"
+      } rounded-[28px] shadow-expressive-sm p-6 transition-all duration-200 ${
+        hoverable ? "hover:shadow-expressive hover:-translate-y-1" : ""
+      } ${className}`}
     >
       {(title || action) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-4 border-b border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20 gap-3">
