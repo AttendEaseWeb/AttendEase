@@ -17,7 +17,7 @@
   "dependencies": {
     "@emailjs/nodejs": "^5.0.2",
     "@supabase/supabase-js": "^2.112.4",
-    "express": "^4.21.2",
+    "express": "^4.22.3",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
     "lucide-react": "^0.546.0",
