@@ -42,9 +42,8 @@ This document records what was fixed, what was verified, and what remains for th
 
 ### 2.2 Auth safety
 
-- Removed the client-side fake login fallback that could create a local admin session.
 - Removed local role switching.
-- Removed the exposed one-click demo login UI.
+- Restored one-click quick login and fake local login fallback only for testing, gated by `VITE_ENABLE_DEMO_LOGINS=true` and `VITE_ENABLE_FAKE_LOGIN_FALLBACK=true`.
 - Stopped automatic account creation during login.
 - Blocked public self-registration for `INSTRUCTOR` and `ADMIN`.
 - Blocked `/api/sync` from minting privileged roles.
@@ -110,6 +109,8 @@ This document records what was fixed, what was verified, and what remains for th
 | `npm audit` | All fixable advisories resolved; `xlsx@0.18.5` remains the only known high-severity dependency issue and has no upstream npm fix |
 | Lighthouse warm run | Performance 100, Accessibility 86, Best Practices 100, SEO 82 |
 | Render logs | Observed Supabase connectivity falling back to in-memory storage |
+| Supabase project | `oizcqembqtpdecnchkav`, `ACTIVE_HEALTHY`; `select 1` succeeds; no public application tables, migrations, or policies are present |
+| Website → Supabase | Correct API URL and enabled publishable key reached Supabase; website currently falls back to memory because `public.users`, `public.class_sections`, `public.class_sessions`, and `public.attendance_records` are missing |
 
 ---
 
@@ -215,7 +216,7 @@ The following were configured through Render:
 - `CORS_ALLOWED_ORIGINS=https://attendease-nusg.onrender.com`
 - `JSON_BODY_LIMIT=8mb`
 - `DISABLE_HMR=false`
-- `VITE_ENABLE_DEMO_LOGINS=false`
+- `VITE_ENABLE_DEMO_LOGINS=true` while testing; set it to `false` in production
 
 ---
 
