@@ -7,8 +7,6 @@ html, body, #root {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
   background-color: var(--color-m3-sys-light-surface, #fffbfe);
 }
 @media (prefers-color-scheme: dark) {
@@ -150,7 +148,7 @@ html, body, #root {
   }
 
   .m3-card {
-    @apply bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl rounded-[28px] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 transition-all duration-300;
+    @apply bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl rounded-[28px] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 transition-[border-color,box-shadow,transform] duration-300;
   }
   .m3-card-hover {
     @apply hover:border-m3-sys-light-primary/40 dark:hover:border-m3-sys-dark-primary/40 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)];
@@ -170,15 +168,6 @@ html, body, #root {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-/* Hide scrollbars globally to remove the scroll progress indicator on the right */
-
-
-::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
 }
 
 body {
