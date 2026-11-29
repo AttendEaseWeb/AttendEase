@@ -65,10 +65,10 @@ export interface AttendanceStats {
 export interface ExcuseRequest {
   id: string;
   studentId: string;
-  studentName: string;
+  studentName?: string;
   classId: string;
-  className: string;
-  instructorId: string;
+  className?: string;
+  instructorId?: string;
   reason: string;
   evidenceDataUrl?: string; // base64
   status: "PENDING" | "APPROVED" | "REJECTED";

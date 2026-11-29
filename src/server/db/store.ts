@@ -234,8 +234,8 @@ class DataStore {
       try {
         const insertData = {
           ...cls,
-          subjects: JSON.stringify(cls.subjects || []),
-          enrolledStudentIds: JSON.stringify(cls.enrolledStudentIds || []),
+          subjects: cls.subjects || [],
+          enrolledStudentIds: cls.enrolledStudentIds || [],
         };
         const { data, error } = await supabase!
           .from("class_sections")
@@ -259,12 +259,6 @@ class DataStore {
     if (this.canUseSupabase()) {
       try {
         const updateData = { ...updates };
-        if (updateData.subjects)
-          updateData.subjects = JSON.stringify(updateData.subjects) as any;
-        if (updateData.enrolledStudentIds)
-          updateData.enrolledStudentIds = JSON.stringify(
-            updateData.enrolledStudentIds,
-          ) as any;
         const { data, error } = await supabase!
           .from("class_sections")
           .update(updateData)
@@ -513,7 +507,7 @@ class DataStore {
       try {
         const insertData = {
           ...record,
-          verifiedLocation: JSON.stringify(record.verifiedLocation || {}),
+          verifiedLocation: record.verifiedLocation || null,
         };
         const { data: existing, error: existingErr } = await supabase!
           .from("attendance_records")
@@ -584,10 +578,6 @@ class DataStore {
     if (this.canUseSupabase()) {
       try {
         const updateData = { ...updates };
-        if (updateData.verifiedLocation)
-          updateData.verifiedLocation = JSON.stringify(
-            updateData.verifiedLocation,
-          ) as any;
         const { data, error } = await supabase!
           .from("attendance_records")
           .update(updateData)
@@ -670,28 +660,135 @@ class DataStore {
 
   // Excuse Request Methods
   async getExcuseRequestsByClass(classId: string): Promise<ExcuseRequest[]> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .select("*")
+          .eq("classId", classId)
+          .order("createdAt", { ascending: false });
+        if (!error && data) return data as ExcuseRequest[];
+        if (error) this.handleSupabaseError("getExcuseRequestsByClass", error);
+      } catch (err) {
+        this.handleSupabaseError("getExcuseRequestsByClass", err);
+      }
+    }
     return this.excuseRequests.filter((e) => e.classId === classId);
   }
 
   async getExcuseRequestsByInstructor(
     instructorId: string,
   ): Promise<ExcuseRequest[]> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .select("*")
+          .eq("instructorId", instructorId)
+          .order("createdAt", { ascending: false });
+        if (!error && data) return data as ExcuseRequest[];
+        if (error) {
+          this.handleSupabaseError("getExcuseRequestsByInstructor", error);
+        }
+      } catch (err) {
+        this.handleSupabaseError("getExcuseRequestsByInstructor", err);
+      }
+    }
     return this.excuseRequests.filter((e) => e.instructorId === instructorId);
   }
 
   async getExcuseRequestsByStudent(
     studentId: string,
   ): Promise<ExcuseRequest[]> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .select("*")
+          .eq("studentId", studentId)
+          .order("createdAt", { ascending: false });
+        if (!error && data) return data as ExcuseRequest[];
+        if (error) this.handleSupabaseError("getExcuseRequestsByStudent", error);
+      } catch (err) {
+        this.handleSupabaseError("getExcuseRequestsByStudent", err);
+      }
+    }
     return this.excuseRequests.filter((e) => e.studentId === studentId);
   }
 
+  async getExcuseRequestById(id: string): Promise<ExcuseRequest | undefined> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        if (!error && data) return data as ExcuseRequest;
+        if (!error && !data) return undefined;
+        if (error) this.handleSupabaseError("getExcuseRequestById", error);
+      } catch (err) {
+        this.handleSupabaseError("getExcuseRequestById", err);
+      }
+    }
+    return this.excuseRequests.find((e) => e.id === id);
+  }
+
   async addExcuseRequest(req: ExcuseRequest): Promise<ExcuseRequest> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .insert(req)
+          .select()
+          .single();
+        if (!error && data) return data as ExcuseRequest;
+        if (error) this.handleSupabaseError("addExcuseRequest", error);
+      } catch (err) {
+        this.handleSupabaseError("addExcuseRequest", err);
+      }
+    }
     this.excuseRequests.push(req);
     return req;
   }
 
+  async updateExcuseRequestStatus(
+    id: string,
+    status: ExcuseRequest["status"],
+  ): Promise<ExcuseRequest | undefined> {
+    if (this.canUseSupabase()) {
+      try {
+        const { data, error } = await supabase!
+          .from("excuses")
+          .update({ status })
+          .eq("id", id)
+          .select()
+          .single();
+        if (!error && data) return data as ExcuseRequest;
+        if (error) this.handleSupabaseError("updateExcuseRequestStatus", error);
+      } catch (err) {
+        this.handleSupabaseError("updateExcuseRequestStatus", err);
+      }
+    }
+    const excuse = this.excuseRequests.find((request) => request.id === id);
+    if (!excuse) return undefined;
+    excuse.status = status;
+    return excuse;
+  }
+
   async cleanupOldExcusePhotos(): Promise<void> {
     const today = new Date().toISOString().split("T")[0];
+    if (this.canUseSupabase()) {
+      try {
+        const { error } = await supabase!
+          .from("excuses")
+          .update({ evidenceDataUrl: null })
+          .lt("createdAt", `${today}T00:00:00.000Z`);
+        if (error) this.handleSupabaseError("cleanupOldExcusePhotos", error);
+      } catch (err) {
+        this.handleSupabaseError("cleanupOldExcusePhotos", err);
+      }
+    }
     this.excuseRequests.forEach((e) => {
       if (e.createdAt.split("T")[0] !== today) {
         e.evidenceDataUrl = undefined;

@@ -76,12 +76,12 @@ excuseRouter.put("/:id/status", async (req, res, next) => {
       return res.status(400).json({ error: "Invalid excuse status" });
     }
 
-    const excuse = dbStore.excuseRequests.find(
-      (request) => request.id === req.params.id,
+    const excuse = await dbStore.updateExcuseRequestStatus(
+      req.params.id,
+      status,
     );
     if (!excuse) return res.status(404).json({ error: "Not found" });
 
-    excuse.status = status;
     return res.json(excuse);
   } catch (err) {
     return next(err);
