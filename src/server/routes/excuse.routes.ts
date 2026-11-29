@@ -5,10 +5,21 @@ import crypto from "crypto";
 
 export const excuseRouter = Router();
 
+const EXCUSE_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
+
 excuseRouter.post("/", async (req, res, next) => {
   try {
-    const { studentId, studentName, classId, className, instructorId, reason, evidenceDataUrl, dateOfAbsence } = req.body;
-    
+    const {
+      studentId,
+      studentName,
+      classId,
+      className,
+      instructorId,
+      reason,
+      evidenceDataUrl,
+      dateOfAbsence,
+    } = req.body;
+
     if (!studentId || !classId || !reason || !dateOfAbsence) {
       return res.status(400).json({ error: "Missing required fields" });
     }
@@ -24,51 +35,55 @@ excuseRouter.post("/", async (req, res, next) => {
       evidenceDataUrl,
       status: "PENDING",
       createdAt: new Date().toISOString(),
-      dateOfAbsence
+      dateOfAbsence,
     };
 
     const saved = await dbStore.addExcuseRequest(excuse);
-    res.status(201).json(saved);
+    return res.status(201).json(saved);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
 excuseRouter.get("/student/:id", async (req, res, next) => {
   try {
-    const excuses = await dbStore.getExcuseRequestsByStudent(req.params.id);
-    res.json(excuses);
+    return res.json(await dbStore.getExcuseRequestsByStudent(req.params.id));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
 excuseRouter.get("/class/:id", async (req, res, next) => {
   try {
-    const excuses = await dbStore.getExcuseRequestsByClass(req.params.id);
-    res.json(excuses);
+    return res.json(await dbStore.getExcuseRequestsByClass(req.params.id));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
 excuseRouter.get("/instructor/:id", async (req, res, next) => {
   try {
-    const excuses = await dbStore.getExcuseRequestsByInstructor(req.params.id);
-    res.json(excuses);
+    return res.json(await dbStore.getExcuseRequestsByInstructor(req.params.id));
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
 excuseRouter.put("/:id/status", async (req, res, next) => {
   try {
     const { status } = req.body;
-    const excuse = dbStore.excuseRequests.find(e => e.id === req.params.id);
+    if (!EXCUSE_STATUSES.includes(status)) {
+      return res.status(400).json({ error: "Invalid excuse status" });
+    }
+
+    const excuse = dbStore.excuseRequests.find(
+      (request) => request.id === req.params.id,
+    );
     if (!excuse) return res.status(404).json({ error: "Not found" });
+
     excuse.status = status;
-    res.json(excuse);
+    return res.json(excuse);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });

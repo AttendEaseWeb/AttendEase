@@ -1,9 +1,15 @@
 {
+  "id": "/",
   "name": "AttendEase",
   "short_name": "AttendEase",
-  "description": "Offline-ready attendance management application.",
+  "description": "Offline-ready attendance management application for junior and senior high school classes.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png",

@@ -498,6 +498,14 @@ class DataStore {
     return this.attendanceRecords.filter((a) => a.studentId === studentId);
   }
 
+  private async refreshSessionAttendanceCount(sessionId: string): Promise<void> {
+    const records = await this.getAttendanceBySessionId(sessionId);
+    const attendedCount = records.filter(
+      (record) => record.status === "PRESENT" || record.status === "LATE",
+    ).length;
+    await this.updateSession(sessionId, { attendedCount });
+  }
+
   async addAttendanceRecord(
     record: AttendanceRecord,
   ): Promise<AttendanceRecord> {
@@ -523,8 +531,12 @@ class DataStore {
             .eq("id", existing.id)
             .select()
             .single();
-          if (error) this.handleSupabaseError("addAttendanceRecord:update", error);
-          if (data) return this.normalizeAttendance(data);
+          if (error) {
+            this.handleSupabaseError("addAttendanceRecord:update", error);
+          } else if (data) {
+            await this.refreshSessionAttendanceCount(record.sessionId);
+            return this.normalizeAttendance(data);
+          }
         } else {
           const { data, error } = await supabase!
             .from("attendance_records")
@@ -533,31 +545,34 @@ class DataStore {
             .single();
           if (error) {
             this.handleSupabaseError("addAttendanceRecord:insert", error);
-          } else {
-            const session = await this.getSessionById(record.sessionId);
-            if (session)
-              await this.updateSession(session.id, {
-                attendedCount: (session.attendedCount || 0) + 1,
-              });
+          } else if (data) {
+            await this.refreshSessionAttendanceCount(record.sessionId);
+            return this.normalizeAttendance(data);
           }
-          if (data) return this.normalizeAttendance(data);
         }
       } catch (err) {
         this.handleSupabaseError("addAttendanceRecord", err);
       }
     }
-    const existingIdx = this.attendanceRecords.findIndex(
-      (a) =>
-        a.sessionId === record.sessionId && a.studentId === record.studentId,
+
+    const existingIndex = this.attendanceRecords.findIndex(
+      (attendance) =>
+        attendance.sessionId === record.sessionId &&
+        attendance.studentId === record.studentId,
     );
-    if (existingIdx !== -1) {
-      this.attendanceRecords[existingIdx] = record;
+    if (existingIndex !== -1) {
+      this.attendanceRecords[existingIndex] = record;
     } else {
       this.attendanceRecords.unshift(record);
-      const session = this.sessions.find((s) => s.id === record.sessionId);
-      if (session) {
-        session.attendedCount += 1;
-      }
+    }
+
+    const session = this.sessions.find((item) => item.id === record.sessionId);
+    if (session) {
+      session.attendedCount = this.attendanceRecords.filter(
+        (attendance) =>
+          attendance.sessionId === record.sessionId &&
+          (attendance.status === "PRESENT" || attendance.status === "LATE"),
+      ).length;
     }
     return record;
   }
@@ -595,60 +610,60 @@ class DataStore {
   }
 
   async getAttendanceStats(studentId?: string): Promise<AttendanceStats> {
+    const allClasses = await this.getClasses();
+    const allSessions = await this.getSessions();
     const records = studentId
       ? await this.getAttendanceByStudentId(studentId)
       : await this.getAttendanceRecords();
 
-    const allSessions = await this.getSessions();
-    const totalSessions = studentId
-      ? allSessions.length
-      : allSessions.filter(
-          (s) => s.status === "COMPLETED" || s.status === "ACTIVE",
-        ).length;
-
-    const allClasses = await this.getClasses();
-
-    const totalPresent = records.filter((r) => r.status === "PRESENT").length;
-    const totalLate = records.filter((r) => r.status === "LATE").length;
-    const totalAbsent = records.filter((r) => r.status === "ABSENT").length;
-    const totalExcused = records.filter((r) => r.status === "EXCUSED").length;
-
-    const attendedCount = totalPresent + totalLate;
-    const denominator = totalSessions > 0 ? totalSessions : 1;
-    const attendanceRate = Math.min(
-      100,
-      Math.round((attendedCount / denominator) * 100),
+    const enrolledClasses = studentId
+      ? allClasses.filter((cls) => cls.enrolledStudentIds.includes(studentId))
+      : allClasses;
+    const enrolledClassIds = new Set(enrolledClasses.map((cls) => cls.id));
+    const eligibleSessions = allSessions.filter(
+      (session) =>
+        (studentId ? enrolledClassIds.has(session.classId) : true) &&
+        (session.status === "ACTIVE" || session.status === "COMPLETED"),
     );
 
-    const jhsRecords = records.filter((r) => r.category === "JUNIOR_HIGH");
-    const shsRecords = records.filter((r) => r.category === "SENIOR_HIGH");
-
-    const jhsPresent = jhsRecords.filter(
-      (r) => r.status === "PRESENT" || r.status === "LATE",
+    const totalPresent = records.filter(
+      (record) => record.status === "PRESENT",
     ).length;
-    const shsPresent = shsRecords.filter(
-      (r) => r.status === "PRESENT" || r.status === "LATE",
+    const totalLate = records.filter(
+      (record) => record.status === "LATE",
+    ).length;
+    const totalAbsent = records.filter(
+      (record) => record.status === "ABSENT",
+    ).length;
+    const totalExcused = records.filter(
+      (record) => record.status === "EXCUSED",
     ).length;
 
-    const juniorHighRate =
-      jhsRecords.length > 0
-        ? Math.round((jhsPresent / jhsRecords.length) * 100)
-        : 100;
-    const seniorHighRate =
-      shsRecords.length > 0
-        ? Math.round((shsPresent / shsRecords.length) * 100)
-        : 100;
+    const calculateRate = (category?: "JUNIOR_HIGH" | "SENIOR_HIGH") => {
+      const sessions = category
+        ? eligibleSessions.filter((session) => session.category === category)
+        : eligibleSessions;
+      if (sessions.length === 0) return 0;
+
+      const sessionIds = new Set(sessions.map((session) => session.id));
+      const attended = records.filter(
+        (record) =>
+          sessionIds.has(record.sessionId) &&
+          (record.status === "PRESENT" || record.status === "LATE"),
+      ).length;
+      return Math.min(100, Math.round((attended / sessions.length) * 100));
+    };
 
     return {
-      totalClasses: allClasses.length,
-      totalSessions,
+      totalClasses: enrolledClasses.length,
+      totalSessions: eligibleSessions.length,
       totalPresent,
       totalLate,
       totalAbsent,
       totalExcused,
-      attendanceRate,
-      juniorHighRate,
-      seniorHighRate,
+      attendanceRate: calculateRate(),
+      juniorHighRate: calculateRate("JUNIOR_HIGH"),
+      seniorHighRate: calculateRate("SENIOR_HIGH"),
       recentActivity: records.slice(0, 15),
     };
   }

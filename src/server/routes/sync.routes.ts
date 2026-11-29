@@ -6,156 +6,173 @@ import { ClassService } from "../services/class.service";
 
 export const syncRouter = Router();
 
-// In-memory set for basic deduplication (idempotency key tracking)
 const processedSyncIds = new Set<string>();
+const MAX_PROCESSED_SYNC_IDS = 10_000;
 
-syncRouter.post("/", async (req, res, _next) => {
+function rememberProcessedId(id: string) {
+  if (processedSyncIds.size >= MAX_PROCESSED_SYNC_IDS) {
+    const oldest = processedSyncIds.values().next().value;
+    if (oldest) processedSyncIds.delete(oldest);
+  }
+  processedSyncIds.add(id);
+}
+
+function operationPath(url: unknown): string | null {
+  if (typeof url !== "string" || !url) return null;
   try {
-    const { operations } = req.body;
+    return new URL(url, "http://localhost").pathname;
+  } catch {
+    return null;
+  }
+}
 
-    if (!operations || !Array.isArray(operations)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid sync payload format" });
+function normalizeOperation(operation: any) {
+  const id =
+    typeof operation?.id === "string" && operation.id
+      ? operation.id
+      : typeof operation?.payload?.__syncId === "string"
+        ? operation.payload.__syncId
+        : null;
+  const path = operationPath(operation?.url);
+  const method = String(operation?.method || "POST").toUpperCase();
+  return { id, path, method, operation };
+}
+
+syncRouter.post("/", async (req, res) => {
+  const operations = req.body?.operations;
+  if (!Array.isArray(operations)) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid sync payload format" });
+  }
+
+  const results: Array<{
+    id: string | null;
+    status: "success" | "skipped" | "unsupported" | "error";
+    reason?: string;
+    error?: string;
+  }> = [];
+  let hasFailure = false;
+
+  for (const rawOperation of operations) {
+    const { id, path, method, operation } = normalizeOperation(rawOperation);
+    const payload = operation?.payload || {};
+
+    if (!id) {
+      hasFailure = true;
+      results.push({ id: null, status: "error", error: "Missing sync ID" });
+      continue;
     }
 
-    console.log(
-      `[Sync API] Received ${operations.length} operations for background sync.`,
-    );
+    if (processedSyncIds.has(id)) {
+      results.push({ id, status: "skipped", reason: "duplicate" });
+      continue;
+    }
 
-    const results = [];
+    if (!path) {
+      hasFailure = true;
+      results.push({ id, status: "error", error: "Invalid operation URL" });
+      continue;
+    }
 
-    for (const op of operations) {
-      const syncId = op.id || (op.payload && op.payload.__syncId);
+    try {
+      if (path === "/api/attendance/manual" && method === "POST") {
+        await AttendanceService.manualCheckIn({
+          sessionId: payload.sessionId,
+          studentId: payload.studentId,
+          status: payload.status,
+          notes: payload.notes
+            ? `${payload.notes} (Synced)`
+            : "Synced via Background Sync",
+        });
+      } else if (path === "/api/attendance/checkin" && method === "POST") {
+        await AttendanceService.checkIn({
+          sessionId: payload.sessionId,
+          studentId: payload.studentId,
+          latitude: payload.latitude,
+          longitude: payload.longitude,
+        });
+      } else if (path === "/api/users" && method === "POST") {
+        const name = payload.name || "Unknown";
+        const cleanStudentId =
+          payload.studentId ||
+          `STU-${Math.floor(100000 + Math.random() * 900000)}`;
+        let effectiveEmail = payload.email;
+        if (!effectiveEmail) {
+          const slug = String(name)
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "");
+          effectiveEmail = `${slug}.${cleanStudentId
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "")}@school.edu.ph`;
+        }
 
-      // Idempotency check: Skip if we already processed this sync ID
-      if (syncId && processedSyncIds.has(syncId)) {
-        console.log(`[Sync API] Skipping duplicate operation: ${syncId}`);
-        results.push({ id: syncId, status: "skipped", reason: "duplicate" });
+        await UserService.createUser({
+          id:
+            payload.id ||
+            `usr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          name: String(name).trim(),
+          email: effectiveEmail,
+          parentPhone: payload.parentPhone
+            ? String(payload.parentPhone).trim()
+            : undefined,
+          parentEmail: payload.parentEmail
+            ? String(payload.parentEmail).trim()
+            : undefined,
+          role: "STUDENT",
+          gender: payload.gender || undefined,
+          studentId: cleanStudentId,
+          avatarUrl:
+            payload.avatarUrl ||
+            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          createdAt: new Date().toISOString(),
+        });
+      } else if (path === "/api/classes" && method === "POST") {
+        await ClassService.createClass(payload);
+      } else if (path === "/api/sessions" && method === "POST") {
+        await ClassService.createSession(payload);
+      } else if (
+        /^\/api\/classes\/[^/]+$/.test(path) &&
+        method === "PUT"
+      ) {
+        const classId = path.split("/")[3];
+        await ClassService.updateClass(classId, payload);
+      } else if (
+        /^\/api\/classes\/[^/]+$/.test(path) &&
+        method === "DELETE"
+      ) {
+        const classId = path.split("/")[3];
+        await ClassService.deleteClass(classId);
+      } else if (
+        /^\/api\/users\/[^/]+$/.test(path) &&
+        method === "DELETE"
+      ) {
+        const userId = path.split("/")[3];
+        const deleted = await dbStore.deleteUser(userId);
+        if (!deleted) throw new Error("User not found");
+      } else {
+        results.push({
+          id,
+          status: "unsupported",
+          reason: `${method} ${path} is not replayable`,
+        });
         continue;
       }
 
-      try {
-        const { url, method, payload } = op;
-        const normalizedMethod = (method || "POST").toUpperCase();
-
-        if (
-          url.includes("/api/attendance/manual") &&
-          normalizedMethod === "POST"
-        ) {
-          await AttendanceService.manualCheckIn({
-            sessionId: payload.sessionId,
-            studentId: payload.studentId,
-            status: payload.status,
-            notes: payload.notes
-              ? `${payload.notes} (Synced)`
-              : "Synced via Background Sync",
-          });
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.includes("/api/attendance/checkin") &&
-          normalizedMethod === "POST"
-        ) {
-          await AttendanceService.checkIn({
-            sessionId: payload.sessionId,
-            studentId: payload.studentId,
-            latitude: payload.latitude,
-            longitude: payload.longitude,
-          });
-          results.push({ id: syncId, status: "success" });
-        } else if (url.includes("/api/users") && normalizedMethod === "POST") {
-          const name = payload.name || "Unknown";
-          const cleanStudentId =
-            payload.studentId ||
-            `STU-${Math.floor(100000 + Math.random() * 900000)}`;
-          let effectiveEmail = payload.email;
-          if (!effectiveEmail) {
-            const slug = name
-              .trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9]/g, "");
-            effectiveEmail = `${slug}.${cleanStudentId.toLowerCase().replace(/[^a-z0-9]/g, "")}@school.edu.ph`;
-          }
-          const newUser = {
-            id:
-              payload.id ||
-              `usr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-            name: name.trim(),
-            email: effectiveEmail,
-            parentPhone: payload.parentPhone
-              ? payload.parentPhone.trim()
-              : undefined,
-            parentEmail: payload.parentEmail
-              ? payload.parentEmail.trim()
-              : undefined,
-            role: payload.role || "STUDENT",
-            gender: payload.gender || undefined,
-            studentId: cleanStudentId,
-            avatarUrl:
-              payload.avatarUrl ||
-              "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
-            createdAt: payload.createdAt || new Date().toISOString(),
-          };
-          await UserService.createUser(newUser);
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.includes("/api/classes") &&
-          normalizedMethod === "POST"
-        ) {
-          await ClassService.createClass(payload);
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.includes("/api/sessions") &&
-          normalizedMethod === "POST"
-        ) {
-          await ClassService.createSession(payload);
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.match(/\/api\/classes\/([^\/]+)$/) &&
-          normalizedMethod === "PUT"
-        ) {
-          const match = url.match(/\/api\/classes\/([^\/]+)$/);
-          if (match) await ClassService.updateClass(match[1], payload);
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.match(/\/api\/classes\/([^\/]+)$/) &&
-          normalizedMethod === "DELETE"
-        ) {
-          const match = url.match(/\/api\/classes\/([^\/]+)$/);
-          if (match) await ClassService.deleteClass(match[1]);
-          results.push({ id: syncId, status: "success" });
-        } else if (
-          url.match(/\/api\/users\/([^\/]+)$/) &&
-          normalizedMethod === "DELETE"
-        ) {
-          const match = url.match(/\/api\/users\/([^\/]+)$/);
-          if (match) await dbStore.deleteUser(match[1]);
-          results.push({ id: syncId, status: "success" });
-        } else {
-          console.log(
-            `[Sync API] Generic sync route fallback for: ${normalizedMethod} ${url}`,
-          );
-          results.push({ id: syncId, status: "handled_fallback" });
-        }
-
-        if (syncId) {
-          processedSyncIds.add(syncId);
-        }
-      } catch (err: any) {
-        console.error(`[Sync API] Error processing operation ${syncId}:`, err);
-        results.push({ id: syncId, status: "error", error: err.message });
-      }
+      rememberProcessedId(id);
+      results.push({ id, status: "success" });
+    } catch (error: any) {
+      hasFailure = true;
+      results.push({
+        id,
+        status: "error",
+        error: error?.message || "Operation failed",
+      });
     }
-
-    return res.status(200).json({
-      success: true,
-      message: `Processed ${operations.length} operations`,
-      results,
-    });
-  } catch (error) {
-    console.error("[Sync API] Sync error:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error during sync" });
   }
+
+  return res
+    .status(hasFailure ? 207 : 200)
+    .json({ success: !hasFailure, results });
 });

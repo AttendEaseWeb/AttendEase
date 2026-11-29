@@ -79,7 +79,7 @@ export const JustificationModal: React.FC<Props> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isStudent ? "Submit Absence Justification" : "Review Justification"}
-      size="md"
+      maxWidth="md"
     >
       <div className="space-y-4">
         <div className="p-3 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-xl">

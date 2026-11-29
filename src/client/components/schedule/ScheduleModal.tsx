@@ -87,7 +87,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           <span>My Class Schedule</span>
         </div>
       }
-      size="lg"
+      maxWidth="lg"
     >
       <div className="flex flex-col space-y-6">
         <p className="text-body-medium text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">

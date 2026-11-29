@@ -1,7 +1,9 @@
 export function formatDateTime(dateTimeString: string): string {
+  const date = new Date(dateTimeString);
+  if (Number.isNaN(date.getTime())) return "Invalid date";
+
   try {
-    const d = new Date(dateTimeString);
-    return d.toLocaleString("en-US", {
+    return date.toLocaleString("en-US", {
       month: "short",
       day: "numeric",
       hour: "numeric",

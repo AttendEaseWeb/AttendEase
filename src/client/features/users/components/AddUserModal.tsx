@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Modal } from "../../../components/common/Modal";
 import { Button } from "../../../components/common/Button";
 import { ClassSection } from "../../../../shared/types/class";
+import { UserRole } from "../../../../shared/types/auth";
 import { useNotification } from "../../../context/NotificationContext";
 import {
   UserPlus,
@@ -17,6 +18,7 @@ interface AddUserModalProps {
   onClose: () => void;
   onUserAdded: () => void;
   defaultClassId?: string;
+  defaultRole?: UserRole;
 }
 
 const DEFAULT_AVATAR =
@@ -27,6 +29,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
   onClose,
   onUserAdded,
   defaultClassId,
+  defaultRole = "STUDENT",
 }) => {
   const { showToast } = useNotification();
 
@@ -83,7 +86,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
           name: name.trim(),
           parentPhone: parentPhone.trim() || undefined,
           parentEmail: parentEmail.trim() || undefined,
-          role: "STUDENT",
+          role: defaultRole,
         gender,
           studentId: studentId.trim(),
           avatarUrl: DEFAULT_AVATAR,

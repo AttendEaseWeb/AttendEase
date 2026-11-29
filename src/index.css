@@ -183,10 +183,15 @@ html, body, #root {
 
 body {
   @apply bg-m3-sys-light-surface text-m3-sys-light-on-background dark:bg-m3-sys-dark-surface dark:text-m3-sys-dark-on-background font-sans antialiased;
-  
 }
-@media (prefers-color-scheme: dark) {
-  body {
-    
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,14 +1,25 @@
 import { Router } from "express";
 import { UserService } from "../services/user.service";
 import { dbStore } from "../db/store";
-import { User } from "../../shared/types/auth";
+import { User, UserRole } from "../../shared/types/auth";
+import { HttpError } from "../middleware/errorHandler";
 
 export const userRouter = Router();
 
+const ROLES: UserRole[] = ["ADMIN", "INSTRUCTOR", "STUDENT"];
+
+function isAuthorizedForPrivilegedRole(req: any): boolean {
+  const role = req.body?.role;
+  if (role === "STUDENT" || !role) return true;
+  return (
+    !!process.env.REGISTRATION_SECRET &&
+    req.get("x-registration-secret") === process.env.REGISTRATION_SECRET
+  );
+}
+
 userRouter.get("/", async (_req, res, next) => {
   try {
-    const users = await UserService.getAllUsers();
-    res.json(users);
+    res.json(await UserService.getAllUsers());
   } catch (err) {
     next(err);
   }
@@ -18,9 +29,9 @@ userRouter.get("/:id", async (req, res, next) => {
   try {
     const user = await UserService.getUserById(req.params.id);
     if (!user) return res.status(404).json({ error: "User not found" });
-    res.json(user);
+    return res.json(user);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
@@ -36,28 +47,39 @@ userRouter.post("/", async (req, res, next) => {
       avatarUrl,
       gender,
     } = req.body;
+
     if (!name || !name.trim()) {
       return res.status(400).json({ error: "Full Name is required" });
+    }
+    if (role && !ROLES.includes(role)) {
+      return res.status(400).json({ error: "Invalid user role" });
+    }
+    if (!isAuthorizedForPrivilegedRole(req)) {
+      return res
+        .status(403)
+        .json({ error: "Privileged role registration is not allowed" });
     }
 
     const cleanStudentId = studentId
       ? studentId.trim()
       : `STU-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    // Auto-generate unique email if omitted
     let effectiveEmail = email ? email.trim().toLowerCase() : "";
     if (!effectiveEmail) {
       const slug = name
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "");
-      effectiveEmail = `${slug}.${cleanStudentId.toLowerCase().replace(/[^a-z0-9]/g, "")}@school.edu.ph`;
+      effectiveEmail = `${slug}.${cleanStudentId
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")}@school.edu.ph`;
     }
 
     const existing = await dbStore.getUserByEmail(effectiveEmail);
     if (existing) {
-      // Add random salt if duplicate email generated
-      effectiveEmail = `${effectiveEmail.split("@")[0]}_${Math.floor(100 + Math.random() * 900)}@school.edu.ph`;
+      effectiveEmail = `${effectiveEmail.split("@")[0]}_${Math.floor(
+        100 + Math.random() * 900,
+      )}@school.edu.ph`;
     }
 
     const newUser: User = {
@@ -74,13 +96,13 @@ userRouter.post("/", async (req, res, next) => {
       avatarUrl:
         avatarUrl ||
         `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150`,
-      createdAt: req.body.createdAt || new Date().toISOString(),
+      createdAt: new Date().toISOString(),
     };
 
     const created = await UserService.createUser(newUser);
-    res.status(201).json(created);
+    return res.status(201).json(created);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
@@ -88,8 +110,8 @@ userRouter.delete("/:id", async (req, res, next) => {
   try {
     const success = await dbStore.deleteUser(req.params.id);
     if (!success) return res.status(404).json({ error: "User not found" });
-    res.json({ message: "User deleted successfully" });
+    return res.json({ message: "User deleted successfully" });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });

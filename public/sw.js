@@ -1,212 +1,237 @@
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
-const CACHE_NAME = 'attendease-cache-v11';
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+const CACHE_NAME = "attendease-cache-v12";
+const API_CACHE_NAME = "attendease-api-cache-v1";
+const CORE_ASSETS = [
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/icon-192.png",
+  "/icon-512.png",
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching app shell');
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
-  self.skipWaiting();
-});
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.addAll(CORE_ASSETS);
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(
-        keyList.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('[Service Worker] Removing old cache', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
-});
+      // Vite emits hashed JS/CSS names that are not known until build time.
+      // Read the built document and precache its initial shell dependencies.
+      try {
+        const response = await fetch("/", { cache: "no-store" });
+        if (response.ok) {
+          const html = await response.text();
+          const assetUrls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
+            .map((match) => match[1])
+            .filter((url, index, urls) => urls.indexOf(url) === index);
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  // Handle API requests (Network first, fallback to cache)
-  if (url.pathname.startsWith('/api/')) {
-    if (event.request.method === 'GET') {
-      event.respondWith(
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open('attendease-api-cache').then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        }).catch(() => {
-          return caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-              return cachedResponse;
-            }
-            // If offline and not in cache, return empty array/object based on common patterns
-            // to prevent JSON parse errors in the UI
-            let fallbackBody = [];
-            if (url.pathname.match(/\/api\/(users|classes|sessions|attendance)\/.+/)) {
-               fallbackBody = {}; // single object
-            }
-            return new Response(JSON.stringify(fallbackBody), {
-              status: 200,
-              headers: { 'Content-Type': 'application/json', 'X-Offline-Fallback': 'true' }
-            });
-          });
-        })
-      );
-    }
-    // Let non-GET /api/ requests pass through
-    return;
-  }
-
-
-  // For HTML navigation requests, use Network First, falling back to cache if offline.
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+          await Promise.all(
+            assetUrls.map(async (url) => {
+              try {
+                const assetResponse = await fetch(url, { cache: "no-cache" });
+                if (assetResponse.ok) await cache.put(url, assetResponse);
+              } catch (error) {
+                console.warn("[Service Worker] Failed to precache asset:", url, error);
+              }
+            }),
+          );
         }
-        return networkResponse;
-      }).catch(() => {
-        return caches.match(event.request).then((cachedResponse) => {
-          return cachedResponse || caches.match('/index.html');
-        });
-      })
+      } catch (error) {
+        console.warn("[Service Worker] Could not inspect the app shell:", error);
+      }
+
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cacheNames = await caches.keys();
+      await Promise.all(
+        cacheNames
+          .filter(
+            (name) =>
+              name !== CACHE_NAME &&
+              (name.startsWith("attendease-cache-") ||
+                name === "attendease-api-cache"),
+          )
+          .map((name) => caches.delete(name)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+function isCacheableApi(url) {
+  // Avoid retaining PII-bearing API responses in Cache Storage.
+  return /^\/api\/(classes|sessions)(?:\/|$)/.test(url.pathname);
+}
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (url.pathname.startsWith("/api/")) {
+    if (request.method !== "GET") return;
+
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok && isCacheableApi(url) && url.origin === self.location.origin) {
+            const cache = await caches.open(API_CACHE_NAME);
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch (error) {
+          if (isCacheableApi(url)) {
+            const cachedResponse = await caches.match(request, { cacheName: API_CACHE_NAME });
+            if (cachedResponse) return cachedResponse;
+          }
+
+          return new Response(
+            JSON.stringify({ error: "This data is unavailable while offline." }),
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "application/json",
+                "X-Offline-Fallback": "true",
+              },
+            },
+          );
+        }
+      })(),
     );
     return;
   }
 
-  // Cache First, falling back to Network strategy for static assets (JS/CSS/images)
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        if (event.request.method === 'GET' && networkResponse && networkResponse.status === 200) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+  if (request.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok && url.origin === self.location.origin) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch (error) {
+          const cache = await caches.open(CACHE_NAME);
+          return (
+            (await cache.match(request)) ||
+            (await cache.match("/index.html")) ||
+            new Response("Offline", { status: 503 })
+          );
         }
-        return networkResponse;
-      }).catch(() => {
-        return undefined;
-      });
-    })
+      })(),
+    );
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    (async () => {
+      const cachedResponse = await caches.match(request);
+      if (cachedResponse) return cachedResponse;
+
+      try {
+        const response = await fetch(request);
+        if (request.method === "GET" && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return new Response("Offline", { status: 503 });
+      }
+    })(),
   );
 });
 
-// IndexedDB Helper functions for SW
-function openDB() {
+function openSyncDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('AttendEaseOfflineDB', 1);
+    const request = indexedDB.open("AttendEaseOfflineDB", 1);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('sync-queue')) {
-        db.createObjectStore('sync-queue', { keyPath: 'id' });
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains("sync-queue")) {
+        db.createObjectStore("sync-queue", { keyPath: "id" });
       }
     };
   });
 }
 
 function getAllQueueItems() {
-  return openDB().then((db) => {
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction('sync-queue', 'readonly');
-      const store = transaction.objectStore('sync-queue');
-      const request = store.getAll();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  });
+  return openSyncDb().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction("sync-queue", "readonly");
+        const store = transaction.objectStore("sync-queue");
+        const request = store.getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      }),
+  );
 }
 
 function deleteQueueItem(id) {
-  return openDB().then((db) => {
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction('sync-queue', 'readwrite');
-      const store = transaction.objectStore('sync-queue');
-      const request = store.delete(id);
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(request.error);
-    });
-  });
+  return openSyncDb().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction("sync-queue", "readwrite");
+        const store = transaction.objectStore("sync-queue");
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      }),
+  );
 }
 
-// Background Sync
-self.addEventListener('sync', (event) => {
-  console.log('[Service Worker] Sync event triggered:', event.tag);
-  if (event.tag === 'sync-data') {
+async function processSyncQueue() {
+  const items = (await getAllQueueItems()).sort(
+    (a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0),
+  );
+  if (items.length === 0) return;
+
+  const response = await fetch("/api/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ operations: items }),
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!payload || !Array.isArray(payload.results)) {
+    throw new Error(`Sync endpoint returned an invalid response (${response.status})`);
+  }
+
+  const resultById = new Map(payload.results.map((result) => [result.id, result]));
+  await Promise.all(
+    items.map(async (item) => {
+      const result = resultById.get(item.id);
+      // Preserve errored operations for retry. Unsupported operations are safe to
+      // discard only after the server has explicitly classified them.
+      if (result && (result.status === "success" || result.status === "skipped" || result.status === "unsupported")) {
+        await deleteQueueItem(item.id);
+      }
+    }),
+  );
+
+  if (payload.results.some((result) => result.status === "error")) {
+    throw new Error("One or more offline operations failed to sync");
+  }
+}
+
+self.addEventListener("sync", (event) => {
+  if (event.tag === "sync-data") {
     event.waitUntil(processSyncQueue());
   }
 });
 
-async function processSyncQueue() {
-  console.log('[Service Worker] Processing sync queue...');
-  const items = await getAllQueueItems();
-  
-  if (items.length === 0) {
-    console.log('[Service Worker] No items in sync queue.');
-    return;
-  }
-
-  try {
-    console.log(`[Service Worker] Syncing ${items.length} items to /api/sync`);
-    
-    const response = await fetch('/api/sync', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ operations: items })
-    });
-
-    if (response.ok) {
-      console.log(`[Service Worker] Bulk sync successful (Status ${response.status})`);
-      // Clear all items that were successfully synced
-      for (const item of items) {
-        await deleteQueueItem(item.id);
-      }
-    } else {
-      console.error(`[Service Worker] Server returned ${response.status} for bulk sync, will retry later.`);
-      if (response.status >= 400 && response.status < 500) {
-          // If it's a client error (e.g. malformed data), we might want to discard to avoid infinite loops,
-          // but for safety, we keep it or handle it in the backend deduplication logic.
-          console.warn('[Service Worker] Client error during sync. Keeping data to prevent loss.');
-      }
-    }
-  } catch (err) {
-    console.error(`[Service Worker] Failed to sync bulk items:`, err);
-    // Throwing error here is important! It tells the Background Sync API 
-    // that the sync failed and it should retry the sync event later.
-    throw err;
-  }
-}
-
-// Listen for messages from frontend to trigger sync manually (fallback)
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'TRIGGER_SYNC') {
-    console.log('[Service Worker] Manual sync triggered from client');
-    processSyncQueue();
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "TRIGGER_SYNC") {
+    event.waitUntil(processSyncQueue());
   }
 });
