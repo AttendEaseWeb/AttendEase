@@ -2,8 +2,8 @@
   "dir": "/data/data/com.termux/files/usr/tmp/opencode/attendease-optimized/dist/assets",
   "fileCount": 20,
   "totals": {
-    "bytes": 1878063,
-    "gzipBytes": 551471
+    "bytes": 1878270,
+    "gzipBytes": 551746
   },
   "files": [
     {
@@ -12,9 +12,9 @@
       "gzipBytes": 138394
     },
     {
-      "file": "jspdf.es.min-C-qvrYEI.js",
+      "file": "jspdf.es.min-Zh5wb8X1.js",
       "bytes": 398483,
-      "gzipBytes": 127385
+      "gzipBytes": 127383
     },
     {
       "file": "html2canvas-CN9Cz3R7.js",
@@ -27,7 +27,7 @@
       "gzipBytes": 56357
     },
     {
-      "file": "index.es-CUMBLjnI.js",
+      "file": "index.es-Bn87cb33.js",
       "bytes": 151291,
       "gzipBytes": 48343
     },
@@ -42,14 +42,14 @@
       "gzipBytes": 17879
     },
     {
-      "file": "ClassesPage-vm07bpEG.js",
-      "bytes": 78984,
-      "gzipBytes": 15649
+      "file": "ClassesPage-TJYr0OeW.js",
+      "bytes": 79118,
+      "gzipBytes": 15900
     },
     {
-      "file": "index-DnEUmZF9.js",
-      "bytes": 58900,
-      "gzipBytes": 15116
+      "file": "index-BVeJcPWV.js",
+      "bytes": 58957,
+      "gzipBytes": 15144
     },
     {
       "file": "purify.es-BQJV6A36.js",
@@ -62,9 +62,9 @@
       "gzipBytes": 9417
     },
     {
-      "file": "AttendancePage-GYeCk4zB.js",
+      "file": "AttendancePage-CkXyKqbL.js",
       "bytes": 25130,
-      "gzipBytes": 6224
+      "gzipBytes": 6225
     },
     {
       "file": "vendor-lucide-B5JA23QE.js",
@@ -72,29 +72,29 @@
       "gzipBytes": 7169
     },
     {
-      "file": "DashboardPage-9woDB_4K.js",
-      "bytes": 10465,
-      "gzipBytes": 3289
+      "file": "DashboardPage-DWP364eJ.js",
+      "bytes": 10473,
+      "gzipBytes": 3282
     },
     {
-      "file": "UsersPage-CYz1QvBJ.js",
+      "file": "UsersPage-BAj_BXvU.js",
       "bytes": 9121,
       "gzipBytes": 2903
     },
     {
-      "file": "AddUserModal-C0xzlN7q.js",
+      "file": "AddUserModal-O7VG_y2c.js",
       "bytes": 6472,
       "gzipBytes": 1711
     },
     {
-      "file": "ManualCheckInModal-DQ24TrrH.js",
+      "file": "ManualCheckInModal-1V3F6MGw.js",
       "bytes": 4119,
       "gzipBytes": 1379
     },
     {
-      "file": "Badge-CDp4_ZmG.js",
-      "bytes": 1559,
-      "gzipBytes": 604
+      "file": "Badge-D1_ouCx0.js",
+      "bytes": 1567,
+      "gzipBytes": 608
     },
     {
       "file": "Card-GVhcbnHM.js",
