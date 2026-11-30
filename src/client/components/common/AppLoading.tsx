@@ -17,30 +17,21 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
   const [isTakingLong, setIsTakingLong] = useState(false);
 
   useEffect(() => {
-    let minTimePassed = false;
-    const minTimer = setTimeout(() => {
-      minTimePassed = true;
-      if (isServerAwake || isOffline) {
-        setShowSplash(false);
-      }
-    }, minDisplayTimeMs);
-
     const longTimer = setTimeout(() => {
       setIsTakingLong(true);
     }, 4000);
 
-    return () => {
-      clearTimeout(minTimer);
-      clearTimeout(longTimer);
-    };
+    return () => clearTimeout(longTimer);
   }, []);
 
   useEffect(() => {
-    if (isServerAwake || isOffline) {
-      setTimeout(() => {
-        setShowSplash(false);
-      }, minDisplayTimeMs);
-    }
+    if (!(isServerAwake || isOffline)) return;
+
+    const hideTimer = setTimeout(() => {
+      setShowSplash(false);
+    }, minDisplayTimeMs);
+
+    return () => clearTimeout(hideTimer);
   }, [isServerAwake, isOffline, minDisplayTimeMs]);
 
   return (
