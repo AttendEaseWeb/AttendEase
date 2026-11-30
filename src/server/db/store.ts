@@ -618,18 +618,16 @@ class DataStore {
         (session.status === "ACTIVE" || session.status === "COMPLETED"),
     );
 
-    const totalPresent = records.filter(
-      (record) => record.status === "PRESENT",
-    ).length;
-    const totalLate = records.filter(
-      (record) => record.status === "LATE",
-    ).length;
-    const totalAbsent = records.filter(
-      (record) => record.status === "ABSENT",
-    ).length;
-    const totalExcused = records.filter(
-      (record) => record.status === "EXCUSED",
-    ).length;
+    let totalPresent = 0;
+    let totalLate = 0;
+    let totalAbsent = 0;
+    let totalExcused = 0;
+    for (const record of records) {
+      if (record.status === "PRESENT") totalPresent++;
+      else if (record.status === "LATE") totalLate++;
+      else if (record.status === "ABSENT") totalAbsent++;
+      else if (record.status === "EXCUSED") totalExcused++;
+    }
 
     const calculateRate = (category?: "JUNIOR_HIGH" | "SENIOR_HIGH") => {
       const sessions = category
