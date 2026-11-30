@@ -629,20 +629,32 @@ class DataStore {
       else if (record.status === "EXCUSED") totalExcused++;
     }
 
-    const calculateRate = (category?: "JUNIOR_HIGH" | "SENIOR_HIGH") => {
-      const sessions = category
-        ? eligibleSessions.filter((session) => session.category === category)
-        : eligibleSessions;
-      if (sessions.length === 0) return 0;
+    const sessionCategoryById = new Map<
+      string,
+      "JUNIOR_HIGH" | "SENIOR_HIGH"
+    >();
+    let totalJuniorSessions = 0;
+    let totalSeniorSessions = 0;
+    for (const session of eligibleSessions) {
+      sessionCategoryById.set(session.id, session.category);
+      if (session.category === "JUNIOR_HIGH") totalJuniorSessions++;
+      else if (session.category === "SENIOR_HIGH") totalSeniorSessions++;
+    }
 
-      const sessionIds = new Set(sessions.map((session) => session.id));
-      const attended = records.filter(
-        (record) =>
-          sessionIds.has(record.sessionId) &&
-          (record.status === "PRESENT" || record.status === "LATE"),
-      ).length;
-      return Math.min(100, Math.round((attended / sessions.length) * 100));
-    };
+    let attendedAll = 0;
+    let attendedJunior = 0;
+    let attendedSenior = 0;
+    for (const record of records) {
+      if (record.status !== "PRESENT" && record.status !== "LATE") continue;
+      const category = sessionCategoryById.get(record.sessionId);
+      if (category === undefined) continue;
+      attendedAll++;
+      if (category === "JUNIOR_HIGH") attendedJunior++;
+      else if (category === "SENIOR_HIGH") attendedSenior++;
+    }
+
+    const rate = (attended: number, total: number) =>
+      total === 0 ? 0 : Math.min(100, Math.round((attended / total) * 100));
 
     return {
       totalClasses: enrolledClasses.length,
@@ -651,9 +663,9 @@ class DataStore {
       totalLate,
       totalAbsent,
       totalExcused,
-      attendanceRate: calculateRate(),
-      juniorHighRate: calculateRate("JUNIOR_HIGH"),
-      seniorHighRate: calculateRate("SENIOR_HIGH"),
+      attendanceRate: rate(attendedAll, eligibleSessions.length),
+      juniorHighRate: rate(attendedJunior, totalJuniorSessions),
+      seniorHighRate: rate(attendedSenior, totalSeniorSessions),
       recentActivity: records.slice(0, 15),
     };
   }
