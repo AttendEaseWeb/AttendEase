@@ -9,11 +9,11 @@ import { Card } from "../../../components/common/Card";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import {
-  Download,
   Plus,
   RefreshCw,
   FileSpreadsheet,
-  FileText, ClipboardCheck,
+  FileText,
+  ClipboardCheck,
 } from "lucide-react";
 import { ExcuseRequestModal } from "../components/ExcuseRequestModal";
 import { Calendar } from "lucide-react";

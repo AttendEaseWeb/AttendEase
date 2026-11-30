@@ -9,11 +9,9 @@ import { ExcuseRequest } from "../../../../shared/types/attendance";
 import { ClassSession } from "../../../../shared/types/class";
 import { useAuth } from "../../../context/AuthContext";
 import {
-  
-  ArrowRight,
-  School,
-  GraduationCap,
-  CheckCircle2, FileText, XCircle,
+  CheckCircle2,
+  FileText,
+  XCircle,
 } from "lucide-react";
 
 interface DashboardPageProps {  onNavigateToTab: (tab: string) => void;
