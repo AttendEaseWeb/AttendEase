@@ -184,3 +184,122 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* School Register: scoped visual world; no layout or behavior changes. */
+@layer utilities {
+  .school-register,
+  .school-register-auth {
+    --sr-paper: #f4f0e6;
+    --sr-surface: #fbf8ef;
+    --sr-forest: #183c34;
+    --sr-ink: #263a55;
+    --sr-rust: #b44c3c;
+    --sr-leaf: #c9d6c8;
+    background-color: var(--sr-paper);
+    color: var(--sr-ink);
+    color-scheme: light;
+    accent-color: var(--sr-rust);
+    caret-color: var(--sr-rust);
+  }
+
+  .school-register ::selection,
+  .school-register-auth ::selection {
+    background-color: var(--sr-rust);
+    color: #fbf8ef;
+  }
+
+  .school-register :focus-visible,
+  .school-register-auth :focus-visible {
+    outline: 2px solid var(--sr-rust);
+    outline-offset: 3px;
+  }
+
+  .school-register > header {
+    background-color: var(--sr-forest);
+    border-color: color-mix(in srgb, var(--sr-leaf) 45%, transparent);
+    border-radius: 0 0 18px 18px;
+    color: var(--sr-paper);
+    box-shadow: 0 8px 24px rgb(24 60 52 / 16%);
+  }
+
+  .school-register > header .rounded-xl,
+  .school-register > header button:hover {
+    background-color: var(--sr-rust);
+    color: #fbf8ef;
+  }
+
+  .school-register > header input {
+    background-color: var(--sr-surface);
+    border-color: color-mix(in srgb, var(--sr-leaf) 65%, transparent);
+    color: var(--sr-ink);
+  }
+
+  .school-register-dashboard {
+    color: var(--sr-ink);
+  }
+
+  .school-register-dashboard > :first-child {
+    background: linear-gradient(135deg, var(--sr-forest), #244d42);
+    border: 1px solid color-mix(in srgb, var(--sr-leaf) 45%, transparent);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgb(24 60 52 / 16%);
+    color: var(--sr-paper);
+  }
+
+  .school-register-dashboard > :first-child p,
+  .school-register-dashboard > :first-child span {
+    color: var(--sr-paper);
+  }
+
+  .school-register-dashboard > :first-child .rounded-full {
+    background-color: var(--sr-rust);
+    border-color: color-mix(in srgb, var(--sr-paper) 35%, transparent);
+    color: #fbf8ef;
+  }
+
+  .school-register-dashboard :is(.m3-card, .bg-expressive-surface) {
+    background-color: var(--sr-surface);
+    border-color: color-mix(in srgb, var(--sr-forest) 20%, transparent);
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgb(24 60 52 / 8%);
+  }
+
+  .school-register-dashboard :is(h1, h2, h3, h4) {
+    color: var(--sr-forest);
+    text-wrap: balance;
+  }
+
+  .school-register-dashboard > :first-child :is(h1, h2, h3, h4) {
+    color: var(--sr-paper);
+  }
+
+  .school-register-dashboard .rounded-full[aria-current="page"] {
+    background-color: var(--sr-rust);
+  }
+
+  .school-register-auth > .fixed {
+    display: none;
+  }
+
+  .school-register-auth .bg-expressive-surface {
+    background-color: var(--sr-surface);
+    border-color: color-mix(in srgb, var(--sr-forest) 22%, transparent);
+    border-radius: 18px;
+    box-shadow: 0 14px 32px rgb(24 60 52 / 10%);
+  }
+
+  .school-register-auth :is(h1, h2, h3) {
+    color: var(--sr-forest);
+    text-wrap: balance;
+  }
+
+  .school-register-auth [role="tablist"] {
+    background-color: var(--sr-leaf);
+  }
+
+  .school-register-auth [role="tab"][aria-selected="true"],
+  .school-register-auth .rounded-full.bg-m3-sys-light-primary {
+    background-color: var(--sr-rust);
+    color: #fbf8ef;
+  }
+}
