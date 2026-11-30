@@ -600,11 +600,13 @@ class DataStore {
   }
 
   async getAttendanceStats(studentId?: string): Promise<AttendanceStats> {
-    const allClasses = await this.getClasses();
-    const allSessions = await this.getSessions();
-    const records = studentId
-      ? await this.getAttendanceByStudentId(studentId)
-      : await this.getAttendanceRecords();
+    const [allClasses, allSessions, records] = await Promise.all([
+      this.getClasses(),
+      this.getSessions(),
+      studentId
+        ? this.getAttendanceByStudentId(studentId)
+        : this.getAttendanceRecords(),
+    ]);
 
     const enrolledClasses = studentId
       ? allClasses.filter((cls) => cls.enrolledStudentIds.includes(studentId))

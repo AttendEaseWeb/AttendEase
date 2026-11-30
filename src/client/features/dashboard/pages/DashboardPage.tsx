@@ -54,9 +54,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({  onNavigateToTab,
     try {
       const studentIdParam =
         user?.role === "STUDENT" ? `?studentId=${user.id}` : "";
-      const [statsRes, sessionsRes] = await Promise.all([
+      const canReviewExcuses = user?.role === "INSTRUCTOR" || user?.role === "ADMIN";
+      const [statsRes, sessionsRes, inboxRes] = await Promise.all([
         offlineCapableFetch(`/api/attendance/stats${studentIdParam}`),
         offlineCapableFetch("/api/sessions"),
+        canReviewExcuses
+          ? offlineCapableFetch(`/api/excuses/instructor/${user.id}`)
+          : Promise.resolve(null),
       ]);
 
       if (statsRes.ok) {
@@ -72,11 +76,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({  onNavigateToTab,
           ),
         );
       }
-      if (user?.role === "INSTRUCTOR" || user?.role === "ADMIN") {
-        const inboxRes = await offlineCapableFetch(`/api/excuses/instructor/${user.id}`);
-        if (inboxRes.ok) {
-           setInboxExcuses(await inboxRes.json());
-        }
+      if (inboxRes?.ok) {
+        setInboxExcuses(await inboxRes.json());
       }
     } catch (err) {
       console.error("Failed to load dashboard metrics:", err);

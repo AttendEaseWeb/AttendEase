@@ -14,7 +14,6 @@ import { AppLoading } from "./client/components/common/AppLoading";
  */
 import React, { useState, useEffect, Suspense, lazy } from "react";
 import { motion, AnimatePresence } from "motion/react";
-// import OneSignal from 'react-onesignal';
 import { AuthProvider, useAuth } from "./client/context/AuthContext";
 import { NotificationProvider } from "./client/context/NotificationContext";
 import {
