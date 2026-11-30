@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import {
   AttendanceRecord,
@@ -40,27 +40,30 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
   const [justificationRecord, setJustificationRecord] = useState<AttendanceRecord | null>(null);
   const [gradeCategoryFilter, setGradeCategoryFilter] = useState<string>("ALL");
 
-  const filtered = records.filter((record) => {
-    const code = record.classCode || record.courseCode || "";
-    const section = record.sectionName || record.courseTitle || "";
-    const matchesSearch =
-      record.studentName.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-      record.studentEmail.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-      code.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-      section.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
+  const filtered = useMemo(() => {
+    const query = debouncedSearchTerm.toLowerCase();
+    return records.filter((record) => {
+      const code = record.classCode || record.courseCode || "";
+      const section = record.sectionName || record.courseTitle || "";
+      const matchesSearch =
+        record.studentName.toLowerCase().includes(query) ||
+        record.studentEmail.toLowerCase().includes(query) ||
+        code.toLowerCase().includes(query) ||
+        section.toLowerCase().includes(query);
 
-    const matchesStatus =
-      statusFilter === "ALL" || record.status === statusFilter;
-    const isJHS =
-      record.category === "JUNIOR_HIGH" ||
-      (record.gradeLevel && record.gradeLevel <= 10);
-    const matchesCategory =
-      gradeCategoryFilter === "ALL" ||
-      (gradeCategoryFilter === "JUNIOR_HIGH" && isJHS) ||
-      (gradeCategoryFilter === "SENIOR_HIGH" && !isJHS);
+      const matchesStatus =
+        statusFilter === "ALL" || record.status === statusFilter;
+      const isJHS =
+        record.category === "JUNIOR_HIGH" ||
+        (record.gradeLevel && record.gradeLevel <= 10);
+      const matchesCategory =
+        gradeCategoryFilter === "ALL" ||
+        (gradeCategoryFilter === "JUNIOR_HIGH" && isJHS) ||
+        (gradeCategoryFilter === "SENIOR_HIGH" && !isJHS);
 
-    return matchesSearch && matchesStatus && matchesCategory;
-  });
+      return matchesSearch && matchesStatus && matchesCategory;
+    });
+  }, [records, debouncedSearchTerm, statusFilter, gradeCategoryFilter]);
 
   return (
     <div className="space-y-4">
