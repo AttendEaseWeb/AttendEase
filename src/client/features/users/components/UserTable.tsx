@@ -1,5 +1,5 @@
 import { offlineCapableFetch } from "../../../utils/sync";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { User } from "../../../../shared/types/auth";
 import { Badge } from "../../../components/common/Badge";
@@ -53,19 +53,20 @@ export const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const filtered = users.filter((u) => {
-    const matchesSearch =
-      u.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-      u.email.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-      (u.parentPhone &&
-        u.parentPhone.toLowerCase().includes(debouncedSearchTerm.toLowerCase())) ||
-      (u.parentEmail &&
-        u.parentEmail.toLowerCase().includes(debouncedSearchTerm.toLowerCase()));
+  const filtered = useMemo(() => {
+    const query = debouncedSearchTerm.toLowerCase();
+    return users.filter((u) => {
+      const matchesSearch =
+        u.name.toLowerCase().includes(query) ||
+        u.email.toLowerCase().includes(query) ||
+        (u.parentPhone && u.parentPhone.toLowerCase().includes(query)) ||
+        (u.parentEmail && u.parentEmail.toLowerCase().includes(query));
 
-    const matchesRole = roleFilter === "ALL" || u.role === roleFilter;
+      const matchesRole = roleFilter === "ALL" || u.role === roleFilter;
 
-    return matchesSearch && matchesRole;
-  });
+      return matchesSearch && matchesRole;
+    });
+  }, [users, debouncedSearchTerm, roleFilter]);
 
   return (
     <div className="space-y-4">
