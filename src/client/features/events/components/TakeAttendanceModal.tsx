@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { offlineCapableFetch } from "../../../utils/sync";
 import { Modal } from "../../../components/common/Modal";
 import { Button } from "../../../components/common/Button";
@@ -180,6 +180,13 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
   const [students, setStudents] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const excuseByStudentId = useMemo(() => {
+    const byStudent = new Map<string, ExcuseRequest>();
+    for (const excuse of excuseRequests) {
+      if (!byStudent.has(excuse.studentId)) byStudent.set(excuse.studentId, excuse);
+    }
+    return byStudent;
+  }, [excuseRequests]);
   
   // Swipe UI State
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -206,8 +213,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
       const res = await offlineCapableFetch("/api/users");
       if (!res.ok) throw new Error("Failed to fetch students");
       const allUsers: User[] = await res.json();
-      
-      const enrolled = allUsers.filter((u) => u.role === "STUDENT" && (!cls?.enrolledStudentIds || cls.enrolledStudentIds.includes(u.id)));
+      const enrolledIds = new Set(cls?.enrolledStudentIds || []);
+
+      const enrolled = allUsers.filter(
+        (u) => u.role === "STUDENT" &&
+          (cls?.enrolledStudentIds ? enrolledIds.has(u.id) : true),
+      );
       setStudents(enrolled);
       
       // Initialize state for quick select all fallback
@@ -335,6 +346,20 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
 
   if (!cls) return null;
 
+  const studentQuery = searchQuery.toLowerCase();
+  const visibleStudents = students.filter((s) =>
+    s.name.toLowerCase().includes(studentQuery),
+  );
+  const statusCounts: Record<AttendanceStatus, number> = {
+    PRESENT: 0,
+    LATE: 0,
+    ABSENT: 0,
+    EXCUSED: 0,
+  };
+  for (const status of Object.values(attendanceState)) {
+    statusCounts[status]++;
+  }
+
   return (
     <Modal
       isOpen={isOpen}
@@ -430,8 +455,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                             Attendance List
                         </h3>
                         <div className="flex justify-end gap-4 text-xs sm:text-sm">
-                            <span className="text-emerald-600 font-bold">Present: {Object.values(attendanceState).filter(s => s === 'PRESENT').length}</span>
-                            <span className="text-red-600 font-bold">Absent: {Object.values(attendanceState).filter(s => s === 'ABSENT').length}</span>
+                            <span className="text-emerald-600 font-bold">Present: {statusCounts.PRESENT}</span>
+                            <span className="text-red-600 font-bold">Absent: {statusCounts.ABSENT}</span>
                         </div>
                     </div>
                     <div className="relative">
@@ -447,11 +472,11 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                         />
                     </div>
                 </div>
-                {students.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
+                {visibleStudents.length === 0 ? (
                   <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
                     No students found matching "{searchQuery}".
                   </div>
-                ) : students.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase())).map((student) => (
+                ) : visibleStudents.map((student) => (
                   <div
                     key={student.id}
                     className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-2xl border border-m3-sys-light-outline-variant/30 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface gap-3 shadow-sm"
@@ -467,10 +492,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                           {student.gender === 'MALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">M</span>}
                           {student.gender === 'FEMALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300">F</span>}
                         </div>
-                        {excuseRequests.find(e => e.studentId === student.id) && (
+                        {excuseByStudentId.has(student.id) && (
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">Excused</span>
-                            <button onClick={() => setViewingExcuse(excuseRequests.find(e => e.studentId === student.id)!)} className="text-xs text-blue-500 underline flex items-center hover:text-blue-700">
+                            <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-blue-500 underline flex items-center hover:text-blue-700">
                               <FileText className="w-3 h-3 mr-1" /> View
                             </button>
                           </div>
@@ -524,7 +549,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                     <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                         <div className="flex items-center gap-2 mb-3 shrink-0">
                             <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n                            <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Present</span>
-                            <span className="ml-auto text-2xl font-black">{Object.values(attendanceState).filter(s => s === 'PRESENT').length}</span>
+                            <span className="ml-auto text-2xl font-black">{statusCounts.PRESENT}</span>
                         </div>
                         <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
                             {students.filter(s => attendanceState[s.id] === 'PRESENT').map(s => (
@@ -538,7 +563,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                     <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400">
                         <div className="flex items-center gap-2 mb-3 shrink-0">
                             <XCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n                            <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Absent</span>
-                            <span className="ml-auto text-2xl font-black">{Object.values(attendanceState).filter(s => s === 'ABSENT').length}</span>
+                            <span className="ml-auto text-2xl font-black">{statusCounts.ABSENT}</span>
                         </div>
                         <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
                             {students.filter(s => attendanceState[s.id] === 'ABSENT').map(s => (
@@ -552,7 +577,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                     <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400">
                         <div className="flex items-center gap-2 mb-3 shrink-0">
                             <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n                            <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Excused</span>
-                            <span className="ml-auto text-2xl font-black">{Object.values(attendanceState).filter(s => s === 'EXCUSED').length}</span>
+                            <span className="ml-auto text-2xl font-black">{statusCounts.EXCUSED}</span>
                         </div>
                         <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
                             {students.filter(s => attendanceState[s.id] === 'EXCUSED').map(s => (
@@ -566,7 +591,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
                     <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400">
                         <div className="flex items-center gap-2 mb-3 shrink-0">
                             <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n                            <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Late</span>
-                            <span className="ml-auto text-2xl font-black">{Object.values(attendanceState).filter(s => s === 'LATE').length}</span>
+                            <span className="ml-auto text-2xl font-black">{statusCounts.LATE}</span>
                         </div>
                         <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
                             {students.filter(s => attendanceState[s.id] === 'LATE').map(s => (
