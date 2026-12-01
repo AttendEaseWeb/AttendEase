@@ -15,28 +15,6 @@ export interface StatCardProps {
   id?: string;
 }
 
-const COLOR_BG = {
-  indigo:
-    "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
-  emerald:
-    "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  teal: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
-  amber:
-    "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-  purple:
-    "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
-  rose: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
-} as const;
-
-const PROGRESS_BG = {
-  indigo: "bg-indigo-600",
-  emerald: "bg-emerald-600",
-  teal: "bg-teal-600",
-  amber: "bg-amber-500",
-  purple: "bg-purple-600",
-  rose: "bg-rose-600",
-} as const;
-
 export const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
@@ -47,6 +25,28 @@ export const StatCard: React.FC<StatCardProps> = ({
   progress,
   id,
 }) => {
+  const colorBg = {
+    indigo:
+      "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
+    emerald:
+      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    teal: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+    amber:
+      "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    purple:
+      "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+    rose: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+  };
+
+  const progressBg = {
+    indigo: "bg-indigo-600",
+    emerald: "bg-emerald-600",
+    teal: "bg-teal-600",
+    amber: "bg-amber-500",
+    purple: "bg-purple-600",
+    rose: "bg-rose-600",
+  };
+
   return (
     <div
       id={id}
@@ -57,7 +57,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           {title}
         </span>
         <div
-          className={`p-2.5 rounded-2xl border ${COLOR_BG[color]} shrink-0`}
+          className={`p-2.5 rounded-2xl border ${colorBg[color]} shrink-0`}
         >
           {icon}
         </div>
@@ -86,7 +86,7 @@ export const StatCard: React.FC<StatCardProps> = ({
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className={`h-full rounded-full ${PROGRESS_BG[color]}`}
+            className={`h-full rounded-full ${progressBg[color]}`}
           />
         </div>
       )}
