@@ -1,4 +1,5 @@
 import { offlineCapableFetch } from "../../../utils/sync";
+import { clearAppBadge, setAppBadge } from "../../../utils/appBadge";
 import { motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { DashboardStats } from "../components/DashboardStats";
@@ -86,6 +87,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({  onNavigateToTab,
   };
 
   const pendingExcuses = inboxExcuses.filter((excuse) => excuse.status === "PENDING");
+
+  useEffect(() => {
+    setAppBadge(pendingExcuses.length);
+    return () => clearAppBadge();
+  }, [pendingExcuses.length]);
 
   return (
     <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>

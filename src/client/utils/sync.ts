@@ -1,5 +1,7 @@
 // Client-side IndexedDB outbox and service-worker registration.
 
+import { addContentIndexEntry } from "./contentIndex";
+
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
 
@@ -106,6 +108,12 @@ export async function registerServiceWorkerAndSync() {
       console.log("[App] Service Worker registered with scope:", registration.scope);
 
       const readyRegistration = await navigator.serviceWorker.ready;
+      await addContentIndexEntry({
+        id: "attendease-home",
+        title: "AttendEase",
+        description: "Offline attendance management",
+        url: "/",
+      });
       if ("sync" in readyRegistration) {
         try {
           await (readyRegistration as any).sync.register("sync-data");
