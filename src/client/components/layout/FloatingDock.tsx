@@ -11,8 +11,9 @@
 import React from "react";
 import { motion } from "motion/react";
 import { useAuth } from "../../context/AuthContext";
-import { LayoutDashboard, School, ClipboardCheck, Users } from "lucide-react";
+import { LayoutDashboard, School, ClipboardCheck, Users, Download } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
+import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 
 interface FloatingDockProps {
   activeTab: string;
@@ -24,6 +25,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
   setActiveTab,
 }) => {
   const { user } = useAuth();
+  const { canInstall, promptInstall } = useInstallPrompt();
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     ...(user?.role !== "STUDENT" ? [{ id: "events", label: "Classes", icon: School }] : []),
@@ -89,6 +91,25 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             </button>
           );
         })}
+        {canInstall && (
+          <button
+            type="button"
+            aria-label="Install app"
+            title="Install app"
+            onClick={() => {
+              triggerHaptic(30);
+              void promptInstall();
+            }}
+            className="relative flex min-h-11 items-center justify-center py-3 sm:py-3.5 rounded-full transition-[color,background-color] duration-200 ease-out cursor-pointer shrink-0 px-3.5 sm:px-4.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80"
+          >
+            <span className="relative z-10 flex items-center justify-center shrink-0">
+              <Download className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            </span>
+            <span className="relative z-10 ml-2.5 whitespace-nowrap font-bold text-sm sm:ml-3 sm:text-base">
+              Install
+            </span>
+          </button>
+        )}
       </div>
     </nav>
   );
