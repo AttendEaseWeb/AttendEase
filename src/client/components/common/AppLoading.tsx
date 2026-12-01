@@ -11,7 +11,7 @@ interface AppLoadingProps {
 export const AppLoading: React.FC<AppLoadingProps> = ({
   isServerAwake,
   isOffline,
-  minDisplayTimeMs = 1500,
+  minDisplayTimeMs = 0,
 }) => {
   const [showSplash, setShowSplash] = useState(true);
   const [isTakingLong, setIsTakingLong] = useState(false);
