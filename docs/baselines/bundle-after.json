@@ -1,0 +1,110 @@
+{
+  "dir": "/data/data/com.termux/files/usr/tmp/opencode/attendease-optimized/dist/assets",
+  "fileCount": 20,
+  "totals": {
+    "bytes": 1878270,
+    "gzipBytes": 551746
+  },
+  "files": [
+    {
+      "file": "xlsx-Dl9id7JY.js",
+      "bytes": 420350,
+      "gzipBytes": 138394
+    },
+    {
+      "file": "jspdf.es.min-Zh5wb8X1.js",
+      "bytes": 398483,
+      "gzipBytes": 127383
+    },
+    {
+      "file": "html2canvas-CN9Cz3R7.js",
+      "bytes": 199233,
+      "gzipBytes": 45774
+    },
+    {
+      "file": "vendor-react-4Q3JzZ79.js",
+      "bytes": 181097,
+      "gzipBytes": 56357
+    },
+    {
+      "file": "index.es-Bn87cb33.js",
+      "bytes": 151291,
+      "gzipBytes": 48343
+    },
+    {
+      "file": "vendor-motion-BMnBmwFp.js",
+      "bytes": 126407,
+      "gzipBytes": 40912
+    },
+    {
+      "file": "index-BlAIy_a8.css",
+      "bytes": 124955,
+      "gzipBytes": 17879
+    },
+    {
+      "file": "ClassesPage-TJYr0OeW.js",
+      "bytes": 79118,
+      "gzipBytes": 15900
+    },
+    {
+      "file": "index-BVeJcPWV.js",
+      "bytes": 58957,
+      "gzipBytes": 15144
+    },
+    {
+      "file": "purify.es-BQJV6A36.js",
+      "bytes": 30013,
+      "gzipBytes": 11849
+    },
+    {
+      "file": "jspdf.plugin.autotable-nh3KFzgI.js",
+      "bytes": 29671,
+      "gzipBytes": 9417
+    },
+    {
+      "file": "AttendancePage-CkXyKqbL.js",
+      "bytes": 25130,
+      "gzipBytes": 6225
+    },
+    {
+      "file": "vendor-lucide-B5JA23QE.js",
+      "bytes": 19452,
+      "gzipBytes": 7169
+    },
+    {
+      "file": "DashboardPage-DWP364eJ.js",
+      "bytes": 10473,
+      "gzipBytes": 3282
+    },
+    {
+      "file": "UsersPage-BAj_BXvU.js",
+      "bytes": 9121,
+      "gzipBytes": 2903
+    },
+    {
+      "file": "AddUserModal-O7VG_y2c.js",
+      "bytes": 6472,
+      "gzipBytes": 1711
+    },
+    {
+      "file": "ManualCheckInModal-1V3F6MGw.js",
+      "bytes": 4119,
+      "gzipBytes": 1379
+    },
+    {
+      "file": "Badge-D1_ouCx0.js",
+      "bytes": 1567,
+      "gzipBytes": 608
+    },
+    {
+      "file": "Card-GVhcbnHM.js",
+      "bytes": 1397,
+      "gzipBytes": 584
+    },
+    {
+      "file": "rolldown-runtime-DoHqwKmD.js",
+      "bytes": 964,
+      "gzipBytes": 533
+    }
+  ]
+}

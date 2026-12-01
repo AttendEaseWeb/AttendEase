@@ -1,5 +1,5 @@
 import { offlineCapableFetch } from "../../../utils/sync";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Modal } from "../../../components/common/Modal";
 import { Button } from "../../../components/common/Button";
 import { Input } from "../../../components/common/Input";
@@ -323,19 +323,23 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
     }
   };
 
-  const filteredStudents = availableStudents.filter(
-    (s) =>
-      s.name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
-      s.email.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
-      (s.studentId &&
-        s.studentId.toLowerCase().includes(studentSearchQuery.toLowerCase())),
+  const selectedStudentIdSet = useMemo(
+    () => new Set(selectedStudentIds),
+    [selectedStudentIds],
   );
 
+  const studentQuery = studentSearchQuery.toLowerCase();
+  const filteredStudents = availableStudents.filter(
+    (s) =>
+      s.name.toLowerCase().includes(studentQuery) ||
+      s.email.toLowerCase().includes(studentQuery) ||
+      (s.studentId && s.studentId.toLowerCase().includes(studentQuery)),
+  );
+
+  const subjectLowerSet = new Set(subjects.map((s) => s.toLowerCase()));
   const suggestedSubjectsList = (
     gradeLevel <= 10 ? COMMON_JHS_SUBJECTS : COMMON_SHS_SUBJECTS
-  ).filter(
-    (subj) => !subjects.some((s) => s.toLowerCase() === subj.toLowerCase()),
-  );
+  ).filter((subj) => !subjectLowerSet.has(subj.toLowerCase()));
 
   return (
     <Modal
@@ -570,7 +574,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
               </p>
             ) : (
               filteredStudents.map((student) => {
-                const isSelected = selectedStudentIds.includes(student.id);
+                const isSelected = selectedStudentIdSet.has(student.id);
                 return (
                   <div
                     key={student.id}

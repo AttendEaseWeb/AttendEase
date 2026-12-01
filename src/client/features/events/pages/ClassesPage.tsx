@@ -1,5 +1,5 @@
 import { offlineCapableFetch } from "../../../utils/sync";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import {
@@ -266,6 +266,47 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
   const isInstructor = user?.role === "INSTRUCTOR";
   const canManage = isInstructor || isAdmin;
 
+  // One pass over classes: per-grade lists (search-filtered), per-grade counts,
+  // category totals and enrolled total, instead of repeated filters per render.
+  const searchQueryLower = searchQuery.toLowerCase();
+  const classesByGrade = useMemo(() => {
+    const byGrade = new Map<GradeLevel, ClassSection[]>();
+    for (const cls of classes) {
+      if (searchQueryLower) {
+        const query = searchQueryLower;
+        const matchSubjects =
+          cls.subjects?.some((s) => s.toLowerCase().includes(query)) ||
+          cls.subject?.toLowerCase().includes(query);
+        const matches =
+          cls.sectionName.toLowerCase().includes(query) ||
+          matchSubjects ||
+          cls.instructorName.toLowerCase().includes(query) ||
+          (cls.strand && cls.strand.toLowerCase().includes(query));
+        if (!matches) continue;
+      }
+      const level = Number(cls.gradeLevel) as GradeLevel;
+      const list = byGrade.get(level);
+      if (list) list.push(cls);
+      else byGrade.set(level, [cls]);
+    }
+    return byGrade;
+  }, [classes, searchQueryLower]);
+
+  const classCounts = useMemo(() => {
+    let junior = 0;
+    let senior = 0;
+    let enrolledTotal = 0;
+    const perGrade = new Map<GradeLevel, number>();
+    for (const cls of classes) {
+      if (cls.category === "JUNIOR_HIGH") junior++;
+      else if (cls.category === "SENIOR_HIGH") senior++;
+      enrolledTotal += cls.enrolledStudentIds?.length || 0;
+      const level = Number(cls.gradeLevel) as GradeLevel;
+      perGrade.set(level, (perGrade.get(level) || 0) + 1);
+    }
+    return { junior, senior, enrolledTotal, perGrade };
+  }, [classes]);
+
   // Determine active grade groups to render based on filters and user role
   const activeGradeGroups = GRADE_GROUPS.filter((g) => {
     if (categoryFilter !== "ALL" && g.category !== categoryFilter) return false;
@@ -276,29 +317,8 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
     if (isAdmin) return true;
 
     // Instructors & Students: Collapsible grade level cards are HIDDEN until a class is created for that grade level
-    const totalClassesInGrade = classes.filter(
-      (cls) => Number(cls.gradeLevel) === Number(g.level),
-    ).length;
-    return totalClassesInGrade > 0;
+    return (classCounts.perGrade.get(g.level) || 0) > 0;
   });
-
-  // Helper to filter classes for a specific grade level
-  const getClassesForGrade = (gradeLevel: GradeLevel) => {
-    return classes.filter((cls) => {
-      if (Number(cls.gradeLevel) !== Number(gradeLevel)) return false;
-      if (!searchQuery) return true;
-      const query = searchQuery.toLowerCase();
-      const matchSubjects =
-        cls.subjects?.some((s) => s.toLowerCase().includes(query)) ||
-        cls.subject?.toLowerCase().includes(query);
-      return (
-        cls.sectionName.toLowerCase().includes(query) ||
-        matchSubjects ||
-        cls.instructorName.toLowerCase().includes(query) ||
-        (cls.strand && cls.strand.toLowerCase().includes(query))
-      );
-    });
-  };
 
   const activeSection = currentActiveEntry
     ? classes.find((c) => c.id === currentActiveEntry.sectionId)
@@ -417,7 +437,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
           </div>
           <div>
             <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
-              {classes.filter((c) => c.category === "JUNIOR_HIGH").length}
+              {classCounts.junior}
             </div>
             <div className="text-label-small text-m3-sys-light-on-surface-variant">
               Junior High (7-10)
@@ -431,7 +451,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
           </div>
           <div>
             <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
-              {classes.filter((c) => c.category === "SENIOR_HIGH").length}
+              {classCounts.senior}
             </div>
             <div className="text-label-small text-m3-sys-light-on-surface-variant">
               Senior High (11-12)
@@ -445,10 +465,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
           </div>
           <div>
             <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
-              {classes.reduce(
-                (acc, c) => acc + (c.enrolledStudentIds?.length || 0),
-                0,
-              )}
+              {classCounts.enrolledTotal}
             </div>
             <div className="text-label-small text-m3-sys-light-on-surface-variant">
               Enrolled Students
@@ -528,9 +545,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
               Grade Chips:
             </span>
             {GRADE_GROUPS.map((g) => {
-              const count = classes.filter(
-                (c) => Number(c.gradeLevel) === g.level,
-              ).length;
+              const count = classCounts.perGrade.get(g.level) || 0;
               const isSelected = selectedGradeFilter === g.level;
               return (
                 <button
@@ -626,7 +641,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
       ) : (
         <div className="space-y-4">
           {activeGradeGroups.map((group) => {
-            const gradeClasses = getClassesForGrade(group.level);
+            const gradeClasses = classesByGrade.get(group.level) || [];
             const isExpanded = searchQuery
               ? true
               : !!expandedGrades[group.level];

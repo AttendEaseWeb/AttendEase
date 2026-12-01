@@ -226,8 +226,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
                     <button
                       onClick={() => removeEntry(entry.id)}
-                      className="p-2 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-lg transition-colors ml-auto shrink-0"
+                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-lg transition-colors ml-auto shrink-0"
                       title="Remove slot"
+                      aria-label="Remove slot"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

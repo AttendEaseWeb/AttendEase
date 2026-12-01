@@ -4,8 +4,10 @@ const CORE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
+  "/favicon.ico",
   "/icon-192.png",
   "/icon-512.png",
+  "/OneSignalSDKWorker.js",
 ];
 
 self.addEventListener("install", (event) => {

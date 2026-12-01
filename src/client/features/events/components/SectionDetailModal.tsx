@@ -133,31 +133,28 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
     setIsLoadingSessions(true);
     setIsLoadingAttendance(true);
 
+    const enrolledIds = new Set(studentIds);
+
     try {
-      // Fetch users to map enrolled students
-      const usersRes = await offlineCapableFetch("/api/users");
+      const [usersRes, sessionsRes, attRes] = await Promise.all([
+        offlineCapableFetch("/api/users"),
+        offlineCapableFetch("/api/sessions"),
+        offlineCapableFetch("/api/attendance"),
+      ]);
+
       if (usersRes.ok) {
         const allUsers: User[] = await usersRes.json();
-        const matched = allUsers.filter((u) => studentIds.includes(u.id));
-        setEnrolledStudents(matched);
+        setEnrolledStudents(allUsers.filter((u) => enrolledIds.has(u.id)));
       }
 
-      // Fetch sessions for this section
-      const sessionsRes = await offlineCapableFetch("/api/sessions");
       if (sessionsRes.ok) {
         const allSessions: ClassSession[] = await sessionsRes.json();
-        const sectionSessions = allSessions.filter(
-          (s) => s.classId === classId,
-        );
-        setSessions(sectionSessions);
+        setSessions(allSessions.filter((s) => s.classId === classId));
       }
 
-      // Fetch attendance records
-      const attRes = await offlineCapableFetch("/api/attendance");
       if (attRes.ok) {
         const allRecords: AttendanceRecord[] = await attRes.json();
-        const sectionRecords = allRecords.filter((r) => r.classId === classId);
-        setAttendanceRecords(sectionRecords);
+        setAttendanceRecords(allRecords.filter((r) => r.classId === classId));
       }
     } catch (err) {
       console.error("Failed to load section data:", err);
@@ -405,18 +402,18 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
   };
 
   // Filtered student roster
+  const studentQuery = studentSearch.toLowerCase();
   const filteredStudents = enrolledStudents.filter(
     (s) =>
-      s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
-      s.email.toLowerCase().includes(studentSearch.toLowerCase()),
+      s.name.toLowerCase().includes(studentQuery) ||
+      s.email.toLowerCase().includes(studentQuery),
   );
 
   // Suggested subjects not yet added
+  const subjectLowerSet = new Set(subjects.map((s) => s.toLowerCase()));
   const suggestedAddList = (
     cls.gradeLevel <= 10 ? COMMON_JHS_SUBJECTS : COMMON_SHS_SUBJECTS
-  ).filter(
-    (subj) => !subjects.some((s) => s.toLowerCase() === subj.toLowerCase()),
-  );
+  ).filter((subj) => !subjectLowerSet.has(subj.toLowerCase()));
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="" maxWidth="5xl">

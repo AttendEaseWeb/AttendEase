@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { usePullToRefresh } from "../../../hooks/usePullToRefresh";
 import { offlineCapableFetch } from "../../../utils/sync";
 import { AttendanceRecord } from "../../../../shared/types/attendance";
 import { AttendanceTable } from "../components/AttendanceTable";
@@ -9,11 +10,11 @@ import { Card } from "../../../components/common/Card";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import {
-  Download,
   Plus,
   RefreshCw,
   FileSpreadsheet,
-  FileText, ClipboardCheck,
+  FileText,
+  ClipboardCheck,
 } from "lucide-react";
 import { ExcuseRequestModal } from "../components/ExcuseRequestModal";
 import { Calendar } from "lucide-react";
@@ -69,8 +70,33 @@ export const AttendancePage: React.FC = () => {
     showToast("Exported PDF Report!", "success");
   };
 
+  const kpi = useMemo(() => {
+    let present = 0;
+    let late = 0;
+    let excused = 0;
+    for (const r of records) {
+      if (r.status === "PRESENT") present++;
+      else if (r.status === "LATE") late++;
+      else if (r.status === "EXCUSED" || r.status === "ABSENT") excused++;
+    }
+    return { present, late, excused };
+  }, [records]);
+
+  const ptr = usePullToRefresh(fetchRecords);
+
   return (
-    <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+    <motion.div
+      className="space-y-6"
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      {...ptr.handlers}
+    >
+      {ptr.pulling && (
+        <p role="status" className="text-center text-body-small text-m3-sys-light-on-surface-variant">
+          {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
+        </p>
+      )}
       {/* Page Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
         <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full blur-3xl opacity-50 pointer-events-none" />
@@ -161,7 +187,7 @@ export const AttendancePage: React.FC = () => {
             Present On-Time
           </div>
           <div className="text-title-large font-bold text-emerald-800 dark:text-emerald-300 mt-1">
-            {records.filter((r) => r.status === "PRESENT").length}
+            {kpi.present}
           </div>
         </div>
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 shadow-expressive-sm">
@@ -169,7 +195,7 @@ export const AttendancePage: React.FC = () => {
             Late Arrivals
           </div>
           <div className="text-title-large font-bold text-amber-800 dark:text-amber-300 mt-1">
-            {records.filter((r) => r.status === "LATE").length}
+            {kpi.late}
           </div>
         </div>
         <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 shadow-expressive-sm">
@@ -177,11 +203,7 @@ export const AttendancePage: React.FC = () => {
             Excused / Other
           </div>
           <div className="text-title-large font-bold text-purple-800 dark:text-purple-300 mt-1">
-            {
-              records.filter(
-                (r) => r.status === "EXCUSED" || r.status === "ABSENT",
-              ).length
-            }
+            {kpi.excused}
           </div>
         </div>
       </div>
