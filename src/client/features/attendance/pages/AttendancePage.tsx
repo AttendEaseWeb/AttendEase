@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
+import { usePullToRefresh } from "../../../hooks/usePullToRefresh";
 import { offlineCapableFetch } from "../../../utils/sync";
 import { AttendanceRecord } from "../../../../shared/types/attendance";
 import { AttendanceTable } from "../components/AttendanceTable";
@@ -81,8 +82,21 @@ export const AttendancePage: React.FC = () => {
     return { present, late, excused };
   }, [records]);
 
+  const ptr = usePullToRefresh(fetchRecords);
+
   return (
-    <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+    <motion.div
+      className="space-y-6"
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      {...ptr.handlers}
+    >
+      {ptr.pulling && (
+        <p role="status" className="text-center text-body-small text-m3-sys-light-on-surface-variant">
+          {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
+        </p>
+      )}
       {/* Page Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
         <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full blur-3xl opacity-50 pointer-events-none" />
