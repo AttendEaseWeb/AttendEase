@@ -78,6 +78,14 @@ const StudentSwipeCard: React.FC<{
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.7}
       onDragEnd={handleDragEnd}
+      tabIndex={isTop ? 0 : -1}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "ArrowRight") onSwipe("PRESENT");
+        else if (e.key === "ArrowLeft") onSwipe("ABSENT");
+        else if (e.key === "ArrowUp") onSwipe("EXCUSED");
+        else if (e.key === "ArrowDown") onSwipe("LATE");
+      }}
       style={{ x, y, rotate, touchAction: "none" }}
       className={`absolute inset-0 bg-white dark:bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
     >
@@ -328,11 +336,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
     return (
       <button
         type="button"
+        aria-pressed={isActive}
         onClick={() => {
             triggerHaptic(30);
             setAttendanceState((prev) => ({ ...prev, [studentId]: status }))
         }}
-        className={`flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-200 ${
+        className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-xl border transition-all duration-200 ${
           isActive
             ? `${colorClass} shadow-sm transform scale-105 border-transparent font-bold`
             : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50"

@@ -184,3 +184,17 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Touch ergonomics */
+button,
+[role="button"],
+a {
+  touch-action: manipulation;
+}
+.snap-x-scroll {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-x-scroll > * {
+  scroll-snap-align: start;
+}

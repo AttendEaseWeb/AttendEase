@@ -162,8 +162,9 @@ export const UserTable: React.FC<UserTableProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDeleteUser(u)}
-                    className="p-2 rounded-full hover:bg-red-500/10 text-m3-sys-light-on-surface-variant hover:text-red-600 transition-colors cursor-pointer inline-flex items-center justify-center"
+                    className="p-2 min-h-11 min-w-11 rounded-full hover:bg-red-500/10 text-m3-sys-light-on-surface-variant hover:text-red-600 transition-colors cursor-pointer inline-flex items-center justify-center"
                     title="Delete Account"
+                    aria-label="Delete Account"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

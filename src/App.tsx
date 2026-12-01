@@ -13,7 +13,7 @@ import { AppLoading } from "./client/components/common/AppLoading";
  * ------------------------------------------------------------------
  */
 import React, { useState, useEffect, Suspense, lazy } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { AuthProvider, useAuth } from "./client/context/AuthContext";
 import { NotificationProvider } from "./client/context/NotificationContext";
 import {
@@ -194,7 +194,7 @@ export default function App() {
   }, [isOffline]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AppLoading isServerAwake={isServerAwake} isOffline={isOffline} />
       <AuthProvider>
         <NotificationProvider>
@@ -203,6 +203,6 @@ export default function App() {
           </ScheduleProvider>
         </NotificationProvider>
       </AuthProvider>
-    </>
+    </MotionConfig>
   );
 }
