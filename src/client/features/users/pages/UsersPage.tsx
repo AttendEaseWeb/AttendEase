@@ -42,9 +42,9 @@ export const UsersPage: React.FC = () => {
  <Users className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
  </div>
  <div>
- <h2 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
+ <h1 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
  User Directory
- </h2>
+ </h1>
  <p className="text-body-large text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-2 max-w-2xl leading-relaxed">
  Registered students, course instructors, and administrative accounts.
  </p>

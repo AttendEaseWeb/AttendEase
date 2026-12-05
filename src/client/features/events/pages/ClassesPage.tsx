@@ -51,42 +51,42 @@ const GRADE_GROUPS: GradeGroup[] = [
  title: "Grade 7",
  category: "JUNIOR_HIGH",
  description: "Junior High School - Introductory Subjects & Foundations",
- badgeColor: "bg-emerald-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
  {
  level: 8,
  title: "Grade 8",
  category: "JUNIOR_HIGH",
  description: "Junior High School - Intermediate Core Curriculum",
- badgeColor: "bg-emerald-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
  {
  level: 9,
  title: "Grade 9",
  category: "JUNIOR_HIGH",
  description: "Junior High School - Advanced Core & Science Track",
- badgeColor: "bg-emerald-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
  {
  level: 10,
  title: "Grade 10",
  category: "JUNIOR_HIGH",
  description: "Junior High School - Moving Up & Senior High Prep",
- badgeColor: "bg-emerald-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
  {
  level: 11,
  title: "Grade 11",
  category: "SENIOR_HIGH",
  description: "Senior High School - STEM, ABM, HUMSS, TVL, GAS Track",
- badgeColor: "bg-indigo-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
  {
  level: 12,
  title: "Grade 12",
  category: "SENIOR_HIGH",
  description: "Senior High School - Capstone Research & Graduation Track",
- badgeColor: "bg-indigo-600 text-white",
+ badgeColor: "bg-[var(--color-primary)] text-[var(--color-on-primary)]",
  },
 ];
 
@@ -346,9 +346,9 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
  <div>
  <div className="flex items-center gap-3 flex-wrap">
- <h2 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
+ <h1 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
  Class Sections
- </h2>
+ </h1>
  <Badge
  variant={isAdmin ? "purple" : isInstructor ? "indigo" : "emerald"}
  >
@@ -500,7 +500,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  }}
  className={`px-4 py-2 rounded-full text-label-large font-medium transition-all shrink-0 flex items-center gap-1.5 ${
  categoryFilter === "JUNIOR_HIGH" && selectedGradeFilter === 0
- ? "bg-emerald-600 text-white shadow-sm"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
  : "bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant/60"
  }`}
  >

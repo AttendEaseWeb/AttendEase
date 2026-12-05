@@ -83,6 +83,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
 
  <div className="flex items-center gap-2 flex-wrap">
  <select
+ aria-label="Grade category"
  value={gradeCategoryFilter}
  onChange={(e) => setGradeCategoryFilter(e.target.value)}
  className="text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full px-4 py-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-expressive-sm"
@@ -93,6 +94,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  </select>
 
  <select
+ aria-label="Attendance status"
  value={statusFilter}
  onChange={(e) => setStatusFilter(e.target.value)}
  className="text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full px-4 py-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-expressive-sm"

@@ -32,6 +32,7 @@ for (const theme of themes) {
     for (const screen of screens) {
       test(`${screen.name} ${theme} ${vp.name}`, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await page.addInitScript((t) => localStorage.setItem("attendease-theme", t), theme);
         if (screen.auth) await seedAuth(page, screen.auth.role);
 
@@ -49,6 +50,16 @@ for (const theme of themes) {
           const take = page.getByRole("button", { name: /take attendance|check in|mark attendance/i }).first();
           if (await take.isVisible().catch(() => false)) { await take.click(); await page.waitForTimeout(600); }
         }
+
+        // Reveal below-the-fold content so entrance animations finish before capture/axe.
+        await page.evaluate(async () => {
+          const sc = document.getElementById("main-scroll-container");
+          const target = sc ?? document.scrollingElement!;
+          target.scrollTop = target.scrollHeight;
+          await new Promise((r) => setTimeout(r, 400));
+          target.scrollTop = 0;
+        });
+        await page.waitForTimeout(800);
 
         await page.screenshot({ path: `test-results/screenshots/${screen.name}-${theme}-${vp.name}.png`, fullPage: true });
         const results = await new AxeBuilder({ page }).analyze();

@@ -78,10 +78,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
             <div
               className={`flex items-center justify-center gap-1.5 p-1.5 sm:px-3 sm:py-1 rounded-full text-label-medium font-bold border shrink-0 ${isOnline ? "bg-[var(--color-status-present-bg)] border-transparent text-[var(--color-status-present)]" : "bg-[var(--color-status-late-bg)] border-transparent text-[var(--color-status-late)]"}`}
               title={isOnline ? "System online" : "System offline (sync paused)"}
-              aria-label={isOnline ? "Online" : "Offline"}
             >
               {isOnline ? <Wifi className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" /> : <WifiOff className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />}
-              <span className="hidden sm:inline">{isOnline ? "Online" : "Offline"}</span>
+              <span aria-hidden="true" className="hidden sm:inline">{isOnline ? "Online" : "Offline"}</span>
+              <span className="sr-only">{isOnline ? "Online" : "Offline"}</span>
             </div>
 
             {!isOnline && (

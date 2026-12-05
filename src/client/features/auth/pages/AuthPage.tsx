@@ -121,7 +121,7 @@ export const AuthPage: React.FC = () => {
  };
 
  return (
- <div className="h-full w-full bg-m3-sys-light-background dark:bg-m3-sys-dark-background text-m3-sys-light-on-background dark:text-m3-sys-dark-on-background flex flex-col p-4 sm:p-6 md:p-10 relative overflow-y-auto overflow-x-hidden font-sans">
+ <main className="h-full w-full bg-m3-sys-light-background dark:bg-m3-sys-dark-background text-m3-sys-light-on-background dark:text-m3-sys-dark-on-background flex flex-col p-4 sm:p-6 md:p-10 relative overflow-y-auto overflow-x-hidden font-sans">
  {/* Background Decorative Blur Elements */}
  <div className="fixed -top-40 -left-40 w-96 h-96 bg-m3-sys-light-primary-container dark:bg-m3-sys-dark-primary-container rounded-full blur-[100px] pointer-events-none opacity-60 dark:opacity-40 mix-blend-multiply dark:mix-blend-screen" />
  <div className="fixed -bottom-40 -right-40 w-96 h-96 bg-m3-sys-light-tertiary-container dark:bg-m3-sys-dark-tertiary-container rounded-full blur-[100px] pointer-events-none opacity-60 dark:opacity-40 mix-blend-multiply dark:mix-blend-screen" />
@@ -233,7 +233,6 @@ export const AuthPage: React.FC = () => {
  {/* Main Auth Form */}
  <motion.form variants={itemVariants}
  id="auth-form"
- role="tabpanel"
  aria-labelledby={mode === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
  onSubmit={handleSubmit}
  className="p-6 sm:p-8 rounded-[36px] bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-expressive space-y-6"
@@ -435,6 +434,6 @@ export const AuthPage: React.FC = () => {
  AttendEase &copy; 2026. Secure attendance management system.
  </motion.p>
  </motion.div>
- </div>
+ </main>
  );
 };

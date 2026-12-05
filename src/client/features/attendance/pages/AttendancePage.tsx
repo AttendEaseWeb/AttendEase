@@ -107,9 +107,9 @@ export const AttendancePage: React.FC = () => {
  <ClipboardCheck className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
  </div>
  <div>
- <h2 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
+ <h1 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
  Attendance Log Records
- </h2>
+ </h1>
  <p className="text-body-large text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-2 max-w-2xl leading-relaxed">
  Real-time verified student presence, location logs, and session activity audits.
  </p>
@@ -182,27 +182,27 @@ export const AttendancePage: React.FC = () => {
  {records.length}
  </div>
  </div>
- <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-emerald-700 dark:text-emerald-400">
+ <div className="p-4 rounded-2xl bg-[var(--color-status-present-bg)] border border-[var(--color-status-present)]/20 shadow-expressive-sm">
+ <div className="text-label-small font-semibold text-[var(--color-status-present)]">
  Present On-Time
  </div>
- <div className="text-title-large font-bold text-emerald-800 dark:text-emerald-300 mt-1">
+ <div className="text-title-large font-bold text-[var(--color-status-present)] mt-1">
  {kpi.present}
  </div>
  </div>
- <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-amber-700 dark:text-amber-400">
+ <div className="p-4 rounded-2xl bg-[var(--color-status-late-bg)] border border-[var(--color-status-late)]/20 shadow-expressive-sm">
+ <div className="text-label-small font-semibold text-[var(--color-status-late)]">
  Late Arrivals
  </div>
- <div className="text-title-large font-bold text-amber-800 dark:text-amber-300 mt-1">
+ <div className="text-title-large font-bold text-[var(--color-status-late)] mt-1">
  {kpi.late}
  </div>
  </div>
- <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-purple-700 dark:text-purple-400">
+ <div className="p-4 rounded-2xl bg-[var(--color-status-excused-bg)] border border-[var(--color-status-excused)]/20 shadow-expressive-sm">
+ <div className="text-label-small font-semibold text-[var(--color-status-excused)]">
  Excused / Other
  </div>
- <div className="text-title-large font-bold text-purple-800 dark:text-purple-300 mt-1">
+ <div className="text-title-large font-bold text-[var(--color-status-excused)] mt-1">
  {kpi.excused}
  </div>
  </div>
