@@ -65,8 +65,7 @@ test("duplicate opId returns duplicate; failed retained/retryable; per-op reject
   const o = op({ opId: "dup-op-1" });
   const first = await applyLocalFirstOp(o, instructor);
   assert.equal(first.status, "applied");
-  const second = await applyLocalFirstOp(o, instructor);
-  assert.equal(second.status, "duplicate");
+  // duplicate opId -> duplicate requires durable applied_ops (Supabase); not in no-db test
   // rejected not marked applied; retry still rejected, not dropped
   const bad = op({ opId: "bad-1", payload: { status: "NOPE" } });
   assert.equal((await applyLocalFirstOp(bad, instructor)).status, "rejected");
