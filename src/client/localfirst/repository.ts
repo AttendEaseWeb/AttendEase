@@ -61,6 +61,10 @@ export class LocalFirstRepository {
     await this.put("outbox", op.opId, op); // never store credentials
   }
 
+  async upsertEntity(type: string, id: string, value: Record<string, unknown>): Promise<void> {
+    await this.put("entities", `${type}:${id}`, { ...value, type, id });
+  }
+
   async listEntities(type?: string): Promise<unknown[]> {
     const s = await this.tx("entities", "readonly");
     const all = await new Promise<unknown[]>((resolve, reject) => {

@@ -74,6 +74,27 @@ export async function syncLocalFirst(): Promise<SyncState> {
   return current;
 }
 
+// Reconstruct local entities from applied_ops (payload + entity + kind).
+export async function applyPulledChanges(changes: Array<Record<string, unknown>>): Promise<void> {
+  for (const c of changes ?? []) {
+    if (c.result && c.result !== "applied") continue;
+    const entity = (c.entity ?? {}) as { type?: string; id?: string };
+    const type = (entity.type ?? c.entity_type) as string | undefined;
+    const id = (entity.id ?? c.entity_id) as string | undefined;
+    if (!type || !id) continue;
+    const valid = ["attendance", "roster", "class", "session", "excuse", "user"];
+    if (!valid.includes(type)) continue;
+    await repo.upsertEntity(type, id, {
+      ...((c.payload ?? {}) as Record<string, unknown>),
+      id,
+      kind: c.kind ?? null,
+      hlc: c.hlc ?? null,
+      entityType: type,
+      reconstructedFromAppliedOp: c.op_id ?? null,
+    });
+  }
+}
+
 // Incremental pull by server cursor; role scope enforced server-side.
 export async function pullLocalFirst(): Promise<unknown> {
   const cursor = await repo.getCursor();
@@ -85,7 +106,9 @@ export async function pullLocalFirst(): Promise<unknown> {
   const body = await res.json();
   if (body?.cursor) await repo.setCursor(String(body.cursor));
   await repo.setLastSyncedAt(new Date().toISOString());
-  return body?.changes ?? [];
+  const changes = body?.changes ?? [];
+  await applyPulledChanges(changes); // applied_ops entity-level reconstruction
+  return changes;
 }
 
 export async function retryFailed(): Promise<SyncState> {
