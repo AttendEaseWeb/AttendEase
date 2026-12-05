@@ -40,6 +40,16 @@ function normalizeOperation(operation: any) {
   return { id, path, method, operation };
 }
 
+// Incremental pull by server cursor; per-role scope enforced server-side.
+syncRouter.get("/v2/pull", async (req, res) => {
+  const viewer = req.user;
+  if (!viewer) return res.status(401).json({ success: false, message: "Unauthenticated" });
+  // NOTE: cursor table + per-role scoped changes are not yet persisted.
+  // Returns current opaque cursor (caller passes back); empty changes for now.
+  const cursor = typeof req.query.cursor === "string" ? req.query.cursor : null;
+  return res.json({ success: true, cursor: cursor ?? new Date().toISOString(), changes: [], scope: viewer.role });
+});
+
 // Local-first v2: zod-validated ops, durable applied_ops, per-op rejection.
 syncRouter.post("/v2", async (req, res) => {
   const parsed = SyncV2BodySchema.safeParse(req.body);

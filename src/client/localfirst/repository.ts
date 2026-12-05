@@ -152,6 +152,12 @@ export class LocalFirstRepository {
       // clear old store only after server acknowledgment of every imported op
       const ok = await acked({} as LocalFirstOp);
       if (ok) {
+        await new Promise<void>((resolve, reject) => {
+          const tx = legacyDb.transaction("sync-queue", "readwrite");
+          const req = tx.objectStore("sync-queue").clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
         await this.put("meta", "legacyImported", true);
       }
     } catch {

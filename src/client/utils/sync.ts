@@ -2,6 +2,7 @@
 
 import { addContentIndexEntry } from "./contentIndex";
 import { isLocalFirstEnabled } from "../localfirst/flag";
+import { importLegacyOutboxOnce, syncLocalFirst } from "../localfirst/sync";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -134,6 +135,7 @@ export async function registerServiceWorkerAndSync() {
     const controller = navigator.serviceWorker.controller;
     controller?.postMessage({ type: "SET_AUTH_TOKEN", token: localStorage.getItem("attendease_token") });
     controller?.postMessage({ type: "TRIGGER_SYNC" });
+    if (isLocalFirstEnabled()) void syncLocalFirst(); // local-first reconnect merge
   });
 
   // Seed the service worker with the current token (not stored in SW caches).
@@ -143,6 +145,9 @@ export async function registerServiceWorkerAndSync() {
     token: localStorage.getItem("attendease_token"),
   });
   controller?.postMessage({ type: "SET_LOCAL_FIRST", value: isLocalFirstEnabled() });
+  if (isLocalFirstEnabled()) {
+    void importLegacyOutboxOnce(); // import old sync-queue once; clear after ack
+  }
 }
 
 function offlineResponse(message: string, status = 503, extra: Record<string, unknown> = {}) {
