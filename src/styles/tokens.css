@@ -4,7 +4,7 @@
   --color-surface: #fbf8fd;
   --color-surface-variant: #e7e0ec;
   --color-on-surface: #1c1b1f;
-  --color-on-surface-variant: #49454f;
+  --color-on-surface-variant: #3f3a45; /* darkened for contrast */
   --color-primary: #6750a4;
   --color-on-primary: #ffffff;
   --color-primary-container: #eaddff;
