@@ -23,8 +23,7 @@ DEMO_ROLE=instructor BASE_URL=https://attendease-nusg.onrender.com PATHS=/ node 
 
 Options (env):
 - `BASE_URL` (default `https://attendease-nusg.onrender.com`)
-- `PATHS` comma-separated (default `/`)
-- `DEMO_ROLE` = `student` | `instructor` | `admin` (unset = public only)
+- `DEMO_ROLE` = `student` | `instructor` | `admin` (unset = public only). When set, the script clicks demo login then captures Dashboard, Classes, Attendance, Directory tabs (and best-effort Take Attendance).
 - `SIZES` = `360x780,768x1024,1280x800` (drop `1280x800` if Chromium is killed for memory)
 
-Output: `screenshots/*.png` and `screenshots/axe.json`. The script is read-only (never creates/edits/deletes app records).
+Output: `screenshots/*.png` and `screenshots/axe.json`. Read-only (never creates/edits/deletes app records).
