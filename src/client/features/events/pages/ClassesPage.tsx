@@ -666,9 +666,9 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  <div>
  <div className="flex items-center gap-2 flex-wrap">
- <h3 className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <h2 className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
  {group.title}
- </h3>
+ </h2>
 
  <Badge
  variant={
