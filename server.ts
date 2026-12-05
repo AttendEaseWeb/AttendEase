@@ -59,6 +59,10 @@ async function startServer() {
   const isTest = process.env.NODE_ENV === 'test';
   const allowedOrigins = getAllowedOrigins();
 
+  if (isProduction && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY is required in production (server-only; no anon fallback)');
+  }
+
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 

@@ -20,8 +20,8 @@ const PUBLIC_PATHS = new Set([
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (req.method === "OPTIONS") return next();
-  // Emergency rollback only; default enforces on every /api route.
-  if (process.env.AUTH_ENFORCE === "false") return next();
+  // Rollback ignored in production; default enforces on every /api route.
+  if (process.env.AUTH_ENFORCE === "false" && process.env.NODE_ENV !== "production") return next();
 
   const path = (req.originalUrl || req.url || "").split("?")[0];
   if (PUBLIC_PATHS.has(path)) return next();
