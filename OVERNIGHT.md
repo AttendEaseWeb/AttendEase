@@ -13,7 +13,7 @@
 
 ## Screenshot artifacts (CI, measured)
 - Workflow: `.github/workflows/ui-screenshots.yml` (pinned to `ubuntu-24.04`) runs `tests/ui-screenshots.spec.ts` and uploads the `ui-screenshots` artifact.
-- Latest successful run: https://github.com/AttendEaseWeb/AttendEase/actions/runs/47583561911 (pull request on `feat/registration-hardening-rls`).
+- Latest successful run: https://github.com/AttendEaseWeb/AttendEase/actions/runs/47584377623 (pull request on `feat/registration-hardening-rls`).
 - Artifact contents: 36 PNGs at `test-results/screenshots/{auth,dashboard,classes,attendance,users,take-attendance}-{light,dark}-{360,768,1280}.png` plus matching `axe-*.json`.
 - Dimensions verified from PNG headers: 360x800, 768x1024, 1280x800. All six screens present in both themes at all three widths.
 
