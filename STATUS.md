@@ -244,3 +244,11 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 - **anon:** `permission denied for table ...`, `count=0`, `writeBlocked=true` on all tables.
 - Caveat: `applied_ops` temp `applied_ops_select_scoped` count includes own+class... own-row `eq` checks pass (`other blocked`); `applied_ops` read-scope not admin.
 - No secrets printed; no real data rows touched.
+
+## RLS grants + role check (live, `scoped_rls_grants` + `rls_role_check` applied)
+- `information_schema.role_table_grants` public: **anon none.** `authenticated`: SELECT on users/applied_ops/class_sessions/excuses; SELECT+INSERT+UPDATE+DELETE on class_sections/attendance_records (writes gated by policy + role); class_sessions/excuses/applied_ops **no write**. Writes restricted admin/own-instructor; class_sessions read-scoped.
+- **(a)** seeded student JWT `INSERT class_sections instructorId=<self>` → **blocked** `new row violates row-level security policy`. temp cleaned.
+- **(b)** instructor A vs instructor B temp class/session/attendance/excuse: **A cannot read B**; temp cleaned.
+- **(c)** admin JWT reads instructor B class/session/attendance/excuse; temp cleaned.
+- `class_sections_write_own_instructor` + `attendance_write_privileged`: require `attendease_is_admin()` or `attendease_is_instructor_or_admin()` + own-instructor; `attendease_is_instructor_or_admin` reads `users.role`.
+- `attendease_is_admin` `security definer set search_path=public`; `revoke execute from anon,public`; `attendease_is_instructor_or_admin` `set search_path=public` `revoke anon,public`. No secrets printed; no real rows touched.
