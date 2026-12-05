@@ -224,7 +224,36 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 
 ## Verified live (this session, read-only + approved migration + seed)
 - Supabase `oizcqembqtpdecnchkav`: `public` tables `users,class_sections,class_sessions,attendance_records,excuses,applied_ops`, **RLS enabled on all**; **`pg_policies=[]`** default-deny + revoke; advisors `rls_enabled_no_policy`(INFO), `function_search_path_mutable`, `auth_leaked_password_protection`(WARN).
+- Scoped RLS `scoped_rls` applied; `pg_policies` now 8 scoped `authenticated` policies (see `supabase/migrations/20261205130000_scoped_rls.sql`).
 - `excuse-photos` **private** `public=false`, `file_size_limit=5242880`, `allowed_mime_types=[image/jpeg,image/png,image/webp]`.
 - Migration `applied_ops_entity_payload` **applied**; `applied_ops` now `+payload jsonb,+kind,+hlc,+entity`. (local file `20261205120000_applied_ops_entity_payload.sql`)
 - Demo users `admin.test@`, `instructor.test@`, `student.test@attendease.edu` seeded as real Supabase Auth; already-existing noted; no secrets printed.
 - Render **not verified**: `list_workspaces`/`list_projects` → `unauthorized` / no workspace; need user workspaceId + auth.
+
+## Verified live — Render (this session)
+- workspace `tea-d94uv9pkh4rs73fq7rq0`, service `srv-d9ne6knqj5pc73emr29g`, url `https://attendease-nusg.onrender.com`.
+- PR #10 merged `7ffabb6`; autoDeploy `main`; deploy `dep-dca21rbbc2fs73e10ib0` **status=live**, `Build successful`, `npm start` `node dist-server/server.cjs`, `[Server] Running in production mode`, no errors.
+- `GET /api/health` → **200** `{"status":"ok","app":"AttendEase","version":"1.0.0",...}`.
+- **full `npm run build` passed on Render.**
+- Env **names** present (values not printed): `AUTH_TOKEN_SECRET`,`SUPABASE_SERVICE_ROLE_KEY`,`SUPABASE_URL`,`SUPABASE_ANON_KEY`,`VITE_SUPABASE_URL`,`VITE_SUPABASE_ANON_KEY`,`VITE_ENABLE_DEMO_LOGINS`,`VITE_ENABLE_FAKE_LOGIN_FALLBACK`,... `NODE_ENV=production` (production logs); `NODE_VERSION`. No env var changed; `SUPABASE_SERVICE_ROLE_KEY` not printed; `AUTH_TOKEN_SECRET` not printed.
+- Missing check: cannot read values; `NODE_ENV` not explicitly listed in keys but production confirmed. `SUPABASE_SERVICE_ROLE_KEY`/`AUTH_TOKEN_SECRET` presence-name only, non-empty not verified without printing. No `REGISTRATION_SECRET`. No `AUTH_ENFORCE`.
+
+## RLS live test (read-only policies + temp rows, cleaned up; no real data touched)
+- 8 pg_policies `authenticated` (SQL in STATUS/query): applied_ops_select_scoped; attendance_read_scoped; attendance_write_privileged; class_sections_read_scoped; class_sections_write_own_instructor; class_sessions_scoped; excuses_scoped; users_select_own_or_admin. **anon has none.** `grant select authenticated` + `class_sections/attendance insert/update/delete` added (`scoped_rls_grants`).
+- **Student JWT (`signInWithPassword`, seeded student) direct Supabase REST:** can read only own rows; `users own=true`, `users other=false`, `attendance own=true`, `attendance other-student=false`, `applied_ops own=true`, `applied_ops other=false`, `excuse own=true`, `class enrolled=true`, `leakOtherStudent=false`; **cannot write any table** (insert blocked on users/class_sections/class_sessions/attendance_records/excuses/applied_ops); temp `TMP-RLS-*` rows inserted via service key + `applied_ops`/`class_*`/`attendance`/`excuses`/`users` **cleaned up**.
+- **anon:** `permission denied for table ...`, `count=0`, `writeBlocked=true` on all tables.
+- Caveat: `applied_ops` temp `applied_ops_select_scoped` count includes own+class... own-row `eq` checks pass (`other blocked`); `applied_ops` read-scope not admin.
+- No secrets printed; no real data rows touched.
+
+## RLS grants + role check (live, `scoped_rls_grants` + `rls_role_check` applied)
+- `information_schema.role_table_grants` public: **anon none.** `authenticated`: SELECT on users/applied_ops/class_sessions/excuses; SELECT+INSERT+UPDATE+DELETE on class_sections/attendance_records (writes gated by policy + role); class_sessions/excuses/applied_ops **no write**. Writes restricted admin/own-instructor; class_sessions read-scoped.
+- **(a)** seeded student JWT `INSERT class_sections instructorId=<self>` → **blocked** `new row violates row-level security policy`. temp cleaned.
+- **(b)** instructor A vs instructor B temp class/session/attendance/excuse: **A cannot read B**; temp cleaned.
+- **(c)** admin JWT reads instructor B class/session/attendance/excuse; temp cleaned.
+- `class_sections_write_own_instructor` + `attendance_write_privileged`: require `attendease_is_admin()` or `attendease_is_instructor_or_admin()` + own-instructor; `attendease_is_instructor_or_admin` reads `users.role`.
+- `attendease_is_admin` `security definer set search_path=public`; `revoke execute from anon,public`; `attendease_is_instructor_or_admin` `set search_path=public` `revoke anon,public`. No secrets printed; no real rows touched.
+
+## Registration hardening + RLS role check + Supabase Auth check
+- `POST /api/auth/register` public **STUDENT-only**; `AuthService.register` now requires **pre-loaded roster match (users.studentId LRN + name, role STUDENT)** OR **admin-issued `inviteCode == REGISTRATION_INVITE_CODE`**; reject 403 otherwise; no instructor/admin self-reg; `supabase.auth.admin.createUser`; `studentId`/`inviteCode` added; `supabase` check after gate. `src/server/services/auth.register.test.ts`. no secrets printed. `REGISTRATION_SECRET` unrelated.
+- RLS `20261205140000_rls_role_check.sql` applied `rls_role_check`: `attendease_is_admin` `search_path=public` revoke anon/public; `attendease_is_instructor_or_admin` (users.role) `search_path=public` revoke anon/public; `class_sections_write_own_instructor` + `attendance_write_privileged` require instructor/admin + own-instructor; `grant`... `applyOp`.
+- **Supabase Auth via MCP:** `get_project` ACTIVE_HEALTHY; `get_advisors` `auth_leaked_password_protection` **disabled** (WARN), `authenticated_security_definer_function_executable` for `attendease_is_admin`/`attendease_is_instructor_or_admin`, `function_search_path_mutable` pre-existing. `auth.config` relation does not exist; **could not read public-signup/email-confirmation settings via MCP SQL**; **not changed**. (App-level `/api/auth/register` hardened independently.)

@@ -27,6 +27,7 @@ export interface RegisterRequest {
   role: UserRole;
   gender?: "MALE" | "FEMALE";
   studentId?: string;
+  inviteCode?: string; // admin-issued invite (public student registration)
 }
 
 export interface AuthResponse {
