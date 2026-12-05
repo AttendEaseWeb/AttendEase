@@ -40,15 +40,17 @@ for (const theme of themes) {
         await page.waitForTimeout(1000);
 
         // navigate by tab label where applicable
-        const tabMap: Record<string, string> = { classes: "Classes", attendance: "Attendance", users: "Users", "take-attendance": "Classes" };
+        const tabMap: Record<string, string> = { classes: "Classes", attendance: "Attendance", users: "Directory", "take-attendance": "Classes" };
         const tab = tabMap[screen.name];
         if (tab) {
           const btn = page.getByRole("button", { name: new RegExp(tab, "i") }).first();
           if (await btn.isVisible().catch(() => false)) { await btn.click(); await page.waitForTimeout(600); }
         }
         if (screen.name === "take-attendance") {
-          const take = page.getByRole("button", { name: /take attendance|check in|mark attendance/i }).first();
-          if (await take.isVisible().catch(() => false)) { await take.click(); await page.waitForTimeout(600); }
+          const expand = page.getByRole("button", { name: /expand all/i }).first();
+          if (await expand.isVisible().catch(() => false)) { await expand.click(); await page.waitForTimeout(600); }
+          const take = page.getByRole("button", { name: /launch attendance|take attendance/i }).first();
+          if (await take.isVisible().catch(() => false)) { await take.click(); await page.waitForTimeout(800); }
         }
 
         // Reveal below-the-fold content so entrance animations finish before capture/axe.
