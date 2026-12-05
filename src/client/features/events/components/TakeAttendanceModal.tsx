@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "motion/react";
 import { triggerHaptic } from "../../../utils/haptics";
+import { useWakeLock } from "../../../hooks/useWakeLock";
 
 interface TakeAttendanceModalProps {
   isOpen: boolean;
@@ -165,6 +166,7 @@ const StudentSwipeCard: React.FC<{
 export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen, onClose, onSuccess, cls }) => {
   const [excuseRequests, setExcuseRequests] = useState<ExcuseRequest[]>([]);
   const [viewingExcuse, setViewingExcuse] = useState<ExcuseRequest | null>(null);
+  const wakeLock = useWakeLock(isOpen && cls != null);
 
   useEffect(() => {
     if (isOpen && cls) {
