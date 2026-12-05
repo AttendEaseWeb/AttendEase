@@ -4,7 +4,7 @@ export default defineConfig({
   timeout: 30000,
   use: { baseURL: "http://localhost:5173" },
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 5173",
+    command: "PORT=5173 npm run dev",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

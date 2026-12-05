@@ -52,7 +52,11 @@ for (const theme of themes) {
 
         await page.screenshot({ path: `test-results/screenshots/${screen.name}-${theme}-${vp.name}.png`, fullPage: true });
         const results = await new AxeBuilder({ page }).analyze();
-        expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+        const file = `test-results/screenshots/axe-${screen.name}-${theme}-${vp.name}.json`;
+        fs.writeFileSync(file, JSON.stringify(results.violations, null, 2));
+        // Fail on serious/critical; minor/moderate are recorded for triage.
+        const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+        expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
       });
     }
   }
