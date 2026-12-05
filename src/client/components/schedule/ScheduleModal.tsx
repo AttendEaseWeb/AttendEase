@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useSchedule, ScheduleEntry } from "../../context/ScheduleContext";
+import { offlineCapableFetch } from "../../utils/sync";
 import { useAuth } from "../../context/AuthContext";
 import { Modal } from "../common/Modal";
 import { Button } from "../common/Button";
@@ -45,7 +46,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
         setIsLoading(true);
         try {
           // Just fetching all sections from our mock backend API
-          const response = await fetch("/api/classes");
+          const response = await offlineCapableFetch("/api/classes");
           const data = await response.json();
           const mySections = data.filter(
             (s: ClassSection) => s.instructorId === user.id,

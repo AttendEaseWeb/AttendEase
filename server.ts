@@ -50,8 +50,11 @@ function scheduleExcusePhotoCleanup() {
   schedule();
 }
 
+export let appRef: express.Express | undefined;
+
 async function startServer() {
   const app = express();
+  appRef = app;
   const PORT = parsePort(process.env.PORT);
   const isProduction = process.env.NODE_ENV === 'production';
   const allowedOrigins = getAllowedOrigins();

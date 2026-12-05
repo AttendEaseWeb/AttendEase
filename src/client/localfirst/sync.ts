@@ -123,4 +123,8 @@ export async function importLegacyOutboxOnce(): Promise<number> {
 
 export async function wipeLocalFirstOnLogout(): Promise<void> {
   await repo.wipe();
+  // also clear legacy offline queue on logout; no credentials/PII retained
+  if (typeof indexedDB !== "undefined") {
+    indexedDB.deleteDatabase("AttendEaseOfflineDB");
+  }
 }
