@@ -237,3 +237,10 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 - **full `npm run build` passed on Render.**
 - Env **names** present (values not printed): `AUTH_TOKEN_SECRET`,`SUPABASE_SERVICE_ROLE_KEY`,`SUPABASE_URL`,`SUPABASE_ANON_KEY`,`VITE_SUPABASE_URL`,`VITE_SUPABASE_ANON_KEY`,`VITE_ENABLE_DEMO_LOGINS`,`VITE_ENABLE_FAKE_LOGIN_FALLBACK`,... `NODE_ENV=production` (production logs); `NODE_VERSION`. No env var changed; `SUPABASE_SERVICE_ROLE_KEY` not printed; `AUTH_TOKEN_SECRET` not printed.
 - Missing check: cannot read values; `NODE_ENV` not explicitly listed in keys but production confirmed. `SUPABASE_SERVICE_ROLE_KEY`/`AUTH_TOKEN_SECRET` presence-name only, non-empty not verified without printing. No `REGISTRATION_SECRET`. No `AUTH_ENFORCE`.
+
+## RLS live test (read-only policies + temp rows, cleaned up; no real data touched)
+- 8 pg_policies `authenticated` (SQL in STATUS/query): applied_ops_select_scoped; attendance_read_scoped; attendance_write_privileged; class_sections_read_scoped; class_sections_write_own_instructor; class_sessions_scoped; excuses_scoped; users_select_own_or_admin. **anon has none.** `grant select authenticated` + `class_sections/attendance insert/update/delete` added (`scoped_rls_grants`).
+- **Student JWT (`signInWithPassword`, seeded student) direct Supabase REST:** can read only own rows; `users own=true`, `users other=false`, `attendance own=true`, `attendance other-student=false`, `applied_ops own=true`, `applied_ops other=false`, `excuse own=true`, `class enrolled=true`, `leakOtherStudent=false`; **cannot write any table** (insert blocked on users/class_sections/class_sessions/attendance_records/excuses/applied_ops); temp `TMP-RLS-*` rows inserted via service key + `applied_ops`/`class_*`/`attendance`/`excuses`/`users` **cleaned up**.
+- **anon:** `permission denied for table ...`, `count=0`, `writeBlocked=true` on all tables.
+- Caveat: `applied_ops` temp `applied_ops_select_scoped` count includes own+class... own-row `eq` checks pass (`other blocked`); `applied_ops` read-scope not admin.
+- No secrets printed; no real data rows touched.
