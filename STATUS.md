@@ -224,6 +224,7 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 
 ## Verified live (this session, read-only + approved migration + seed)
 - Supabase `oizcqembqtpdecnchkav`: `public` tables `users,class_sections,class_sessions,attendance_records,excuses,applied_ops`, **RLS enabled on all**; **`pg_policies=[]`** default-deny + revoke; advisors `rls_enabled_no_policy`(INFO), `function_search_path_mutable`, `auth_leaked_password_protection`(WARN).
+- Scoped RLS `scoped_rls` applied; `pg_policies` now 8 scoped `authenticated` policies (see `supabase/migrations/20261205130000_scoped_rls.sql`).
 - `excuse-photos` **private** `public=false`, `file_size_limit=5242880`, `allowed_mime_types=[image/jpeg,image/png,image/webp]`.
 - Migration `applied_ops_entity_payload` **applied**; `applied_ops` now `+payload jsonb,+kind,+hlc,+entity`. (local file `20261205120000_applied_ops_entity_payload.sql`)
 - Demo users `admin.test@`, `instructor.test@`, `student.test@attendease.edu` seeded as real Supabase Auth; already-existing noted; no secrets printed.
