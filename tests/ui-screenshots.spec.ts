@@ -53,6 +53,12 @@ for (const theme of themes) {
           if (await take.isVisible().catch(() => false)) { await take.click(); await page.waitForTimeout(800); }
         }
 
+        // Prove the intended screen is on-screen rather than silently falling back.
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        if (screen.name === "take-attendance") {
+          await expect(page.getByRole("dialog")).toBeVisible();
+        }
+
         // Reveal below-the-fold content so entrance animations finish before capture/axe.
         await page.evaluate(async () => {
           const sc = document.getElementById("main-scroll-container");
