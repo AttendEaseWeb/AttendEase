@@ -21,7 +21,7 @@ authRouter.post("/login", async (req, res, next) => {
 
 authRouter.post("/register", async (req, res, next) => {
   try {
-    const { name, email, password, role, studentId, gender } = req.body;
+    const { name, email, password, role, studentId, gender, inviteCode } = req.body;
     if (!name || !email || !role) {
       return res
         .status(400)
@@ -44,6 +44,7 @@ authRouter.post("/register", async (req, res, next) => {
       role,
       studentId,
       gender,
+      inviteCode,
     });
     return res.status(201).json(result);
   } catch (err) {

@@ -118,6 +118,23 @@ export class AuthService {
     // No self-registration for instructor/admin (enforced in auth.routes + here).
     if (req.role !== "STUDENT") throw new HttpError(403, "Privileged role registration is not allowed");
     if (!req.password) throw new HttpError(400, "Password is required");
+
+    // Registration hardening: require a pre-loaded roster match (LRN + name) OR an admin-issued invite code.
+    const lrn = req.studentId?.trim();
+    const nameNorm = req.name.trim().toLowerCase();
+    const rosterMatch = lrn
+      ? (await dbStore.getUserByStudentId(lrn))
+      : undefined;
+    const rosterOk =
+      !!rosterMatch &&
+      rosterMatch.role === "STUDENT" &&
+      rosterMatch.name.trim().toLowerCase() === nameNorm;
+    const inviteCode = process.env.REGISTRATION_INVITE_CODE;
+    const inviteOk =
+      !!inviteCode && !!req.inviteCode && req.inviteCode.trim() === inviteCode; // admin-issued invite
+    if (!rosterOk && !inviteOk) {
+      throw new HttpError(403, "Registration requires a matching roster entry (LRN + name) or an admin-issued invite code");
+    }
     if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
 
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
