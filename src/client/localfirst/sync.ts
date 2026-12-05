@@ -93,7 +93,7 @@ export async function retryFailed(): Promise<SyncState> {
   return syncLocalFirst();
 }
 
-export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | "createdAt" | "status"> & Partial<Pick<LocalFirstOp, "opId">>): Promise<SyncState> {
+export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | "createdAt" | "status" | "deviceId"> & Partial<Pick<LocalFirstOp, "opId">>): Promise<SyncState> {
   const deviceId = await repo.getDeviceId();
   const hlc = await repo.nextHlc(deviceId);
   const full: LocalFirstOp = {

@@ -2,7 +2,7 @@
 
 import { addContentIndexEntry } from "./contentIndex";
 import { isLocalFirstEnabled } from "../localfirst/flag";
-import { importLegacyOutboxOnce, syncLocalFirst } from "../localfirst/sync";
+import { enqueueLocalFirst, importLegacyOutboxOnce, syncLocalFirst } from "../localfirst/sync";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -150,6 +150,19 @@ export async function registerServiceWorkerAndSync() {
   }
 }
 
+function localFirstEntity(pathname: string, payload: Record<string, unknown>): { type: "attendance" | "roster" | "class" | "session" | "excuse"; id: string; classId?: string; sessionId?: string; studentId?: string } {
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  if (pathname.startsWith("/api/attendance")) {
+    const sessionId = str(payload.sessionId) ?? "unknown";
+    const studentId = str(payload.studentId) ?? "unknown";
+    return { type: "attendance", id: `${sessionId}:${studentId}`, sessionId, studentId, classId: str(payload.classId) };
+  }
+  if (pathname.startsWith("/api/excuses")) return { type: "excuse", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown", classId: str(payload.classId), studentId: str(payload.studentId) };
+  if (pathname.startsWith("/api/sessions")) return { type: "session", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown", classId: str(payload.classId) };
+  if (pathname.startsWith("/api/classes")) return { type: pathname.includes("enroll") || pathname.includes("unenroll") || pathname.includes("students") ? "roster" : "class", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown" };
+  return { type: "class", id: str(payload.id) ?? "unknown" };
+}
+
 function offlineResponse(message: string, status = 503, extra: Record<string, unknown> = {}) {
   return new Response(JSON.stringify({ error: message, offline: true, ...extra }), {
     status,
@@ -176,6 +189,27 @@ export async function offlineCapableFetch(
   const method = (options.method || "GET").toUpperCase();
   const pathname = new URL(url, window.location.origin).pathname;
   const isMutation = ["POST", "PUT", "DELETE", "PATCH"].includes(method);
+
+  // Local-first (VITE_LOCAL_FIRST=true): mutations go through the IndexedDB
+  // repository + /api/sync/v2; old path below is untouched when off.
+  if (isLocalFirstEnabled() && isMutation) {
+    let payload: Record<string, unknown> = {};
+    if (typeof options.body === "string") {
+      try { payload = JSON.parse(options.body); } catch { payload = {}; }
+    } else if (options.body && typeof options.body === "object") {
+      payload = options.body as unknown as Record<string, unknown>;
+    }
+    const entity = localFirstEntity(pathname, payload);
+    const result = await enqueueLocalFirst({
+      entity,
+      kind: method === "DELETE" ? "delete" : "upsert",
+      payload,
+    });
+    return new Response(JSON.stringify({ success: true, queued: true, phase: result.phase, ...payload }), {
+      status: 202,
+      headers: { "Content-Type": "application/json", "X-Local-First": "true" },
+    });
+  }
 
   if (!navigator.onLine && isMutation) {
     if (!isSupportedOfflineOperation(pathname, method)) {

@@ -197,6 +197,7 @@ function deleteQueueItem(id) {
 }
 
 async function processSyncQueue() {
+  if (localFirst) return; // local-first uses app-side /api/sync/v2
   const items = (await getAllQueueItems()).sort(
     (a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0),
   );
