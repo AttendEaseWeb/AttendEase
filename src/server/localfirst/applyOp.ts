@@ -26,7 +26,7 @@ export async function applyLocalFirstOp(
     return { opId: op.opId, status: "duplicate" };
   }
 
-  const priv = privileged(viewer.role);
+  let priv = privileged(viewer.role); // instructor narrowed to own class below
 
   try {
     // forged / wrong role / other student
@@ -54,6 +54,9 @@ export async function applyLocalFirstOp(
       const cls = await dbStore.getClassById(session.classId);
       if (!cls) return reject(op, viewer, "NO_CLASS");
       if (!cls.enrolledStudentIds.includes(studentId)) return reject(op, viewer, "NOT_ENROLLED");
+      // instructor limited to own classes
+      if (viewer.role === "INSTRUCTOR" && cls.instructorId !== viewer.id) return reject(op, viewer, "forged");
+      priv = viewer.role === "ADMIN" || (viewer.role === "INSTRUCTOR" && cls.instructorId === viewer.id); // narrowed
 
       const status = String((op.payload as Record<string, unknown>)?.status ?? "");
       if (!ATTENDANCE_STATUSES.has(status)) return reject(op, viewer, "BAD_STATUS");
@@ -76,6 +79,12 @@ export async function applyLocalFirstOp(
         const status = String((op.payload as Record<string, unknown>)?.status ?? "");
         if (!priv) return reject(op, viewer, "forged"); // only instructor/admin resolve
         if (status !== "APPROVED" && status !== "REJECTED") return reject(op, viewer, "BAD_TRANSITION");
+        // instructor limited to own classes
+        if (viewer.role === "INSTRUCTOR") {
+          const ex = await dbStore.getExcuseRequestById(id);
+          const exCls = ex?.classId ? await dbStore.getClassById(ex.classId) : undefined;
+          if (exCls && exCls.instructorId !== viewer.id) return reject(op, viewer, "forged");
+        }
         const updated = await dbStore.updateExcuseRequestStatus(id, status);
         if (!updated) return reject(op, viewer, "NOT_FOUND");
       }

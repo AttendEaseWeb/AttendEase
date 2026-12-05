@@ -6,6 +6,7 @@ import { UserService } from "../services/user.service";
 import { ClassService } from "../services/class.service";
 import { SyncV2BodySchema } from "../localfirst/opSchema";
 import { applyLocalFirstOp } from "../localfirst/applyOp";
+import { requireAdmin } from "../middleware/auth";
 
 export const syncRouter = Router();
 
@@ -100,7 +101,7 @@ syncRouter.post("/v2", async (req, res) => {
   return res.status(hasFailure ? 207 : 200).json({ success: !hasFailure, results, cursor: parsed.data.cursor ?? null });
 });
 
-syncRouter.post("/", async (req, res) => {
+syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted to ADMIN
   const operations = req.body?.operations;
   if (!Array.isArray(operations)) {
     return res
