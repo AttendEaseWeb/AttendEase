@@ -39,7 +39,7 @@ test("zod schema validates ops and strips unknown keys; identity not trusted fro
 });
 
 test("forged ops rejected (other student, closed session, wrong role)", async () => {
-  s.classes = [{ id: "c1", enrolledStudentIds: ["s1"] }];
+  s.classes = [{ id: "c1", enrolledStudentIds: ["s1"], instructorId: "teacher" }];
   s.sessions = [{ id: "se1", classId: "c1", status: "ACTIVE" }];
   s.attendanceRecords = [];
   // other student
@@ -52,14 +52,14 @@ test("forged ops rejected (other student, closed session, wrong role)", async ()
   assert.equal(closed.reason, "SESSION_CLOSED");
   // not enrolled
   s.sessions = [{ id: "se1", classId: "c1", status: "ACTIVE" }];
-  s.classes = [{ id: "c1", enrolledStudentIds: [] }];
+  s.classes = [{ id: "c1", enrolledStudentIds: [], instructorId: "teacher" }];
   const notEnrolled = await applyLocalFirstOp(op({}), student);
   assert.equal(notEnrolled.status, "rejected");
   assert.equal(notEnrolled.reason, "NOT_ENROLLED");
 });
 
 test("duplicate opId returns duplicate; failed retained/retryable; per-op rejection", async () => {
-  s.classes = [{ id: "c1", enrolledStudentIds: ["s1"] }];
+  s.classes = [{ id: "c1", enrolledStudentIds: ["s1"], instructorId: "teacher" }];
   s.sessions = [{ id: "se1", classId: "c1", status: "ACTIVE" }];
   s.attendanceRecords = [];
   const o = op({ opId: "dup-op-1" });
