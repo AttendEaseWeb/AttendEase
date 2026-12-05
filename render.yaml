@@ -14,11 +14,16 @@ services:
         sync: false
       - key: JSON_BODY_LIMIT
         sync: false
-      - key: REGISTRATION_SECRET
-        sync: false
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      # server-only service key; required in production; no anon fallback
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AUTH_TOKEN_SECRET
         sync: false
       - key: EMAILJS_SERVICE_ID
         sync: false
@@ -39,8 +44,8 @@ services:
       - key: VITE_ONESIGNAL_APP_ID
         sync: false
       - key: VITE_ENABLE_DEMO_LOGINS
-        value: true
+        value: false
       - key: VITE_ENABLE_FAKE_LOGIN_FALLBACK
-        value: true
+        value: false
       - key: ONESIGNAL_REST_API_KEY
         sync: false

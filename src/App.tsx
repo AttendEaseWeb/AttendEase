@@ -1,4 +1,5 @@
 import { AppLoading } from "./client/components/common/AppLoading";
+import { SyncStatus } from "./client/components/common/SyncStatus";
 /**
  * ------------------------------------------------------------------
  * ATTENDEASE MAIN USER INTERFACE (APP COMPONENT)
@@ -135,6 +136,7 @@ function MainLayout() {
         onClose={() => setIsScheduleModalOpen(false)}
       />
       <FloatingDock activeTab={effectiveTab} setActiveTab={setActiveTab} />
+      <SyncStatus />
     </div>
   );
 }

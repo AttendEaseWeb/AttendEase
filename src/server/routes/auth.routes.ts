@@ -21,7 +21,7 @@ authRouter.post("/login", async (req, res, next) => {
 
 authRouter.post("/register", async (req, res, next) => {
   try {
-    const { name, email, role, studentId, gender } = req.body;
+    const { name, email, password, role, studentId, gender } = req.body;
     if (!name || !email || !role) {
       return res
         .status(400)
@@ -30,22 +30,17 @@ authRouter.post("/register", async (req, res, next) => {
     if (!ROLES.includes(role)) {
       return res.status(400).json({ error: "Invalid role" });
     }
+    if (!password) return res.status(400).json({ error: "Password is required" });
 
-    // Privileged roles cannot be self-provisioned. Set REGISTRATION_SECRET and
-    // send it in x-registration-secret from a trusted administrative workflow.
-    if (
-      role !== "STUDENT" &&
-      (!process.env.REGISTRATION_SECRET ||
-        req.get("x-registration-secret") !== process.env.REGISTRATION_SECRET)
-    ) {
-      return res
-        .status(403)
-        .json({ error: "Privileged role registration is not allowed" });
+    // No self-registration for instructor/admin. Seeded administrative workflow only.
+    if (role !== "STUDENT") {
+      return res.status(403).json({ error: "Privileged role registration is not allowed" });
     }
 
     const result = await AuthService.register({
       name,
       email,
+      password,
       role,
       studentId,
       gender,

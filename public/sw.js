@@ -1,3 +1,6 @@
+let authToken = null;
+let localFirst = false;
+
 const CACHE_NAME = "attendease-cache-v12";
 const API_CACHE_NAME = "attendease-api-cache-v1";
 const CORE_ASSETS = [
@@ -66,6 +69,7 @@ self.addEventListener("activate", (event) => {
 });
 
 function isCacheableApi(url) {
+  if (localFirst) return false; // local-first: do not cache PII API responses
   // Avoid retaining PII-bearing API responses in Cache Storage.
   return /^\/api\/(classes|sessions)(?:\/|$)/.test(url.pathname);
 }
@@ -193,6 +197,7 @@ function deleteQueueItem(id) {
 }
 
 async function processSyncQueue() {
+  if (localFirst) return; // local-first uses app-side /api/sync/v2
   const items = (await getAllQueueItems()).sort(
     (a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0),
   );
@@ -200,7 +205,7 @@ async function processSyncQueue() {
 
   const response = await fetch("/api/sync", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) },
     body: JSON.stringify({ operations: items }),
   });
 
@@ -233,6 +238,14 @@ self.addEventListener("sync", (event) => {
 });
 
 self.addEventListener("message", (event) => {
+  if (event.data?.type === "SET_LOCAL_FIRST") {
+    localFirst = event.data.value === true;
+    return;
+  }
+  if (event.data?.type === "SET_AUTH_TOKEN") {
+    authToken = event.data.token || null;
+    return;
+  }
   if (event.data?.type === "TRIGGER_SYNC") {
     event.waitUntil(processSyncQueue());
   }

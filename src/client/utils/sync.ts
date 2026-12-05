@@ -1,6 +1,8 @@
 // Client-side IndexedDB outbox and service-worker registration.
 
 import { addContentIndexEntry } from "./contentIndex";
+import { isLocalFirstEnabled } from "../localfirst/flag";
+import { enqueueLocalFirst, importLegacyOutboxOnce, localFirstRepository, pullLocalFirst, syncLocalFirst } from "../localfirst/sync";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -114,7 +116,7 @@ export async function registerServiceWorkerAndSync() {
         description: "Offline attendance management",
         url: "/",
       });
-      if ("sync" in readyRegistration) {
+      if (!isLocalFirstEnabled() && "sync" in readyRegistration) { // local-first uses app-side /api/sync/v2, not legacy SW /api/sync
         try {
           await (readyRegistration as any).sync.register("sync-data");
         } catch (error: any) {
@@ -130,8 +132,35 @@ export async function registerServiceWorkerAndSync() {
   }
 
   window.addEventListener("online", () => {
-    navigator.serviceWorker.controller?.postMessage({ type: "TRIGGER_SYNC" });
+    const controller = navigator.serviceWorker.controller;
+    controller?.postMessage({ type: "SET_AUTH_TOKEN", token: localStorage.getItem("attendease_token") });
+    controller?.postMessage({ type: "TRIGGER_SYNC" });
+    if (isLocalFirstEnabled()) void syncLocalFirst(); // local-first reconnect merge
   });
+
+  // Seed the service worker with the current token (not stored in SW caches).
+  const controller = navigator.serviceWorker.controller;
+  controller?.postMessage({
+    type: "SET_AUTH_TOKEN",
+    token: localStorage.getItem("attendease_token"),
+  });
+  controller?.postMessage({ type: "SET_LOCAL_FIRST", value: isLocalFirstEnabled() });
+  if (isLocalFirstEnabled()) {
+    void importLegacyOutboxOnce(); // import old sync-queue once; clear after ack
+  }
+}
+
+function localFirstEntity(pathname: string, payload: Record<string, unknown>): { type: "attendance" | "roster" | "class" | "session" | "excuse"; id: string; classId?: string; sessionId?: string; studentId?: string } {
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  if (pathname.startsWith("/api/attendance")) {
+    const sessionId = str(payload.sessionId) ?? "unknown";
+    const studentId = str(payload.studentId) ?? "unknown";
+    return { type: "attendance", id: `${sessionId}:${studentId}`, sessionId, studentId, classId: str(payload.classId) };
+  }
+  if (pathname.startsWith("/api/excuses")) return { type: "excuse", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown", classId: str(payload.classId), studentId: str(payload.studentId) };
+  if (pathname.startsWith("/api/sessions")) return { type: "session", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown", classId: str(payload.classId) };
+  if (pathname.startsWith("/api/classes")) return { type: pathname.includes("enroll") || pathname.includes("unenroll") || pathname.includes("students") ? "roster" : "class", id: str(payload.id) ?? pathname.split("/").pop() ?? "unknown" };
+  return { type: "class", id: str(payload.id) ?? "unknown" };
 }
 
 function offlineResponse(message: string, status = 503, extra: Record<string, unknown> = {}) {
@@ -144,6 +173,15 @@ function offlineResponse(message: string, status = 503, extra: Record<string, un
   });
 }
 
+function withAuth(options: RequestInit): RequestInit {
+  const headers = new Headers(options.headers);
+  if (!headers.has("Authorization") && typeof localStorage !== "undefined") {
+    const token = localStorage.getItem("attendease_token");
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+  return { ...options, headers };
+}
+
 export async function offlineCapableFetch(
   url: string,
   options: RequestInit = {},
@@ -151,6 +189,42 @@ export async function offlineCapableFetch(
   const method = (options.method || "GET").toUpperCase();
   const pathname = new URL(url, window.location.origin).pathname;
   const isMutation = ["POST", "PUT", "DELETE", "PATCH"].includes(method);
+
+  // Local-first (VITE_LOCAL_FIRST=true): mutations go through the IndexedDB
+  // repository + /api/sync/v2; old path below is untouched when off.
+  if (isLocalFirstEnabled() && isMutation) {
+    let payload: Record<string, unknown> = {};
+    if (typeof options.body === "string") {
+      try { payload = JSON.parse(options.body); } catch { payload = {}; }
+    } else if (options.body && typeof options.body === "object") {
+      payload = options.body as unknown as Record<string, unknown>;
+    }
+    const entity = localFirstEntity(pathname, payload);
+    const result = await enqueueLocalFirst({
+      entity,
+      kind: method === "DELETE" ? "delete" : "upsert",
+      payload,
+    });
+    return new Response(JSON.stringify({ success: true, queued: true, phase: result.phase, ...payload }), {
+      status: 202,
+      headers: { "Content-Type": "application/json", "X-Local-First": "true" },
+    });
+  }
+
+  // Local-first reads: pull incrementally + serve from local repository.
+  if (isLocalFirstEnabled() && !isMutation) {
+    await pullLocalFirst().catch(() => {});
+    const type =
+      pathname.startsWith("/api/attendance") ? "attendance" :
+      pathname.startsWith("/api/classes") ? "class" :
+      pathname.startsWith("/api/sessions") ? "session" :
+      pathname.startsWith("/api/excuses") && !pathname.endsWith("/photo") ? "excuse" :
+      pathname.startsWith("/api/users") ? "user" : undefined;
+    if (type) {
+      const data = await localFirstRepository.listEntities(type);
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "X-Local-First": "true" } });
+    }
+  }
 
   if (!navigator.onLine && isMutation) {
     if (!isSupportedOfflineOperation(pathname, method)) {
@@ -204,7 +278,7 @@ export async function offlineCapableFetch(
   }
 
   try {
-    return await fetch(url, options);
+    return await fetch(url, withAuth(options));
   } catch (error) {
     if (isMutation) {
       if (!isSupportedOfflineOperation(pathname, method)) {

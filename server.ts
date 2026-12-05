@@ -8,9 +8,9 @@
 import express from 'express';
 import path from 'path';
 import { dbStore } from './src/server/db/store';
-import { createServer as createViteServer } from 'vite';
 import { apiRouter } from './src/server/routes/router';
 import { errorHandler } from './src/server/middleware/errorHandler';
+import { requireAuth } from './src/server/middleware/auth';
 
 function parsePort(value: string | undefined): number {
   const port = Number(value || 3000);
@@ -49,11 +49,19 @@ function scheduleExcusePhotoCleanup() {
   schedule();
 }
 
+export let appRef: express.Express | undefined;
+
 async function startServer() {
   const app = express();
+  appRef = app;
   const PORT = parsePort(process.env.PORT);
   const isProduction = process.env.NODE_ENV === 'production';
+  const isTest = process.env.NODE_ENV === 'test';
   const allowedOrigins = getAllowedOrigins();
+
+  if (isProduction && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY is required in production (server-only; no anon fallback)');
+  }
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -97,13 +105,14 @@ async function startServer() {
     return next();
   });
 
-  app.use('/api', apiRouter);
+  app.use('/api', requireAuth, apiRouter);
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { message: 'API endpoint not found' } });
   });
 
-  if (!isProduction) {
+  if (!isProduction && !isTest) {
     console.log('[Server] Initializing Vite middleware for development mode...');
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -147,20 +156,22 @@ async function startServer() {
 
   app.use(errorHandler);
 
-  const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 AttendEase Server running on http://0.0.0.0:${PORT}`);
-  });
+  if (!isTest) {
+    const server = app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 AttendEase Server running on http://0.0.0.0:${PORT}`);
+    });
 
-  const shutdown = (signal: string) => {
-    console.log(`[Server] ${signal} received; shutting down...`);
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(1), 10_000).unref();
-  };
+    const shutdown = (signal: string) => {
+      console.log(`[Server] ${signal} received; shutting down...`);
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(1), 10_000).unref();
+    };
 
-  process.once('SIGTERM', () => shutdown('SIGTERM'));
-  process.once('SIGINT', () => shutdown('SIGINT'));
+    process.once('SIGTERM', () => shutdown('SIGTERM'));
+    process.once('SIGINT', () => shutdown('SIGINT'));
 
-  scheduleExcusePhotoCleanup();
+    scheduleExcusePhotoCleanup();
+  }
 }
 
 startServer().catch((err) => {

@@ -73,6 +73,10 @@ export const AuthPage: React.FC = () => {
         showToast("Please provide your LRN", "error");
         return;
       }
+      if (!password) {
+        showToast("Please provide your password", "error");
+        return;
+      }
     } else {
       if (!email || !password) {
         showToast("Please provide both email and password", "error");
@@ -84,7 +88,7 @@ export const AuthPage: React.FC = () => {
     try {
       if (mode === "LOGIN") {
         if (role === "STUDENT") {
-          await login({ lrn: studentId, role });
+          await login({ lrn: studentId, password, role });
         } else {
           await login({ email, password, role });
         }
@@ -393,6 +397,18 @@ export const AuthPage: React.FC = () => {
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     icon={<UserIcon className="w-4 h-4 text-slate-400" />}
+                    required
+                  />
+                  <Input
+                    label="Password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    spellCheck={false}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    icon={<Lock className="w-4 h-4 text-slate-400" />}
                     required
                   />
                 </div>

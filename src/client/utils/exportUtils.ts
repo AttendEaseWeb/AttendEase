@@ -1,44 +1,32 @@
 import { AttendanceRecord } from "../../shared/types/attendance";
 
+function csvCell(value: unknown): string {
+  const text = value == null ? "" : String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+// CSV export (no xlsx dependency; npm-audit-safe). Kept name for callers.
 export const exportToExcel = async (
   records: AttendanceRecord[],
   filename: string = "Attendance_Report",
 ) => {
-  // Dynamically import xlsx to heavily reduce initial bundle size
-  const XLSX = await import("xlsx");
-  
-  const worksheetData = records.map((r) => ({
-    "Student Name": r.studentName,
-    Email: r.studentEmail,
-    Course: r.courseCode,
-    "Check-In Time": new Date(r.checkInTime).toLocaleString(),
-    Status: r.status,
-    Method: r.method,
-  }));
-
-  const worksheet = XLSX.utils.json_to_sheet(worksheetData);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Attendance");
-
-  // Fix column widths
-  const max_width = worksheetData.reduce(
-    (w, r) => Math.max(w, r["Student Name"].length),
-    15,
-  );
-
-  worksheet["!cols"] = [
-    { wch: max_width },
-    { wch: 25 },
-    { wch: 15 },
-    { wch: 22 },
-    { wch: 12 },
-    { wch: 12 },
-  ];
-
-  XLSX.writeFile(
-    workbook,
-    `${filename}_${new Date().toISOString().split("T")[0]}.xlsx`,
-  );
+  const headers = ["Student Name", "Email", "Course", "Check-In Time", "Status", "Method"];
+  const rows = records.map((r) => [
+    r.studentName,
+    r.studentEmail,
+    r.courseCode ?? "",
+    new Date(r.checkInTime).toLocaleString(),
+    r.status,
+    r.method,
+  ]);
+  const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${filename}_${new Date().toISOString().split("T")[0]}.csv`;
+  a.click();
+  window.URL.revokeObjectURL(url);
 };
 
 export const exportToPDF = async (
