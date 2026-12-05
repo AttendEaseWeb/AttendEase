@@ -3,6 +3,8 @@ import { dbStore } from "../db/store";
 import { AttendanceService } from "../services/attendance.service";
 import { UserService } from "../services/user.service";
 import { ClassService } from "../services/class.service";
+import { SyncV2BodySchema } from "../localfirst/opSchema";
+import { applyLocalFirstOp } from "../localfirst/applyOp";
 
 export const syncRouter = Router();
 
@@ -37,6 +39,24 @@ function normalizeOperation(operation: any) {
   const method = String(operation?.method || "POST").toUpperCase();
   return { id, path, method, operation };
 }
+
+// Local-first v2: zod-validated ops, durable applied_ops, per-op rejection.
+syncRouter.post("/v2", async (req, res) => {
+  const parsed = SyncV2BodySchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, message: "Invalid sync v2 payload", error: parsed.error.flatten() });
+  }
+  const viewer = req.user;
+  if (!viewer) return res.status(401).json({ success: false, message: "Unauthenticated" });
+  const results = [];
+  let hasFailure = false;
+  for (const op of parsed.data.ops) {
+    const result = await applyLocalFirstOp(op, viewer);
+    if (result.status === "rejected") hasFailure = true;
+    results.push(result);
+  }
+  return res.status(hasFailure ? 207 : 200).json({ success: !hasFailure, results, cursor: parsed.data.cursor ?? null });
+});
 
 syncRouter.post("/", async (req, res) => {
   const operations = req.body?.operations;
