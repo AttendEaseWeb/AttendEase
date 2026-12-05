@@ -171,6 +171,7 @@ export class LocalFirstRepository {
         });
         await this.put("meta", "legacyImported", true);
       }
+      legacyDb.close();
     } catch {
       // keep old data; retry later
     }

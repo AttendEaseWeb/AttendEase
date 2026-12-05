@@ -115,9 +115,9 @@ export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | 
 // Import legacy `sync-queue` once; clear old only after server ack.
 export async function importLegacyOutboxOnce(): Promise<number> {
   return repo.importOldOutboxOnce(async () => {
-    // ack legacy by attempting local-first sync of imported ops
-    await syncLocalFirst();
-    return true;
+    // clear legacy old store only after server acknowledgment of every imported op
+    const state = await syncLocalFirst();
+    return state.phase === "synced" && (state.failed ?? 0) === 0; // not on failed/saved-on-device
   });
 }
 
