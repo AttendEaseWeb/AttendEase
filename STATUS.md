@@ -2,7 +2,7 @@
 
 Honest snapshot. Every `done` has file evidence; nothing is marked done without it. `partial` = some evidence exists, a requirement is unmet or unverified. `not started` = no evidence in repo.
 
-Branch `feat/local-first-sync`. `tsc` clean; `npm test` 26/26; `npm audit` 0.
+Branch `feat/local-first-sync`. `tsc` clean; `npm test` 28/28; `npm audit` 0.
 Full `npm run build` not run on Termux (rolldown native binding); accepted
 manual `vite` + `esbuild`; full build deferred to Render/CI (see `MANUAL_TEST.md`,
 `docs/local-first-design.md` "Status: partial implementation").
@@ -221,3 +221,10 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 - `git diff --check` → clean. `git push origin feat/local-first-sync` @ `9ab0c80`.
 - `grep`/`sed` reads of `server.ts`, `src/server/**`, `src/client/**`, `public/sw.js`, `supabase/migrations/*`, `render.yaml`, `.env.example`.
 - Read-only Supabase `createClient` probes: service vs anon read; `applied_ops` columns; `pg_policies` lookup → `Could not find the table ... in the schema cache`. No secrets printed. No DB writes by this `STATUS.md` generation.
+
+## Verified live (this session, read-only + approved migration + seed)
+- Supabase `oizcqembqtpdecnchkav`: `public` tables `users,class_sections,class_sessions,attendance_records,excuses,applied_ops`, **RLS enabled on all**; **`pg_policies=[]`** default-deny + revoke; advisors `rls_enabled_no_policy`(INFO), `function_search_path_mutable`, `auth_leaked_password_protection`(WARN).
+- `excuse-photos` **private** `public=false`, `file_size_limit=5242880`, `allowed_mime_types=[image/jpeg,image/png,image/webp]`.
+- Migration `applied_ops_entity_payload` **applied**; `applied_ops` now `+payload jsonb,+kind,+hlc,+entity`. (local file `20261205120000_applied_ops_entity_payload.sql`)
+- Demo users `admin.test@`, `instructor.test@`, `student.test@attendease.edu` seeded as real Supabase Auth; already-existing noted; no secrets printed.
+- Render **not verified**: `list_workspaces`/`list_projects` → `unauthorized` / no workspace; need user workspaceId + auth.
