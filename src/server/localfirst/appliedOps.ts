@@ -28,6 +28,7 @@ export async function markOp(
   entityId: string,
   result: AppliedResult,
   reason?: string,
+  classId?: string,
 ): Promise<void> {
   if (result === "applied") memoryApplied.add(opId);
   if (!supabase) return;
@@ -40,6 +41,7 @@ export async function markOp(
         entity_id: entityId,
         result,
         reason: reason ?? null,
+        class_id: classId ?? null,
         applied_at: new Date().toISOString(),
       },
       { onConflict: "op_id" },

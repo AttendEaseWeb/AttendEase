@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { dbStore } from "../db/store";
+import { supabase } from "../db/supabase";
 import { AttendanceService } from "../services/attendance.service";
 import { UserService } from "../services/user.service";
 import { ClassService } from "../services/class.service";
@@ -44,10 +45,41 @@ function normalizeOperation(operation: any) {
 syncRouter.get("/v2/pull", async (req, res) => {
   const viewer = req.user;
   if (!viewer) return res.status(401).json({ success: false, message: "Unauthenticated" });
-  // NOTE: cursor table + per-role scoped changes are not yet persisted.
-  // Returns current opaque cursor (caller passes back); empty changes for now.
   const cursor = typeof req.query.cursor === "string" ? req.query.cursor : null;
-  return res.json({ success: true, cursor: cursor ?? new Date().toISOString(), changes: [], scope: viewer.role });
+
+  if (!supabase) {
+    return res.json({ success: true, cursor: cursor ?? new Date().toISOString(), changes: [], scope: viewer.role, scoped: false });
+  }
+
+  try {
+    let query = supabase
+      .from("applied_ops")
+      .select("*")
+      .eq("result", "applied")
+      .gt("applied_at", cursor ?? "1970-01-01T00:00:00.000Z")
+      .order("applied_at", { ascending: true });
+
+    // Per-role scope enforced server-side.
+    if (viewer.role === "STUDENT") {
+      query = query.eq("user_id", viewer.id); // student: own
+    } else if (viewer.role === "INSTRUCTOR") {
+      const classes = await dbStore.getClasses();
+      const ownClassIds = classes.filter((c) => c.instructorId === viewer.id).map((c) => c.id);
+      if (ownClassIds.length === 0) {
+        return res.json({ success: true, cursor: cursor ?? new Date().toISOString(), changes: [], scope: viewer.role, scoped: true });
+      }
+      query = query.in("class_id", ownClassIds); // instructor: own classes
+    }
+    // ADMIN: all
+
+    const { data, error } = await query;
+    if (error) throw error;
+    const changes = data ?? [];
+    const nextCursor = changes.length ? String(changes[changes.length - 1].applied_at) : (cursor ?? new Date().toISOString());
+    return res.json({ success: true, cursor: nextCursor, changes, scope: viewer.role, scoped: true });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error instanceof Error ? error.message : "pull failed" });
+  }
 });
 
 // Local-first v2: zod-validated ops, durable applied_ops, per-op rejection.

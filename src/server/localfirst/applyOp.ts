@@ -22,7 +22,7 @@ export async function applyLocalFirstOp(
 ): Promise<PerOpResult> {
   // identity from server session, never payload
   if (await hasAppliedOp(op.opId)) {
-    await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "duplicate");
+    await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "duplicate", undefined, op.entity.classId);
     return { opId: op.opId, status: "duplicate" };
   }
 
@@ -64,7 +64,7 @@ export async function applyLocalFirstOp(
         status: status as "PRESENT" | "LATE" | "ABSENT" | "EXCUSED",
         notes: typeof (op.payload as Record<string, unknown>)?.notes === "string" ? (op.payload as Record<string, unknown>).notes as string : "local-first",
       });
-      await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied");
+      await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied", undefined, op.entity.classId);
       return { opId: op.opId, status: "applied" };
     }
 
@@ -79,14 +79,14 @@ export async function applyLocalFirstOp(
         const updated = await dbStore.updateExcuseRequestStatus(id, status);
         if (!updated) return reject(op, viewer, "NOT_FOUND");
       }
-      await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied");
+      await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied", undefined, op.entity.classId);
       return { opId: op.opId, status: "applied" };
     }
 
     // Roster/class/session minimal: mark applied after forge check; full
     // field merge is in client `merge.ts`. Server-authoritative persistence
     // for these entities is not exhaustively applied here.
-    await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied");
+    await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "applied", undefined, op.entity.classId);
     return { opId: op.opId, status: "applied" };
   } catch (error) {
     return reject(op, viewer, error instanceof Error ? error.message : "error");
@@ -95,6 +95,6 @@ export async function applyLocalFirstOp(
 
 async function reject(op: ServerLocalFirstOp, viewer: AuthUser, reason: string): Promise<PerOpResult> {
   // failed ops are never deleted; not marked applied; retryable
-  await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "rejected", reason);
+  await markOp(op.opId, viewer.id, op.entity.type, op.entity.id, "rejected", reason, op.entity.classId);
   return { opId: op.opId, status: "rejected", reason };
 }
