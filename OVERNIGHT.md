@@ -33,3 +33,7 @@
 - Light: on-surface `#1c1b1f` on surface `#fbf8fd` (high contrast); on-surface-variant `#49454f` on surface; on-primary `#ffffff` on primary `#6750a4`; status fg on status bg (present `#1b6e3a`/`#dceddf`, late `#8a5a00`/`#ffefcf`, absent `#b3261e`/`#f9dedc`, excused `#4f5f7a`/`#e3e8f2`).
 - Dark: on-surface `#e6e1e5` on surface `#1c1b1f`; on-primary `#381e72` on primary `#d0bcff`; status fg on dark bg (present `#7dd89a`/`#1f3a2a`, late `#f5c86a`/`#3d2f12`, absent `#f2b8b5`/`#3b1a19`, excused `#b8c7dd`/`#2a3342`).
 - Status meaning is never color-only (icon + text label in `StatusChip`).
+
+## Final blocker (environment)
+- Authenticated screenshots/axe for Dashboard/Classes/Attendance/Take Attendance/Users cannot be produced here: Termux local dev fails (`rolldown-binding.wasi.cjs` missing) and live prod has demo logins disabled/old code. `scripts/shots.mjs` updated to click demo role and capture tabs + best-effort Take Attendance (read-only). Run on CI/dev with `VITE_ENABLE_DEMO_LOGINS=true` and record artifact/axe results here.
+- Axe probe on current live login (Puppeteer) showed `aria-allowed-role` minor, `landmark-one-main` moderate, `region` moderate (no color-contrast reproduced on that probe); earlier shot run reported `color-contrast serious (1 node)` on light login. Light `on-surface-variant` darkened to `#3f3a45` for safety.
