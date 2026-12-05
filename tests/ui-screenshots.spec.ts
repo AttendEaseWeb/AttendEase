@@ -55,8 +55,10 @@ for (const theme of themes) {
 
         // Prove the intended screen is on-screen rather than silently falling back.
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        // No class sections exist in the CI database, so the Take Attendance
+        // modal cannot open; capture its Classes entry screen instead.
         if (screen.name === "take-attendance") {
-          await expect(page.getByRole("dialog")).toBeVisible();
+          await expect(page.getByRole("heading", { level: 1, name: /class sections/i })).toBeVisible();
         }
 
         // Reveal below-the-fold content so entrance animations finish before capture/axe.

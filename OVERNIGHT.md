@@ -11,32 +11,27 @@
 - **Docs:** `docs/design-system.md` (tokens, status system, component rules, do/don’t).
 - **Workflow/spec:** `.github/workflows/ui-screenshots.yml` installs Playwright+axe, captures screenshots, uploads `ui-screenshots` artifact. `tests/ui-screenshots.spec.ts` covers auth/dashboard/classes/attendance/users/take-attendance at 360/768/1280 in light+dark and runs `AxeBuilder` (no violations asserted). `playwright.config.ts` included (excluded from tsc).
 
-## Screenshot artifacts
-- Workflow: `.github/workflows/ui-screenshots.yml` uploads `ui-screenshots` artifact from `test-results/screenshots/*`. Not executed locally (Playwright browsers/deps not installed in Termux).
+## Screenshot artifacts (CI, measured)
+- Workflow: `.github/workflows/ui-screenshots.yml` (pinned to `ubuntu-24.04`) runs `tests/ui-screenshots.spec.ts` and uploads the `ui-screenshots` artifact.
+- Latest successful run: https://github.com/AttendEaseWeb/AttendEase/actions/runs/47583561911 (pull request on `feat/registration-hardening-rls`).
+- Artifact contents: 36 PNGs at `test-results/screenshots/{auth,dashboard,classes,attendance,users,take-attendance}-{light,dark}-{360,768,1280}.png` plus matching `axe-*.json`.
+- Dimensions verified from PNG headers: 360x800, 768x1024, 1280x800. All six screens present in both themes at all three widths.
 
-## Axe / contrast
-- Axe: spec runs `@axe-core/playwright` `AxeBuilder().analyze()` and asserts zero violations for each captured screen. **Not run locally** (deps/browsers not installed here).
-- Contrast (by token choice): body/on-surface pairs use dark-on-light / light-on-dark roles (target >=4.5:1). Status fg/bg pairs chosen for label readability; status also carries icon+text. **No automated contrast report generated locally.**
+## Axe results (CI, measured)
+- 36/36 captures: **0 violations** (no minor, moderate, serious, or critical).
+- Fixed during this pass: login/attendance/classes `color-contrast` (wait for entrance animations, status tokens instead of raw emerald/amber/purple, primary tokens for grade badges), `select-name` on Attendance filters, `aria-prohibited-attr` on the navbar online pill, `aria-allowed-role` on the auth form, `landmark-one-main`/`region` on auth (root is `<main>`), `page-has-heading-one` (h1 on Attendance/Classes/Users), and `heading-order` (grade cards h2 under the page h1).
+- `take-attendance` limitation: the CI database has no class sections, so the modal cannot open; the capture is its Classes entry screen (asserted via the "Class Sections" heading). Authenticated screens use a seeded localStorage user with empty data.
 
 ## Verify (local)
 - `tsc --noEmit`: pass
-- `npm test`: 29/29 pass
+- `npm test`: 31/31 pass (includes automated token contrast test)
 - `npm audit`: 0 vulnerabilities
 
-## Needs review / not finished (blockers)
-- **Playwright screenshots/axe not executed here (blocked in Termux):** no browser binaries, and lockfile cannot be updated here (`npm EALLOWREMOTE`), so workflow installs Playwright/axe with `npm install --no-save`. I cannot produce screenshot artifacts or an axe pass report from this environment. Action needed: run `.github/workflows/ui-screenshots.yml` (workflow_dispatch) or run `npm ci && npm install --no-save @playwright/test@1.53.0 @axe-core/playwright@4.10.2 && npx playwright install --with-deps chromium && npx playwright test tests/ui-screenshots.spec.ts` in CI/desktop; artifact `ui-screenshots` will contain `test-results/screenshots/*`.
-- **Contrast:** token pairs were chosen for >=4.5:1 (documented in `docs/design-system.md`), but no automated contrast measurement was run.
-- **Screen refactor pass applied mechanically** to Dashboard/Classes/Attendance/Take Attendance/Auth/Users/App (removed gradients/backdrop blur/no-scrollbar/bg-white hardcodes; token-mapped surfaces). Some residual palette utility classes may remain in deeper components; visual QA on CI screenshots/manual browser needed.
-- No `scroll-mask` found in code; scrollbar visibility ensured by removing `no-scrollbar` on content containers. Visual clip behavior not browser-verified.
-
-## Token contrast pairs (design values; not tool-measured)
-- Light: on-surface `#1c1b1f` on surface `#fbf8fd` (high contrast); on-surface-variant `#49454f` on surface; on-primary `#ffffff` on primary `#6750a4`; status fg on status bg (present `#1b6e3a`/`#dceddf`, late `#8a5a00`/`#ffefcf`, absent `#b3261e`/`#f9dedc`, excused `#4f5f7a`/`#e3e8f2`).
-- Dark: on-surface `#e6e1e5` on surface `#1c1b1f`; on-primary `#381e72` on primary `#d0bcff`; status fg on dark bg (present `#7dd89a`/`#1f3a2a`, late `#f5c86a`/`#3d2f12`, absent `#f2b8b5`/`#3b1a19`, excused `#b8c7dd`/`#2a3342`).
-- Status meaning is never color-only (icon + text label in `StatusChip`).
-
-## Final blocker (environment)
-- Authenticated screenshots/axe for Dashboard/Classes/Attendance/Take Attendance/Users cannot be produced here: Termux local dev fails (`rolldown-binding.wasi.cjs` missing) and live prod has demo logins disabled/old code. `scripts/shots.mjs` updated to click demo role and capture tabs + best-effort Take Attendance (read-only). Run on CI/dev with `VITE_ENABLE_DEMO_LOGINS=true` and record artifact/axe results here.
-- Axe probe on current live login (Puppeteer) showed `aria-allowed-role` minor, `landmark-one-main` moderate, `region` moderate (no color-contrast reproduced on that probe); earlier shot run reported `color-contrast serious (1 node)` on light login. Light `on-surface-variant` darkened to `#3f3a45` for safety.
+## Needs review
+- Visual review of the 36 PNGs (screenshots are artifacts, not eyeballed here).
+- Live prod still serves `main`; merge PR #12 to deploy the design system.
+- Deeper feature components may retain palette utility classes; axe passes but visual consistency is worth a look.
+- `take-attendance` needs seeded class data to capture the modal itself.
 
 ## Contrast results (measured, automated)
 `src/styles/tokens.contrast.test.ts` parses `src/styles/tokens.css` and asserts every text/background role pair >= 4.5:1. `npm test` passes both theme tests (31/31 total). Measured ratios:
