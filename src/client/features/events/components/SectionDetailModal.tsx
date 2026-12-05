@@ -419,7 +419,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <Modal isOpen={isOpen} onClose={onClose} title="" maxWidth="5xl">
  <div className="space-y-6 pr-1 -mt-2">
  {/* Section Header Card */}
- <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-m3-sys-light-surface-variant/80 to-m3-sys-light-surface-variant/30 dark:from-m3-sys-dark-surface-variant/80 dark:to-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 p-6 shadow-expressive-sm">
+ <div className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-variant)] border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 p-6 shadow-expressive-sm">
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
  <div className="space-y-2">
  <div className="flex items-center gap-2 flex-wrap">

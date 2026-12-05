@@ -97,8 +97,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab,
  <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
  {/* Welcome Banner */}
  <div className="relative overflow-hidden rounded-[36px] bg-[var(--color-surface)] p-6 sm:p-10 text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container shadow-expressive">
- <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--color-surface)]/20 dark:bg-black/20 rounded-full blur-[80px] pointer-events-none" />
- <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary/30 rounded-full blur-[100px] pointer-events-none opacity-40" />
 
  <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
  <div className="space-y-4">

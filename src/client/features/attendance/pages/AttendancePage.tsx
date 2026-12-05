@@ -98,8 +98,7 @@ export const AttendancePage: React.FC = () => {
  </p>
  )}
  {/* Page Header */}
- <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
- <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full blur-3xl opacity-50 pointer-events-none" />
+ <div className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-variant)] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
  
  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
  <div className="flex items-start gap-5">
