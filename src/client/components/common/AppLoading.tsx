@@ -45,7 +45,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
             scale: 1.05, 
             transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
           }}
-          className="fixed inset-0 z-[9999] bg-m3-sys-light-surface/95 dark:bg-m3-sys-dark-surface/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 transform-gpu"
+          className="fixed inset-0 z-[9999] bg-m3-sys-light-surface/95 dark:bg-m3-sys-dark-surface/95  flex flex-col items-center justify-center p-6 transform-gpu"
         >
           {/* Ambient Glowing Orbs */}
           <motion.div 

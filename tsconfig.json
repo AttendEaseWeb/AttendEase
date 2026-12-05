@@ -24,6 +24,8 @@
     "noEmit": true
   },
   "exclude": [
-    "dist"
+    "dist",
+    "playwright.config.ts",
+    "tests/ui-screenshots.spec.ts"
   ]
 }
