@@ -61,6 +61,17 @@ export class LocalFirstRepository {
     await this.put("outbox", op.opId, op); // never store credentials
   }
 
+  async listEntities(type?: string): Promise<unknown[]> {
+    const s = await this.tx("entities", "readonly");
+    const all = await new Promise<unknown[]>((resolve, reject) => {
+      const r = s.getAll();
+      r.onsuccess = () => resolve((r.result as unknown[]) || []);
+      r.onerror = () => reject(r.error);
+    });
+    const values = all.map((row) => (row as { value?: unknown }).value ?? row);
+    return type ? values.filter((v) => (v as { type?: string }).type === type) : values;
+  }
+
   async listOutbox(): Promise<LocalFirstOp[]> {
     const s = await this.tx("outbox", "readonly");
     return await new Promise((resolve, reject) => {

@@ -2,7 +2,7 @@
 
 import { addContentIndexEntry } from "./contentIndex";
 import { isLocalFirstEnabled } from "../localfirst/flag";
-import { enqueueLocalFirst, importLegacyOutboxOnce, syncLocalFirst } from "../localfirst/sync";
+import { enqueueLocalFirst, importLegacyOutboxOnce, localFirstRepository, pullLocalFirst, syncLocalFirst } from "../localfirst/sync";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -209,6 +209,21 @@ export async function offlineCapableFetch(
       status: 202,
       headers: { "Content-Type": "application/json", "X-Local-First": "true" },
     });
+  }
+
+  // Local-first reads: pull incrementally + serve from local repository.
+  if (isLocalFirstEnabled() && !isMutation) {
+    await pullLocalFirst().catch(() => {});
+    const type =
+      pathname.startsWith("/api/attendance") ? "attendance" :
+      pathname.startsWith("/api/classes") ? "class" :
+      pathname.startsWith("/api/sessions") ? "session" :
+      pathname.startsWith("/api/excuses") ? "excuse" :
+      pathname.startsWith("/api/users") ? "user" : undefined;
+    if (type) {
+      const data = await localFirstRepository.listEntities(type);
+      return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json", "X-Local-First": "true" } });
+    }
   }
 
   if (!navigator.onLine && isMutation) {

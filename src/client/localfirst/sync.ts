@@ -10,6 +10,7 @@ export interface SyncState {
 }
 
 const repo = new LocalFirstRepository();
+export const localFirstRepository = repo;
 let listeners = new Set<(s: SyncState) => void>();
 let current: SyncState = { phase: "saved-on-device", failed: 0 };
 

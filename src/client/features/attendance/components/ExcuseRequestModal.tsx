@@ -6,6 +6,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { offlineCapableFetch } from "../../../utils/sync";
 import { ClassSection } from "../../../../shared/types/class";
+import { uploadExcusePhoto } from "../../../localfirst/excusePhoto";
 
 interface ExcuseRequestModalProps {
   isOpen: boolean;
@@ -70,6 +71,8 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
 
     setIsSubmitting(true);
     try {
+      // Excuse photo separate retrying upload; sync only reference, not bytes.
+      const evidenceRef = photoBase64 ? await uploadExcusePhoto(photoBase64) : "";
       const res = await offlineCapableFetch("/api/excuses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -81,7 +84,7 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
           instructorId: selectedClass.instructorId,
           reason,
           dateOfAbsence,
-          evidenceDataUrl: photoBase64
+          evidenceDataUrl: evidenceRef
         })
       });
 
