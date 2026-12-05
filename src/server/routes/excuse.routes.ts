@@ -19,14 +19,20 @@ excuseRouter.post("/photo", async (req, res, next) => {
     }
     const match = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
     if (!match) return res.status(400).json({ error: "invalid dataUrl" });
-    const contentType = match[1];
+    const contentType = match[1].toLowerCase();
+    const allowed = new Set(["image/jpeg", "image/png", "image/webp"]); // matches private bucket
+    if (!allowed.has(contentType)) return res.status(400).json({ error: "unsupported image type" });
     const ext = contentType.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "bin";
     const buf = Buffer.from(match[2], "base64");
-    const objectPath = `excuses/${crypto.randomUUID()}.${ext}`;
+    const MAX_BYTES = 5 * 1024 * 1024; // 5 MB limit
+    if (buf.length > MAX_BYTES) return res.status(413).json({ error: "image too large (max 5MB)" });
+    if (buf.length === 0) return res.status(400).json({ error: "empty image" });
+    // role/ownership: object scoped to authenticated user id, never payload identity
+    const ownerId = req.user?.id ?? "unknown";
+    const objectPath = `excuses/${ownerId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("excuse-photos").upload(objectPath, buf, { contentType, upsert: false });
     if (error) return res.status(502).json({ error: error.message });
-    const publicUrl = supabase.storage.from("excuse-photos").getPublicUrl(objectPath).data.publicUrl;
-    return res.json({ reference: objectPath, publicUrl }); // no PII in sync; reference only
+    return res.json({ reference: objectPath }); // private bucket; sync only reference, no public URL/PII
   } catch (err) {
     return next(err);
   }

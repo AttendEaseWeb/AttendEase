@@ -22,10 +22,10 @@ function res() {
   };
 }
 
-test("unauthenticated requests rejected", () => {
+test("unauthenticated requests rejected", async () => {
   const { res: r, r: out } = res();
   let nextCalled = false;
-  requireAuth({ method: "GET", originalUrl: "/api/users", headers: {} } as never, r as never, () => { nextCalled = true; });
+  await requireAuth({ method: "GET", originalUrl: "/api/users", headers: {} } as never, r as never, () => { nextCalled = true; });
   assert.equal(out.statusCode, 401);
   assert.equal(nextCalled, false);
 });
@@ -60,21 +60,21 @@ test("expired token rejected", () => {
   assert.ok(verifyToken(t)); // sanity
 });
 
-test("public routes exempt; /api/health + /api/auth/login + /api/auth/register", () => {
+test("public routes exempt; /api/health + /api/auth/login + /api/auth/register", async () => {
   for (const path of ["/api/health", "/api/auth/login", "/api/auth/register"]) {
     const { res: r } = res();
     let nextCalled = false;
-    requireAuth({ method: "GET", originalUrl: path, headers: {} } as never, r as never, () => { nextCalled = true; });
+    await requireAuth({ method: "GET", originalUrl: path, headers: {} } as never, r as never, () => { nextCalled = true; });
     assert.equal(nextCalled, true);
   }
 });
 
-test("authenticated request attaches server-derived user; cross-role denied", () => {
+test("authenticated request attaches server-derived user; cross-role denied", async () => {
   const t = createToken(user);
   const { res: r } = res();
   const req: { method: string; originalUrl: string; headers: Record<string, string>; user?: AuthUser } = { method: "GET", originalUrl: "/api/users", headers: { authorization: `Bearer ${t}` } };
   let nextCalled = false;
-  requireAuth(req as never, r as never, () => { nextCalled = true; });
+  await requireAuth(req as never, r as never, () => { nextCalled = true; });
   assert.equal(nextCalled, true);
   assert.equal(req.user!.role, "STUDENT");
 

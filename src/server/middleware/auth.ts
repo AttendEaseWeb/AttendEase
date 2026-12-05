@@ -1,5 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { verifyToken, type AuthUser } from "../services/auth.service";
+import { supabase } from "../db/supabase";
+import { dbStore } from "../db/store";
 
 declare global {
   namespace Express {
@@ -16,7 +18,7 @@ const PUBLIC_PATHS = new Set([
   "/api/auth/register",
 ]);
 
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (req.method === "OPTIONS") return next();
   // Emergency rollback only; default enforces on every /api route.
   if (process.env.AUTH_ENFORCE === "false") return next();
@@ -26,7 +28,34 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length) : "";
-  const user = verifyToken(token);
+
+  // 1) our signed HMAC token
+  let user = verifyToken(token);
+
+  // 2) Supabase Auth session (real password auth); role derived server-side
+  if (!user && token && supabase) {
+    try {
+      const { data } = await supabase.auth.getUser(token);
+      if (data?.user) {
+        const u = data.user;
+        const profile = u.email ? await dbStore.getUserByEmail(u.email) : undefined;
+        const role =
+          profile?.role ??
+          (u.app_metadata?.role === "ADMIN" || u.app_metadata?.role === "INSTRUCTOR" || u.app_metadata?.role === "STUDENT"
+            ? u.app_metadata.role
+            : "STUDENT");
+        user = {
+          id: u.id,
+          email: u.email ?? "",
+          name: (u.user_metadata?.name as string) ?? profile?.name ?? "",
+          role,
+        };
+      }
+    } catch {
+      user = null;
+    }
+  }
+
   if (!user) {
     return res.status(401).json({ error: { message: "Unauthenticated", statusCode: 401 } });
   }

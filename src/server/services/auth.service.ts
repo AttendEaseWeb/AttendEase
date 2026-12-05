@@ -7,6 +7,7 @@ import {
 } from "../../shared/types/auth";
 import { dbStore } from "../db/store";
 import { HttpError } from "../middleware/errorHandler";
+import { supabase } from "../db/supabase";
 
 export interface AuthUser {
   id: string;
@@ -94,7 +95,16 @@ export class AuthService {
       throw new HttpError(400, "Email or LRN is required");
     }
 
-    return { user, token: createToken(user) };
+    // Real password verification via Supabase Auth. No self-attested password.
+    if (!req.password) throw new HttpError(401, "Password is required");
+    if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
+    const email = user.email;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: req.password });
+    if (error || !data?.session) {
+      throw new HttpError(401, "Invalid credentials"); // Supabase Auth rejects bad password
+    }
+    // signed expiring session: prefer Supabase access_token; also issue HMAC token
+    return { user, token: data.session.access_token || createToken(user) };
   }
 
   static async register(req: RegisterRequest): Promise<AuthResponse> {
@@ -104,17 +114,30 @@ export class AuthService {
       throw new HttpError(409, "User with this email already exists");
     }
 
+    const userId = crypto.randomUUID();
+    // No self-registration for instructor/admin (enforced in auth.routes + here).
+    if (req.role !== "STUDENT") throw new HttpError(403, "Privileged role registration is not allowed");
+    if (!req.password) throw new HttpError(400, "Password is required");
+    if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
+
+    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+      email,
+      password: req.password,
+      email_confirm: true,
+      app_metadata: { role: req.role },
+      user_metadata: { name: req.name, role: req.role },
+    });
+    if (authError || !authData?.user) throw new HttpError(503, authError?.message || "Supabase Auth signup failed"); // blocker if email provider disabled
+
     const user = await dbStore.addUser({
-      id: `u-${crypto.randomUUID()}`,
+      id: authData.user.id || userId,
       name: req.name,
       email,
       role: req.role,
       gender: req.gender,
       studentId:
         req.studentId ||
-        (req.role === "STUDENT"
-          ? `ST-2026-${crypto.randomInt(1000, 10000)}`
-          : undefined),
+        (req.role === "STUDENT" ? `ST-2026-${crypto.randomInt(1000, 10000)}` : undefined),
       createdAt: new Date().toISOString(),
     });
 

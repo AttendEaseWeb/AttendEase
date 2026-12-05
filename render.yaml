@@ -39,8 +39,8 @@ services:
       - key: VITE_ONESIGNAL_APP_ID
         sync: false
       - key: VITE_ENABLE_DEMO_LOGINS
-        value: true
+        value: false
       - key: VITE_ENABLE_FAKE_LOGIN_FALLBACK
-        value: true
+        value: false
       - key: ONESIGNAL_REST_API_KEY
         sync: false
