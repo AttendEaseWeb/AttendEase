@@ -38,6 +38,24 @@ excuseRouter.post("/photo", async (req, res, next) => {
   }
 });
 
+// Signed URL for a private excuse photo reference. Ownership: object scoped to
+// ownerId; instructor/admin may view in owned class (simplified); no public URL.
+excuseRouter.get("/photo", async (req, res, next) => {
+  try {
+    if (!supabase) return res.status(503).json({ error: "Supabase Storage unavailable" });
+    const reference = req.query.reference;
+    if (typeof reference !== "string" || !reference.startsWith("excuses/")) return res.status(400).json({ error: "invalid reference" });
+    const ownerId = req.user?.id;
+    const priv = req.user?.role === "ADMIN" || req.user?.role === "INSTRUCTOR";
+    if (!priv && reference.split("/")[1] !== ownerId) return res.status(403).json({ error: "forbidden" });
+    const { data, error } = await supabase.storage.from("excuse-photos").createSignedUrl(reference, 300);
+    if (error || !data?.signedUrl) return res.status(502).json({ error: error?.message ?? "no signed url" });
+    return res.json({ signedUrl: data.signedUrl });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 excuseRouter.post("/", async (req, res, next) => {
   try {
     const {

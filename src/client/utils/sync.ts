@@ -116,7 +116,7 @@ export async function registerServiceWorkerAndSync() {
         description: "Offline attendance management",
         url: "/",
       });
-      if ("sync" in readyRegistration) {
+      if (!isLocalFirstEnabled() && "sync" in readyRegistration) { // local-first uses app-side /api/sync/v2, not legacy SW /api/sync
         try {
           await (readyRegistration as any).sync.register("sync-data");
         } catch (error: any) {
@@ -218,7 +218,7 @@ export async function offlineCapableFetch(
       pathname.startsWith("/api/attendance") ? "attendance" :
       pathname.startsWith("/api/classes") ? "class" :
       pathname.startsWith("/api/sessions") ? "session" :
-      pathname.startsWith("/api/excuses") ? "excuse" :
+      pathname.startsWith("/api/excuses") && !pathname.endsWith("/photo") ? "excuse" :
       pathname.startsWith("/api/users") ? "user" : undefined;
     if (type) {
       const data = await localFirstRepository.listEntities(type);
