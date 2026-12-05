@@ -11,6 +11,7 @@ import { dbStore } from './src/server/db/store';
 import { createServer as createViteServer } from 'vite';
 import { apiRouter } from './src/server/routes/router';
 import { errorHandler } from './src/server/middleware/errorHandler';
+import { requireAuth } from './src/server/middleware/auth';
 
 function parsePort(value: string | undefined): number {
   const port = Number(value || 3000);
@@ -97,7 +98,7 @@ async function startServer() {
     return next();
   });
 
-  app.use('/api', apiRouter);
+  app.use('/api', requireAuth, apiRouter);
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { message: 'API endpoint not found' } });
   });

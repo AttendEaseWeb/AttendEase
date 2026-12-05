@@ -56,6 +56,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } else {
       localStorage.removeItem("attendease_token");
     }
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token: token || null });
+    }
   }, [token]);
 
   const login = useCallback(async (req: LoginRequest) => {
@@ -128,6 +131,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setToken(null);
     localStorage.removeItem("attendease_user");
     localStorage.removeItem("attendease_token");
+    // Wipe local-first data + no PII/credentials retained.
+    if (typeof indexedDB !== "undefined") {
+      indexedDB.deleteDatabase("attendease-localfirst");
+      indexedDB.deleteDatabase("AttendEaseOfflineDB");
+    }
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token: null });
+    }
   }, []);
 
   const contextValue = useMemo(

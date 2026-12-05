@@ -8,23 +8,72 @@ import {
 import { dbStore } from "../db/store";
 import { HttpError } from "../middleware/errorHandler";
 
-function createToken(user: {
+export interface AuthUser {
   id: string;
   email: string;
   name: string;
   role: UserRole;
-}): string {
-  // This is an identifier payload, not yet an enforced credential. The API still
-  // needs server-side auth middleware before it can be considered secure.
-  return Buffer.from(
-    JSON.stringify({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      issuedAt: new Date().toISOString(),
-    }),
-  ).toString("base64");
+}
+
+function tokenSecret(): string {
+  const secret = process.env.AUTH_TOKEN_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_TOKEN_SECRET is required in production");
+    }
+    return "dev-insecure-auth-secret"; // NOT for production
+  }
+  return secret;
+}
+
+function b64url(input: string): string {
+  return Buffer.from(input).toString("base64url");
+}
+
+export function createToken(user: AuthUser): string {
+  const ttlSeconds = Number(process.env.AUTH_TOKEN_TTL_SECONDS || 3600);
+  const now = Date.now();
+  const payload = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role, // role is taken from the stored user, never request input
+    issuedAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + ttlSeconds * 1000).toISOString(),
+  };
+  const body = b64url(JSON.stringify(payload));
+  const signature = crypto
+    .createHmac("sha256", tokenSecret())
+    .update(body)
+    .digest("base64url");
+  return `${body}.${signature}`;
+}
+
+export function verifyToken(token: string): AuthUser | null {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null; // rejects legacy unsigned base64 tokens
+  const [body, signature] = parts;
+  const expected = crypto
+    .createHmac("sha256", tokenSecret())
+    .update(body)
+    .digest("base64url");
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    if (!payload?.id || !payload?.role) return null;
+    if (payload.expiresAt && Date.parse(payload.expiresAt) <= Date.now()) return null;
+    return {
+      id: String(payload.id),
+      email: String(payload.email ?? ""),
+      name: String(payload.name ?? ""),
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export class AuthService {

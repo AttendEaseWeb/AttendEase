@@ -1,6 +1,7 @@
 // Client-side IndexedDB outbox and service-worker registration.
 
 import { addContentIndexEntry } from "./contentIndex";
+import { isLocalFirstEnabled } from "../localfirst/flag";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -130,8 +131,18 @@ export async function registerServiceWorkerAndSync() {
   }
 
   window.addEventListener("online", () => {
-    navigator.serviceWorker.controller?.postMessage({ type: "TRIGGER_SYNC" });
+    const controller = navigator.serviceWorker.controller;
+    controller?.postMessage({ type: "SET_AUTH_TOKEN", token: localStorage.getItem("attendease_token") });
+    controller?.postMessage({ type: "TRIGGER_SYNC" });
   });
+
+  // Seed the service worker with the current token (not stored in SW caches).
+  const controller = navigator.serviceWorker.controller;
+  controller?.postMessage({
+    type: "SET_AUTH_TOKEN",
+    token: localStorage.getItem("attendease_token"),
+  });
+  controller?.postMessage({ type: "SET_LOCAL_FIRST", value: isLocalFirstEnabled() });
 }
 
 function offlineResponse(message: string, status = 503, extra: Record<string, unknown> = {}) {
@@ -142,6 +153,15 @@ function offlineResponse(message: string, status = 503, extra: Record<string, un
       "X-Offline-Fallback": "true",
     },
   });
+}
+
+function withAuth(options: RequestInit): RequestInit {
+  const headers = new Headers(options.headers);
+  if (!headers.has("Authorization") && typeof localStorage !== "undefined") {
+    const token = localStorage.getItem("attendease_token");
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+  return { ...options, headers };
 }
 
 export async function offlineCapableFetch(
@@ -204,7 +224,7 @@ export async function offlineCapableFetch(
   }
 
   try {
-    return await fetch(url, options);
+    return await fetch(url, withAuth(options));
   } catch (error) {
     if (isMutation) {
       if (!isSupportedOfflineOperation(pathname, method)) {
