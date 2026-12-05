@@ -37,3 +37,8 @@
 ## Final blocker (environment)
 - Authenticated screenshots/axe for Dashboard/Classes/Attendance/Take Attendance/Users cannot be produced here: Termux local dev fails (`rolldown-binding.wasi.cjs` missing) and live prod has demo logins disabled/old code. `scripts/shots.mjs` updated to click demo role and capture tabs + best-effort Take Attendance (read-only). Run on CI/dev with `VITE_ENABLE_DEMO_LOGINS=true` and record artifact/axe results here.
 - Axe probe on current live login (Puppeteer) showed `aria-allowed-role` minor, `landmark-one-main` moderate, `region` moderate (no color-contrast reproduced on that probe); earlier shot run reported `color-contrast serious (1 node)` on light login. Light `on-surface-variant` darkened to `#3f3a45` for safety.
+
+## Contrast results (measured, automated)
+`src/styles/tokens.contrast.test.ts` parses `src/styles/tokens.css` and asserts every text/background role pair >= 4.5:1. `npm test` passes both theme tests (31/31 total). Measured ratios:
+- Light: on-surface 16.27, on-surface-variant 10.48 (on surface) / 8.55 (on surface-variant), on-primary 6.44, on-primary-container 13.32, on-secondary-container 13.24, on-error 6.54, on-error-container 12.77; present 5.16, late 5.22, absent 5.14, excused 5.26.
+- Dark: on-surface 13.27, on-surface-variant 10.05 / 5.48, on-primary 7.71, on-primary-container 7.23, on-secondary-container 7.19, on-error 7.66, on-error-container 7.17; present 7.17, late 8.27, absent 9.13, excused 7.42.
