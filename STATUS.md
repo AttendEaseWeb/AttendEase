@@ -228,3 +228,11 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 - Migration `applied_ops_entity_payload` **applied**; `applied_ops` now `+payload jsonb,+kind,+hlc,+entity`. (local file `20261205120000_applied_ops_entity_payload.sql`)
 - Demo users `admin.test@`, `instructor.test@`, `student.test@attendease.edu` seeded as real Supabase Auth; already-existing noted; no secrets printed.
 - Render **not verified**: `list_workspaces`/`list_projects` → `unauthorized` / no workspace; need user workspaceId + auth.
+
+## Verified live — Render (this session)
+- workspace `tea-d94uv9pkh4rs73fq7rq0`, service `srv-d9ne6knqj5pc73emr29g`, url `https://attendease-nusg.onrender.com`.
+- PR #10 merged `7ffabb6`; autoDeploy `main`; deploy `dep-dca21rbbc2fs73e10ib0` **status=live**, `Build successful`, `npm start` `node dist-server/server.cjs`, `[Server] Running in production mode`, no errors.
+- `GET /api/health` → **200** `{"status":"ok","app":"AttendEase","version":"1.0.0",...}`.
+- **full `npm run build` passed on Render.**
+- Env **names** present (values not printed): `AUTH_TOKEN_SECRET`,`SUPABASE_SERVICE_ROLE_KEY`,`SUPABASE_URL`,`SUPABASE_ANON_KEY`,`VITE_SUPABASE_URL`,`VITE_SUPABASE_ANON_KEY`,`VITE_ENABLE_DEMO_LOGINS`,`VITE_ENABLE_FAKE_LOGIN_FALLBACK`,... `NODE_ENV=production` (production logs); `NODE_VERSION`. No env var changed; `SUPABASE_SERVICE_ROLE_KEY` not printed; `AUTH_TOKEN_SECRET` not printed.
+- Missing check: cannot read values; `NODE_ENV` not explicitly listed in keys but production confirmed. `SUPABASE_SERVICE_ROLE_KEY`/`AUTH_TOKEN_SECRET` presence-name only, non-empty not verified without printing. No `REGISTRATION_SECRET`. No `AUTH_ENFORCE`.
