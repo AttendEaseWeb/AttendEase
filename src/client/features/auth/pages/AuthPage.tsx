@@ -17,7 +17,7 @@ import {
   Key,
 } from "lucide-react";
 
-const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+const IOS_EASE = [0.2, 0, 0, 1] as const;
 
 export const AuthPage: React.FC = () => {
   const { login, register } = useAuth();
@@ -111,7 +111,7 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const modeIndex = mode === "LOGIN" ? 0 : 1;
+
 
   const roleConfigs: {
     id: UserRole;
@@ -176,18 +176,13 @@ export const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Auth Mode Segmented Tabs (compositor sliding pill) */}
+        {/* Auth Mode Segmented Tabs (M3 / spring sliding pill) */}
         <div
           role="tablist"
           aria-label="Authentication mode"
-          className="glass p-1.5 rounded-[var(--radius-pill)] relative shadow-[var(--shadow-float)]"
+          className="bg-[var(--color-surface-card)] border border-[var(--color-outline-variant)] p-1.5 rounded-[var(--radius-pill)] relative shadow-[var(--elevation-1)]"
         >
           <div className="relative grid grid-cols-2 items-center">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_18px_var(--color-primary-glow)] transition-transform duration-300 ease-[var(--ease-ios)] will-change-transform"
-              style={{ transform: `translate3d(${modeIndex * 100}%, 0, 0)` }}
-            />
             {(["LOGIN", "REGISTER"] as const).map((m) => {
               const isActive = mode === m;
               return (
@@ -209,13 +204,21 @@ export const AuthPage: React.FC = () => {
                       ?.focus();
                   }}
                   id={m === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
-                  className={`press relative z-10 min-h-11 py-2 rounded-[var(--radius-pill)] text-label-large cursor-pointer transition-opacity duration-[var(--motion-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                  className={`press relative z-10 min-h-11 py-2 rounded-[var(--radius-pill)] text-label-large cursor-pointer transition-colors duration-[var(--motion-base)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
                     isActive
                       ? "text-[var(--color-on-primary)] font-bold"
                       : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
                   }`}
                 >
-                  {m === "LOGIN" ? "Sign In" : "Sign Up"}
+                  {isActive && (
+                    <motion.span
+                      layoutId="auth-mode-pill"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                      className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_18px_var(--color-primary-glow)]"
+                    />
+                  )}
+                  <span className="relative z-10">{m === "LOGIN" ? "Sign In" : "Sign Up"}</span>
                 </button>
               );
             })}
@@ -276,13 +279,16 @@ export const AuthPage: React.FC = () => {
                   const isActive = role === r.id;
                   const Icon = r.icon;
                   return (
-                    <button
+                    <motion.button
                       key={r.id}
                       type="button"
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => setRole(r.id)}
                       aria-pressed={isActive}
-                      className={`press min-h-16 p-2.5 rounded-[var(--radius-md)] border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-[transform,opacity] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
-                        isActive ? "font-bold" : "glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
+                      className={`relative min-h-16 p-2.5 rounded-[var(--radius-md)] border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                        isActive
+                          ? "font-bold"
+                          : "bg-[var(--color-surface-2)] border-[var(--color-outline-variant)] text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
                       }`}
                       style={
                         isActive
@@ -295,9 +301,19 @@ export const AuthPage: React.FC = () => {
                           : undefined
                       }
                     >
+                      {isActive && (
+                        <motion.span
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 26 }}
+                          className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                          style={{ backgroundColor: r.fg }}
+                          aria-hidden="true"
+                        />
+                      )}
                       <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                       <span>{r.label}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -372,61 +388,77 @@ export const AuthPage: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {!(role === "STUDENT" && mode === "LOGIN") ? (
-            <div className="space-y-4">
-              <Input
-                label="Email Address"
-                name="email"
-                type="email"
-                autoComplete={mode === "LOGIN" ? "username" : "email"}
-                spellCheck={false}
-                placeholder="you@attendease.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                icon={<Mail className="w-4 h-4 text-[var(--color-text-muted)]" />}
-                required
-              />
-              <Input
-                label="Password"
-                name="password"
-                type="password"
-                autoComplete={mode === "LOGIN" ? "current-password" : "new-password"}
-                spellCheck={false}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
-                required
-              />
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <Input
-                label="Learner Reference Number (LRN)"
-                name="studentId"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="e.g. 123456789012…"
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                icon={<UserIcon className="w-4 h-4 text-[var(--color-text-muted)]" />}
-                required
-              />
-              <Input
-                label="Password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                spellCheck={false}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
-                required
-              />
-            </div>
-          )}
+          <AnimatePresence initial={false} mode="wait">
+            {!(role === "STUDENT" && mode === "LOGIN") ? (
+              <motion.div
+                key="email-login"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: IOS_EASE }}
+                className="space-y-4"
+              >
+                <Input
+                  label="Email Address"
+                  name="email"
+                  type="email"
+                  autoComplete={mode === "LOGIN" ? "username" : "email"}
+                  spellCheck={false}
+                  placeholder="you@attendease.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  icon={<Mail className="w-4 h-4 text-[var(--color-text-muted)]" />}
+                  required
+                />
+                <Input
+                  label="Password"
+                  name="password"
+                  type="password"
+                  autoComplete={mode === "LOGIN" ? "current-password" : "new-password"}
+                  spellCheck={false}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
+                  required
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="lrn-login"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: IOS_EASE }}
+                className="space-y-4"
+              >
+                <Input
+                  label="Learner Reference Number (LRN)"
+                  name="studentId"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="e.g. 123456789012…"
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  icon={<UserIcon className="w-4 h-4 text-[var(--color-text-muted)]" />}
+                  required
+                />
+                <Input
+                  label="Password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  spellCheck={false}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
+                  required
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="pt-2">
             <Button

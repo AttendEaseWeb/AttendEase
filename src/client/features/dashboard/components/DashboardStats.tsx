@@ -8,19 +8,19 @@ interface DashboardStatsProps {
   stats: AttendanceStats | null;
 }
 
-const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+const IOS_EASE = [0.2, 0, 0, 1] as const;
 
 const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.04 },
+    transition: { staggerChildren: 0.05 },
   },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: IOS_EASE } },
+  hidden: { opacity: 0, y: 12, scale: 0.97 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.3, ease: IOS_EASE } },
 };
 
 export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {

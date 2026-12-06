@@ -35,12 +35,11 @@ function useAnimatedCountUp(value: string | number): string | number {
     const decimals = match[2].includes(".") ? match[2].split(".")[1].length : 0;
     const suffix = match[3];
     const start = performance.now();
-    const duration = 380;
+    const duration = 420;
     let raf = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      // Cubic ease-out matching iOS curve
       const eased = 1 - Math.pow(1 - t, 3);
       const current = targetNum * eased;
       const formatted = decimals > 0 ? current.toFixed(decimals) : Math.round(current).toString();
@@ -76,8 +75,8 @@ export const StatCard: React.FC<StatCardProps> = ({
 
   const tones: Record<string, { fg: string; tint: string; border: string; wash: string; strokeStart: string; strokeEnd: string }> = {
     indigo: {
-      fg: "var(--color-primary)",
-      tint: "var(--color-accent-tint)",
+      fg: "var(--color-on-primary-container)",
+      tint: "var(--color-primary-container)",
       border: "var(--color-accent-border)",
       wash: "var(--color-accent-wash)",
       strokeStart: "var(--color-primary)",
@@ -130,20 +129,22 @@ export const StatCard: React.FC<StatCardProps> = ({
   const circumference = 2 * Math.PI * radius;
 
   return (
-    <div
+    <motion.div
       id={id}
-      className="relative overflow-hidden glass-card rounded-[var(--radius-lg)] p-4 sm:p-5"
+      whileHover={{ y: -2 }}
+      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+      className="relative overflow-hidden surface-card rounded-[var(--radius-lg)] p-4 sm:p-5 hover:shadow-[var(--card-highlight),var(--elevation-2)] transition-shadow duration-[var(--motion-base)]"
     >
-      {/* Diagonal semantic wash (12% -> 0%) */}
+      {/* Subtle Material 3 tonal corner wash */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
-        style={{ background: `linear-gradient(135deg, ${t.wash} 0%, transparent 62%)` }}
+        style={{ background: `linear-gradient(135deg, ${t.wash} 0%, transparent 58%)` }}
       />
       <div className="relative flex items-center justify-between gap-2">
         <span className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)] leading-tight">{title}</span>
         <div
-          className="w-8 h-8 rounded-[var(--radius-sm)] border inline-flex items-center justify-center shrink-0"
+          className="w-9 h-9 rounded-[14px] border inline-flex items-center justify-center shrink-0"
           style={{ backgroundColor: t.tint, borderColor: t.border, color: t.fg }}
           aria-hidden="true"
         >
@@ -176,7 +177,7 @@ export const StatCard: React.FC<StatCardProps> = ({
                 <stop offset="100%" stopColor={t.strokeEnd} />
               </linearGradient>
             </defs>
-            <circle cx="20" cy="20" r={radius} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="4" />
+            <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--color-outline-variant)" strokeWidth="4" />
             <motion.circle
               cx="20"
               cy="20"
@@ -189,7 +190,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: circumference - (pct / 100) * circumference }}
-              transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
             />
           </svg>
         )}
@@ -199,6 +200,6 @@ export const StatCard: React.FC<StatCardProps> = ({
           {subtitle}
         </p>
       )}
-    </div>
+    </motion.div>
   );
 };

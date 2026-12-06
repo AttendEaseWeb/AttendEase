@@ -75,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
     <button
       type="button"
       onClick={cycleTheme}
-      className="press w-full flex items-center justify-between min-h-12 px-3 rounded-[var(--radius-md)] text-[0.875rem] text-[var(--color-on-surface)] hover:bg-[var(--glass-bg)] cursor-pointer"
+      className="press w-full flex items-center justify-between min-h-12 px-3 rounded-[var(--radius-md)] text-[0.875rem] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
     >
       <span className="flex items-center gap-2.5">
         <ThemeIcon className="w-4 h-4 text-[var(--color-primary)]" aria-hidden="true" />
@@ -183,10 +183,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
               <AnimatePresence>
                 {isProfileOpen && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.96, y: -6 }}
+                    initial={{ opacity: 0, scale: 0.94, y: -8 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: -6 }}
-                    transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                    exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     className="hidden sm:block absolute right-0 mt-2 w-72 glass-strong rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-float)] z-50"
                     role="menu"
                   >

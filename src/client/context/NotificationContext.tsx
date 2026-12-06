@@ -51,22 +51,22 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
             <motion.div
               key={toast.id}
               role={toast.type === "error" ? "alert" : "status"}
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              initial={{ opacity: 0, y: 20, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 420, damping: 28 }}
               className="flex items-center justify-between gap-3 p-3.5 glass-strong rounded-[var(--radius-lg)] shadow-[var(--shadow-float)] text-[var(--color-on-surface)] text-body-small font-medium"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className="w-9 h-9 rounded-[var(--radius-sm)] border inline-flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-[12px] border inline-flex items-center justify-center shrink-0"
                   style={{
                     backgroundColor:
                       toast.type === "success"
                         ? "var(--color-success-tint)"
                         : toast.type === "error"
                           ? "var(--color-danger-tint)"
-                          : "var(--color-accent-tint)",
+                          : "var(--color-primary-container)",
                     borderColor:
                       toast.type === "success"
                         ? "var(--color-success-border)"
@@ -78,7 +78,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                         ? "var(--color-status-present)"
                         : toast.type === "error"
                           ? "var(--color-status-absent)"
-                          : "var(--color-primary)",
+                          : "var(--color-on-primary-container)",
                   }}
                 >
                   {toast.type === "success" && <CheckCircle2 className="w-5 h-5" aria-hidden="true" />}
@@ -91,7 +91,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="press ml-1 p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--glass-bg)] transition-[transform,opacity] cursor-pointer shrink-0"
+                className="press ml-1 p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity,background-color] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -70,11 +70,12 @@ const StudentSwipeCard: React.FC<{
       initial={{ scale: 0.96, opacity: 0, y: 16 }}
       animate={{ scale: 1, opacity: 1, y: 0 }}
       exit={{ scale: 0.96, opacity: 0 }}
-      transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+      transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
       drag={isTop ? true : false}
       dragDirectionLock={true}
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.7}
+      dragTransition={{ bounceStiffness: 400, bounceDamping: 26 }}
       onDragEnd={handleDragEnd}
       tabIndex={isTop ? 0 : -1}
       onKeyDown={(e) => {
@@ -85,7 +86,7 @@ const StudentSwipeCard: React.FC<{
         else if (e.key === "ArrowDown") onSwipe("LATE");
       }}
       style={{ x, y, rotate, touchAction: "none" }}
-      className="absolute inset-0 glass-strong rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing overflow-hidden"
+      className="absolute inset-0 bg-[var(--color-surface-card)] border border-[var(--color-outline)] rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing overflow-hidden"
     >
       {/* Semantic swipe overlays */}
       <motion.div
@@ -419,8 +420,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
           triggerHaptic(30);
           setAttendanceState((prev) => ({ ...prev, [studentId]: status }));
         }}
-        className={`press flex flex-col items-center justify-center p-1.5 min-h-11 min-w-11 rounded-[var(--radius-sm)] border transition-[transform,opacity] duration-[var(--motion-fast)] cursor-pointer ${
-          isActive ? "font-bold" : "glass text-[var(--color-text-muted)] opacity-75 hover:opacity-100"
+        className={`press flex flex-col items-center justify-center p-1.5 min-h-11 min-w-11 rounded-[var(--radius-sm)] border transition-colors duration-[var(--motion-fast)] cursor-pointer ${
+          isActive
+            ? "font-bold"
+            : "bg-[var(--color-surface-2)] border-[var(--color-outline-variant)] text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
         }`}
         style={
           isActive
@@ -454,7 +457,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
     statusCounts[status]++;
   }
 
-  const modeIndex = viewMode === "SWIPE" ? 1 : 0;
+
 
   return (
     <Modal
@@ -488,27 +491,30 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
             )}
           </div>
 
-          {/* Sliding segmented mode toggle */}
-          <div className="glass p-1 rounded-[var(--radius-pill)] w-full md:w-56 shrink-0">
+          {/* Sliding M3 segmented mode toggle */}
+          <div className="bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] p-1 rounded-[var(--radius-pill)] w-full md:w-56 shrink-0">
             <div className="relative grid grid-cols-2 items-center">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-[var(--radius-pill)] accent-gradient shadow-[0_4px_14px_var(--color-primary-glow)] transition-transform duration-300 ease-[var(--ease-ios)]"
-                style={{ transform: `translate3d(${modeIndex * 100}%, 0, 0)` }}
-              />
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic(30);
                   setViewMode("ADJUST");
                 }}
-                className={`press relative z-10 min-h-11 px-4 py-1.5 rounded-[var(--radius-pill)] text-sm font-semibold cursor-pointer ${
+                className={`press relative z-10 min-h-11 px-4 py-1.5 rounded-[var(--radius-pill)] text-sm font-semibold cursor-pointer transition-colors ${
                   viewMode !== "SWIPE"
                     ? "text-[var(--color-on-primary)]"
-                    : "text-[var(--color-text-muted)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
                 }`}
               >
-                List
+                {viewMode !== "SWIPE" && (
+                  <motion.span
+                    layoutId="attendance-mode-pill"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_4px_14px_var(--color-primary-glow)]"
+                  />
+                )}
+                <span className="relative z-10">List</span>
               </button>
               <button
                 type="button"
@@ -516,13 +522,21 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                   triggerHaptic(30);
                   setViewMode("SWIPE");
                 }}
-                className={`press relative z-10 min-h-11 px-4 py-1.5 rounded-[var(--radius-pill)] text-sm font-semibold cursor-pointer ${
+                className={`press relative z-10 min-h-11 px-4 py-1.5 rounded-[var(--radius-pill)] text-sm font-semibold cursor-pointer transition-colors ${
                   viewMode === "SWIPE"
                     ? "text-[var(--color-on-primary)]"
-                    : "text-[var(--color-text-muted)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
                 }`}
               >
-                Swipe
+                {viewMode === "SWIPE" && (
+                  <motion.span
+                    layoutId="attendance-mode-pill"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_4px_14px_var(--color-primary-glow)]"
+                  />
+                )}
+                <span className="relative z-10">Swipe</span>
               </button>
             </div>
           </div>
@@ -540,24 +554,40 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
             <div className="text-center py-8 text-[var(--color-text-muted)]">
               No students enrolled in this section.
             </div>
-          ) : viewMode === "SWIPE" ? (
-            <div className="w-full h-full max-w-sm mx-auto relative">
-              <AnimatePresence mode="popLayout">
-                {students[currentIndex] && (
-                  <StudentSwipeCard
-                    key={students[currentIndex].id}
-                    student={students[currentIndex]}
-                    onSwipe={handleSwipe}
-                    isTop={true}
-                    excuse={excuseByStudentId.get(students[currentIndex].id)}
-                    onViewExcuse={setViewingExcuse}
-                  />
-                )}
-              </AnimatePresence>
-            </div>
-          ) : viewMode === "ADJUST" ? (
-            <div className="w-full h-full space-y-3 overflow-y-auto px-1 pb-1 no-scrollbar absolute inset-0">
-              <div className="sticky top-0 glass-strong rounded-[var(--radius-md)] z-10 p-3 flex flex-col gap-2.5">
+          ) : (
+            <AnimatePresence mode="wait">
+              {viewMode === "SWIPE" ? (
+                <motion.div
+                  key="mode-swipe"
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                  className="w-full h-full max-w-sm mx-auto relative"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {students[currentIndex] && (
+                      <StudentSwipeCard
+                        key={students[currentIndex].id}
+                        student={students[currentIndex]}
+                        onSwipe={handleSwipe}
+                        isTop={true}
+                        excuse={excuseByStudentId.get(students[currentIndex].id)}
+                        onViewExcuse={setViewingExcuse}
+                      />
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              ) : viewMode === "ADJUST" ? (
+                <motion.div
+                  key="mode-adjust"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                  className="w-full h-full space-y-3 overflow-y-auto px-1 pb-1 no-scrollbar absolute inset-0"
+                >
+                  <div className="sticky top-0 surface-card-2 rounded-[var(--radius-md)] z-10 p-3 flex flex-col gap-2.5 shadow-[var(--elevation-1)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-bold text-title-small text-[var(--color-on-surface)]">
                     Attendance List
@@ -584,7 +614,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                           return next;
                         });
                       }}
-                      className="press min-h-11 px-3 rounded-[var(--radius-pill)] glass text-label-small font-semibold text-[var(--color-on-surface)] cursor-pointer"
+                      className="press min-h-11 px-3 rounded-[var(--radius-pill)] bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] text-label-small font-semibold text-[var(--color-on-primary-container)] cursor-pointer transition-colors"
                     >
                       Mark all present
                     </button>
@@ -679,59 +709,68 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                   ))}
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="w-full h-full absolute inset-0 flex flex-col overflow-hidden pb-1">
-              <div className="shrink-0 py-2.5 mb-3 relative">
-                <h3 className="font-bold text-xl text-gradient text-center">
-                  Attendance Summary
-                </h3>
-                <hr className="divider-fade mt-2" aria-hidden="true" />
-              </div>
-              <div className="flex-1 min-h-0 min-w-0 grid grid-cols-2 grid-rows-2 gap-2.5">
-                {([
-                  { key: "PRESENT", label: "Present", icon: CheckCircle2, fg: "var(--color-status-present)", bg: "var(--color-success-tint)", border: "var(--color-success-border)" },
-                  { key: "ABSENT", label: "Absent", icon: XCircle, fg: "var(--color-status-absent)", bg: "var(--color-danger-tint)", border: "var(--color-danger-border)" },
-                  { key: "EXCUSED", label: "Excused", icon: AlertTriangle, fg: "var(--color-status-excused)", bg: "var(--color-info-tint)", border: "var(--color-info-border)" },
-                  { key: "LATE", label: "Late", icon: Clock, fg: "var(--color-status-late)", bg: "var(--color-warning-tint)", border: "var(--color-warning-border)" },
-                ] as const).map((quad) => {
-                  const Icon = quad.icon;
-                  return (
-                    <div
-                      key={quad.key}
-                      className="rounded-[var(--radius-lg)] border flex flex-col overflow-hidden p-3 sm:p-4 glass-card"
-                      style={{
-                        backgroundColor: quad.bg,
-                        borderColor: quad.border,
-                        color: quad.fg,
-                      }}
-                    >
-                      <div className="flex items-center gap-2 mb-2 shrink-0">
-                        <Icon className="w-4 h-4 shrink-0" />
-                        <span className="font-bold text-[0.8125rem] uppercase tracking-wider truncate">
-                          {quad.label}
-                        </span>
-                        <span className="ml-auto text-2xl font-black tabular-nums">
-                          {statusCounts[quad.key]}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
-                        {students
-                          .filter((s) => attendanceState[s.id] === quad.key)
-                          .map((s) => (
-                            <div
-                              key={s.id}
-                              className="text-[0.8125rem] font-semibold px-2.5 py-0.5 rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)] truncate max-w-full"
-                            >
-                              {s.name}
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="mode-summary"
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+                  className="w-full h-full absolute inset-0 flex flex-col overflow-hidden pb-1"
+                >
+                  <div className="shrink-0 py-2.5 mb-3 relative">
+                    <h3 className="font-bold text-xl text-gradient text-center">
+                      Attendance Summary
+                    </h3>
+                    <hr className="divider-fade mt-2" aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-h-0 min-w-0 grid grid-cols-2 grid-rows-2 gap-2.5">
+                    {([
+                      { key: "PRESENT", label: "Present", icon: CheckCircle2, fg: "var(--color-status-present)", bg: "var(--color-success-tint)", border: "var(--color-success-border)" },
+                      { key: "ABSENT", label: "Absent", icon: XCircle, fg: "var(--color-status-absent)", bg: "var(--color-danger-tint)", border: "var(--color-danger-border)" },
+                      { key: "EXCUSED", label: "Excused", icon: AlertTriangle, fg: "var(--color-status-excused)", bg: "var(--color-info-tint)", border: "var(--color-info-border)" },
+                      { key: "LATE", label: "Late", icon: Clock, fg: "var(--color-status-late)", bg: "var(--color-warning-tint)", border: "var(--color-warning-border)" },
+                    ] as const).map((quad) => {
+                      const Icon = quad.icon;
+                      return (
+                        <div
+                          key={quad.key}
+                          className="rounded-[var(--radius-lg)] border flex flex-col overflow-hidden p-3 sm:p-4 surface-card"
+                          style={{
+                            backgroundColor: quad.bg,
+                            borderColor: quad.border,
+                            color: quad.fg,
+                          }}
+                        >
+                          <div className="flex items-center gap-2 mb-2 shrink-0">
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span className="font-bold text-[0.8125rem] uppercase tracking-wider truncate">
+                              {quad.label}
+                            </span>
+                            <span className="ml-auto text-2xl font-black tabular-nums">
+                              {statusCounts[quad.key]}
+                            </span>
+                          </div>
+                          <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
+                            {students
+                              .filter((s) => attendanceState[s.id] === quad.key)
+                              .map((s) => (
+                                <div
+                                  key={s.id}
+                                  className="text-[0.8125rem] font-semibold px-2.5 py-0.5 rounded-[var(--radius-pill)] bg-[var(--color-surface-card)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] truncate max-w-full"
+                                >
+                                  {s.name}
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           )}
         </div>
 

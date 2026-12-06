@@ -132,7 +132,7 @@ export const UserTable: React.FC<UserTableProps> = ({
           onClick={() => setIsFilterSheetOpen(true)}
           aria-label="Open role filter"
           aria-expanded={isFilterSheetOpen}
-          className="sm:hidden press min-h-12 px-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
+          className="sm:hidden press min-h-12 px-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
         >
           <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filter
         </button>
@@ -185,7 +185,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               <div
                 key={u.id}
                 style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
-                className="stagger-item flex items-center gap-2 pr-2 sm:pr-3 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
+                className="stagger-item flex items-center gap-2 pr-2 sm:pr-3 hover:bg-[var(--color-surface-2)]/50 transition-colors duration-[var(--motion-base)] ease-[var(--ease-ios)]"
               >
                 <button
                   type="button"
@@ -286,7 +286,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               </div>
             </div>
 
-            <dl className="glass rounded-[var(--radius-md)] divide-fade px-4 text-body-small">
+            <dl className="bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] rounded-[var(--radius-md)] divide-fade px-4 text-body-small">
               <div className="flex justify-between py-2.5 gap-3">
                 <dt className="text-[var(--color-text-muted)]">Role</dt>
                 <dd className="font-semibold text-[var(--color-on-surface)]">

@@ -115,10 +115,10 @@ export const Modal: React.FC<ModalProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+            transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#060810]/65 backdrop-blur-md"
+            className="fixed inset-0 bg-[#060810]/65 backdrop-blur-sm"
           />
           <motion.div
             ref={dialogRef}
@@ -127,10 +127,10 @@ export const Modal: React.FC<ModalProps> = ({
             aria-labelledby={hasTitle ? titleId : undefined}
             aria-label={!hasTitle ? "Dialog" : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 48, scale: 0.98 }}
+            initial={{ opacity: 0, y: 56, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.98 }}
-            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+            exit={{ opacity: 0, y: 40, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
             drag="y"
             dragControls={dragControls}
             dragListener={false}
@@ -163,7 +163,7 @@ export const Modal: React.FC<ModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-full glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0"
+                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>

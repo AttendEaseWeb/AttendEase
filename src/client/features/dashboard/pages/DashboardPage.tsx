@@ -25,6 +25,21 @@ interface DashboardPageProps {
 const greetingFor = (hour: number) =>
   hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
+const M3_EASE = [0.2, 0, 0, 1] as const;
+
+const dashContainer = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
+};
+
+const dashSection = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: M3_EASE } },
+};
+
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab }) => {
   const { user } = useAuth();
   const isCollapsed = useScrollCollapsed();
@@ -92,12 +107,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
   return (
     <motion.div
       className="space-y-5"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+      variants={dashContainer}
+      initial="hidden"
+      animate="show"
     >
-      {/* Large iOS Greeting Header */}
-      <section className="flex items-center justify-between gap-4">
+      {/* Large Greeting Header */}
+      <motion.section variants={dashSection} className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1
             className="origin-left text-[1.5rem] leading-8 font-bold tracking-tight text-gradient truncate transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
@@ -121,7 +136,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
             </span>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {dashboardError && (
         <ErrorState
@@ -145,6 +160,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       )}
 
       {/* Today / active sessions */}
+      <motion.div variants={dashSection}>
       <Card title={user?.role === "STUDENT" ? "Upcoming sessions" : "Today"} subtitle="Sessions ready for attendance">
         {activeSessions.length === 0 ? (
           <EmptyState title="Nothing scheduled" description="Active and upcoming sessions will appear here." />
@@ -153,7 +169,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
             {activeSessions.map((session, index) => (
               <li
                 key={session.id}
-                className="stagger-item min-w-0 min-h-14 py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                className="stagger-item min-w-0 min-h-14 py-3 first:pt-0 last:pb-0 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-[var(--color-surface-2)]/50 transition-colors flex items-center justify-between gap-3"
                 style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
               >
                 <div className="min-w-0">
@@ -184,6 +200,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
           </ul>
         )}
       </Card>
+      </motion.div>
 
       {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
 
@@ -223,7 +240,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="w-9 h-9 rounded-[var(--radius-sm)] border inline-flex items-center justify-center shrink-0"
+                      className="w-9 h-9 rounded-[14px] border inline-flex items-center justify-center shrink-0"
                       style={{
                         backgroundColor: "var(--color-danger-tint)",
                         borderColor: "var(--color-danger-border)",
