@@ -10,6 +10,7 @@ import {
 } from "../../../../shared/types/class";
 import { ClassCard } from "../components/ClassCard";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { MenuSheet, MenuSheetItem } from "../../../components/common/MenuSheet";
 import { ClassFormModal } from "../components/ClassFormModal";
 import { SectionDetailModal } from "../components/SectionDetailModal";
 import { TakeAttendanceModal } from "../components/TakeAttendanceModal";
@@ -154,6 +155,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  );
  const [selectedGradeFilter, setSelectedGradeFilter] = useState<number>(0); // 0 = all grades
  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+ const [sectionMenu, setSectionMenu] = useState<ClassSection | null>(null);
  useEffect(() => {
  if (!selectedGradeFilter) return;
  document
@@ -365,7 +367,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  <button
  key={option.id}
  onClick={() => applyCategory(option.id)}
- className={`px-4 py-2 min-h-11 rounded-full text-label-large font-medium transition-all shrink-0 ${
+ className={`px-4 py-2 min-h-11 rounded-full text-label-large font-medium transition-[transform,opacity] shrink-0 ${
  isSelected
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
  : "bg-[var(--color-surface-2)] text-[var(--color-on-surface-variant)] hover:brightness-95"
@@ -412,12 +414,12 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
       {activeSection && currentActiveEntry && (
  <div className="mb-8">
- <h3 className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mb-3 flex items-center gap-2">
+ <h3 className="text-title-medium font-bold text-[var(--color-on-surface)] mb-3 flex items-center gap-2">
  <Star className="w-5 h-5 text-[var(--color-status-late)] fill-[var(--color-status-late-accent)]/20" />
  Ongoing Class Right Now
  </h3>
- <div className="ring-2 ring-[var(--color-status-late-accent)]/50 rounded-3xl relative overflow-hidden bg-[var(--color-status-late-bg)]/60">
- <div className="absolute top-0 right-0 px-3 py-1 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border border-[var(--color-status-late)]/30 font-bold text-label-small rounded-bl-xl shadow-sm z-10">
+ <div className="ring-2 ring-[var(--color-status-late-accent)]/50 rounded-[var(--radius-lg)] relative overflow-hidden bg-[var(--color-status-late-bg)]/60">
+ <div className="absolute top-0 right-0 px-3 py-1 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border border-[var(--color-status-late)]/30 font-bold text-label-small rounded-bl-xl shadow-[var(--elevation-1)] z-10">
  {currentActiveEntry.subject} (
  {formatTime12h(currentActiveEntry.startTime)} -{" "}
  {formatTime12h(currentActiveEntry.endTime)})
@@ -444,11 +446,11 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
         <p className="text-[0.875rem] text-[var(--color-text-muted)]">No sections yet</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
+          <div className="p-4 rounded-[var(--radius-md)] bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
             <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Sections</div>
             <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)] mt-1">{classes.length}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-present-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+          <div className="p-4 rounded-[var(--radius-md)] glass-card">
             <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Enrolled students</div>
             <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)] mt-1">{classCounts.enrolledTotal}</div>
           </div>
@@ -466,7 +468,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  {/* Search Input */}
  <div className="flex items-end gap-2 flex-1 sm:max-w-xs">
  <div className="relative flex-1 min-w-0">
- <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-m3-sys-light-on-surface-variant" />
+ <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-muted)]" />
  <input
  id="classes-search"
  aria-label="Search classes"
@@ -483,7 +485,7 @@ ref={searchInputRef}
  onClick={() => setIsFilterSheetOpen(true)}
  aria-label="Open filters"
  aria-expanded={isFilterSheetOpen}
- className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] shrink-0"
+ className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-[var(--color-on-surface)] shrink-0"
  >
  <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
  </button>
@@ -493,7 +495,7 @@ ref={searchInputRef}
  {isFilterSheetOpen && (
  <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filter classes">
  <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
- <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+ <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
  <div className="flex items-center justify-between">
  <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filter classes</h2>
  <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
@@ -501,7 +503,7 @@ ref={searchInputRef}
  </button>
  </div>
  <div className="flex flex-wrap gap-2">{categoryTabs}</div>
- <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
+ <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-[var(--radius-md)] gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
  Show results
  </button>
  </div>
@@ -511,7 +513,7 @@ ref={searchInputRef}
  {/* Grade Level Quick Chip Selector Row & Global Collapse/Expand Controls */}
  <div className="pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]">
- <span className="text-label-small uppercase tracking-wider text-m3-sys-light-on-surface-variant font-semibold mr-1 shrink-0">
+ <span className="text-label-small uppercase tracking-wider text-[var(--color-text-muted)] font-semibold mr-1 shrink-0">
  Grade Chips:
  </span>
  {GRADE_GROUPS.map((g) => {
@@ -533,15 +535,15 @@ ref={searchInputRef}
  }));
  }
  }}
- className={`snap-start shrink-0 px-3 py-2 min-h-11 rounded-full text-label-medium font-medium transition-all flex items-center gap-1.5 border ${
+ className={`snap-start shrink-0 px-3 py-2 min-h-11 rounded-full text-label-medium font-medium transition-[transform,opacity] flex items-center gap-1.5 border ${
  isSelected
- ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary border-transparent shadow-sm"
- : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/40 hover:bg-m3-sys-light-surface-variant/40 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-transparent shadow-[var(--elevation-1)]"
+ : "bg-[var(--color-surface)] border-[var(--color-border)] hover:bg-[var(--color-surface-2)] text-[var(--color-on-surface)]"
  }`}
  >
  <span>{g.title}</span>
  <span
- className={`px-1.5 py-0.2 rounded-full text-[0.8125rem] font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
+ className={`px-1.5 py-0.2 rounded-full text-[0.8125rem] font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)]"}`}
  >
  {count}
  </span>
@@ -565,7 +567,7 @@ ref={searchInputRef}
  {isLoading ? (
  <div role="status" aria-label="Loading class sections" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
  {Array.from({ length: 6 }).map((_, i) => (
- <div key={i} className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
+ <div key={i} className="rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-5 space-y-3">
  <Skeleton className="h-4 w-1/2" />
  <Skeleton className="h-6 w-3/4" />
  <Skeleton className="h-4 w-1/3" />
@@ -617,14 +619,15 @@ ref={searchInputRef}
 
  {hasClasses && isExpanded && (
  <ul className="pb-2">
- {gradeClasses.map((cls) => {
+ {gradeClasses.map((cls, index) => {
  const subjects = (cls.subjects?.length ? cls.subjects : cls.subject ? [cls.subject] : [])
  .slice(0, 2)
  .join(", ");
  return (
  <li
  key={cls.id}
- className="py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ className="stagger-item py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
  >
  <div className="flex items-start justify-between gap-3">
  <button
@@ -659,30 +662,15 @@ ref={searchInputRef}
  Launch attendance
  </Button>
  {canManage && (
- <details className="relative ml-auto">
- <summary
+ <button
+ type="button"
+ onClick={() => setSectionMenu(cls)}
  aria-label={`Actions for ${cls.sectionName}`}
- className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ aria-haspopup="dialog"
+ className="ml-auto min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)]"
  >
  <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
- </summary>
- <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
- <button
- type="button"
- onClick={() => handleOpenEdit(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
- >
- <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
  </button>
- <button
- type="button"
- onClick={() => handleDeleteClass(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
- >
- <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
- </button>
- </div>
- </details>
  )}
  </div>
  </li>
@@ -695,6 +683,16 @@ ref={searchInputRef}
 })}
  </div>
  )}
+
+
+ <MenuSheet open={!!sectionMenu} onClose={() => setSectionMenu(null)} title={sectionMenu?.sectionName}>
+ <MenuSheetItem icon={<Edit className="w-4 h-4" />} onClick={() => { const c = sectionMenu; setSectionMenu(null); if (c) handleOpenEdit(c); }}>
+ Edit section
+ </MenuSheetItem>
+ <MenuSheetItem tone="danger" icon={<Trash2 className="w-4 h-4" />} onClick={() => { const c = sectionMenu; setSectionMenu(null); if (c) handleDeleteClass(c); }}>
+ Delete section
+ </MenuSheetItem>
+ </MenuSheet>
 
  {/* Class Section Create/Edit Modal */}
  <ClassFormModal

@@ -98,9 +98,9 @@ function MainLayout() {
  {/* Main Content Area */}
  <div
  id="main-scroll-container"
- className="flex-1 overflow-y-auto min-w-0 flex flex-col lg:pl-20"
+ className="flex-1 overflow-y-auto min-w-0 flex flex-col"
  >
- <main tabIndex={0} className="flex-1 p-4 sm:p-6 pt-16 sm:pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] max-w-[1100px] w-full mx-auto min-w-0 overflow-x-hidden space-y-4">
+ <main tabIndex={0} className="flex-1 px-4 py-4 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 overflow-x-hidden space-y-4">
  <SyncBanner />
  <ScheduleNotice />
  <AnimatePresence mode="wait">

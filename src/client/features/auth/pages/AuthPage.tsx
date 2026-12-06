@@ -161,7 +161,7 @@ export const AuthPage: React.FC = () => {
  document.getElementById(nextMode === "LOGIN" ? "auth-mode-login" : "auth-mode-register")?.focus();
  }}
  id={m === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
- className={`relative min-h-12 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+ className={`relative min-h-12 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
  ? "text-[var(--color-on-primary)] font-semibold"
  : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
@@ -184,7 +184,7 @@ export const AuthPage: React.FC = () => {
  {enableDemoLogins && (
  <motion.div
  variants={itemVariants}
- className="p-4 rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 shadow-[var(--card-highlight),var(--elevation-1)]"
+ className="p-4 rounded-[var(--radius-md)] glass-card space-y-3"
  >
  <div className="flex items-center gap-1.5 text-label-small text-[var(--color-text-muted)] uppercase tracking-wider">
  <Key className="w-3.5 h-3.5" />
@@ -196,7 +196,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("student.test@attendease.edu", "STUDENT")
  }
- className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-primary-container)] text-label-medium text-[var(--color-on-primary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+ className="min-h-16 px-2 py-3 rounded-[var(--radius-md)] bg-[var(--color-primary-container)] text-label-medium text-[var(--color-on-primary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <GraduationCap className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Student</span>
@@ -206,7 +206,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("instructor.test@attendease.edu", "INSTRUCTOR")
  }
- className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-secondary-container)] text-label-medium text-[var(--color-on-secondary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+ className="min-h-16 px-2 py-3 rounded-[var(--radius-md)] bg-[var(--color-secondary-container)] text-label-medium text-[var(--color-on-secondary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <UserCheck className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Instructor</span>
@@ -216,7 +216,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("admin.test@attendease.edu", "ADMIN")
  }
- className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-error-container)] text-label-medium text-[var(--color-on-error-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+ className="min-h-16 px-2 py-3 rounded-[var(--radius-md)] bg-[var(--color-error-container)] text-label-medium text-[var(--color-on-error-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <Shield className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Admin</span>
@@ -230,7 +230,7 @@ export const AuthPage: React.FC = () => {
  id="auth-form"
  aria-labelledby={mode === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
  onSubmit={handleSubmit}
- className="p-5 sm:p-8 rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--card-highlight),var(--shadow-glow)] space-y-6"
+ className="p-5 sm:p-8 rounded-[var(--radius-lg)] glass-card space-y-6"
  >
  {/* Account type picker is for selecting the login method only. */}
  {mode === "LOGIN" ? (
@@ -252,7 +252,7 @@ export const AuthPage: React.FC = () => {
  type="button"
  onClick={() => setRole(r.id as UserRole)}
  aria-pressed={isActive}
- className={`relative min-h-16 p-2.5 rounded-2xl border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+ className={`relative min-h-16 p-2.5 rounded-[var(--radius-md)] border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-[transform,opacity] cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
  ? "text-[var(--color-on-primary-container)] font-bold border-[var(--color-primary)]"
  : "text-[var(--color-text-muted)] border-[var(--color-border)] bg-[var(--color-surface-2)] hover:border-[var(--color-primary)]"
@@ -261,7 +261,7 @@ export const AuthPage: React.FC = () => {
  {isActive && (
  <motion.div
  layoutId="auth-role-bg"
- className="absolute inset-0 bg-[var(--color-primary-container)] rounded-2xl -z-10"
+ className="absolute inset-0 bg-[var(--color-primary-container)] rounded-[var(--radius-md)] -z-10"
  transition={{ type: "spring", stiffness: 400, damping: 30 }}
  />
  )}
@@ -273,7 +273,7 @@ export const AuthPage: React.FC = () => {
  </div>
  </div>
  ) : (
- <div className="p-3 rounded-2xl bg-[var(--color-secondary-container)] text-body-small text-[var(--color-on-secondary-container)]">
+ <div className="p-3 rounded-[var(--radius-md)] bg-[var(--color-secondary-container)] text-body-small text-[var(--color-on-secondary-container)]">
  Student accounts can self-register. Instructor and admin accounts must be
  provisioned through a trusted administrative workflow.
  </div>
@@ -283,9 +283,9 @@ export const AuthPage: React.FC = () => {
  {mode === "REGISTER" && (
  <motion.div
  key="register"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
@@ -311,7 +311,7 @@ export const AuthPage: React.FC = () => {
  autoComplete="sex"
  value={gender}
  onChange={(e) => setGender(e.target.value as "MALE" | "FEMALE")}
- className="min-h-12 w-full px-3 py-2 text-body-medium bg-[var(--color-surface-2)] text-[var(--color-on-surface)] border border-[var(--color-border)] rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+ className="min-h-12 w-full px-3 py-2 text-body-medium bg-[var(--color-surface-2)] text-[var(--color-on-surface)] border border-[var(--color-border)] rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <option value="MALE">Male</option>
  <option value="FEMALE">Female</option>
@@ -336,9 +336,9 @@ export const AuthPage: React.FC = () => {
  {!(role === "STUDENT" && mode === "LOGIN") && (
  <motion.div
  key="credentials"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
@@ -374,9 +374,9 @@ export const AuthPage: React.FC = () => {
  {role === "STUDENT" && mode === "LOGIN" && (
  <motion.div
  key="student-id"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >

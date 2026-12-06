@@ -419,7 +419,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <Modal isOpen={isOpen} onClose={onClose} title="" maxWidth="5xl">
  <div className="space-y-6 pr-1 -mt-2">
  {/* Section Header Card */}
- <div className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-variant)] border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 p-6 shadow-expressive-sm">
+ <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface-variant)] border border-[var(--color-border)] p-6 shadow-expressive-sm">
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
  <div className="space-y-2">
  <div className="flex items-center gap-2 flex-wrap">
@@ -429,27 +429,27 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  : `Grade ${cls.gradeLevel} • Senior High`}
  </Badge>
  {cls.strand && (
- <span className="text-label-small font-bold px-2.5 py-0.5 rounded-full bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container">
+ <span className="text-label-small font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">
  {cls.strand} Strand
  </span>
  )}
- <span className="text-label-small font-medium text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant flex items-center gap-1">
+ <span className="text-label-small font-medium text-[var(--color-text-muted)] flex items-center gap-1">
  <Users className="w-3.5 h-3.5" />
  {cls.enrolledStudentIds?.length || 0} Students Enrolled
  </span>
  </div>
 
- <h2 className="text-headline-small font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
+ <h2 className="text-headline-small font-bold text-[var(--color-on-surface)] flex items-center gap-2">
  {cls.sectionName}
  </h2>
 
- <div className="flex items-center gap-4 text-body-medium text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <div className="flex items-center gap-4 text-body-medium text-[var(--color-text-muted)]">
  <span className="flex items-center gap-1.5">
- <GraduationCap className="w-4 h-4 text-m3-sys-light-primary" />
+ <GraduationCap className="w-4 h-4 text-[var(--color-primary)]" />
  Adviser: <strong>{cls.instructorName}</strong>
  </span>
  {cls.description && (
- <span className="hidden sm:inline text-body-small border-l border-m3-sys-light-outline-variant/40 pl-4">
+ <span className="hidden sm:inline text-body-small border-l border-[var(--color-border)] pl-4">
  {cls.description}
  </span>
  )}
@@ -476,14 +476,14 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
 
  {/* Subject Selector Bar ("Select Subject to Manage Within") */}
- <div className="space-y-3 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-4 rounded-3xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-xs">
+ <div className="space-y-3 glass-card p-4 shadow-[var(--elevation-1)]">
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
  <div>
- <h3 className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
- <BookOpen className="w-4.5 h-4.5 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+ <h3 className="text-title-medium font-bold text-[var(--color-on-surface)] flex items-center gap-2">
+ <BookOpen className="w-4.5 h-4.5 text-[var(--color-primary)]" />
  Select Subject to Manage Within ({subjects.length})
  </h3>
- <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <p className="text-body-small text-[var(--color-text-muted)]">
  Choose a subject to manage attendance, review roster
  presence, and generate reports.
  </p>
@@ -504,15 +504,15 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
 
  {/* Inline Add Subject Form */}
  {isAddingSubject && (
- <div className="p-3 bg-m3-sys-light-primary-container/30 dark:bg-m3-sys-dark-primary-container/30 rounded-2xl border border-m3-sys-light-primary/30 space-y-2 animate-fade-in">
+ <div className="p-3 bg-[var(--color-primary-container)] rounded-[var(--radius-md)] border border-[var(--color-primary)] space-y-2 animate-fade-in">
  <div className="flex items-center justify-between">
- <span className="text-label-medium font-semibold text-m3-sys-light-primary dark:text-m3-sys-dark-primary">
+ <span className="text-label-medium font-semibold text-[var(--color-primary)]">
  Add New Subject to {cls.sectionName}:
  </span>
  <button
  type="button"
  onClick={() => setIsAddingSubject(false)}
- className="p-1 rounded-full hover:bg-[var(--color-surface-2)] text-m3-sys-light-on-surface-variant"
+ className="p-1 rounded-full hover:bg-[var(--color-surface-2)] text-[var(--color-text-muted)]"
  >
  <X className="w-4 h-4" />
  </button>
@@ -528,14 +528,14 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  onKeyDown={(e) => {
  if (e.key === "Enter") handleAddSubjectToSection();
  }}
- className="flex-1 px-3.5 py-2 rounded-xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary"
+ className="flex-1 px-3.5 py-2 rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
  /> </label>
  <Button
  size="sm"
  variant="primary"
  isLoading={isSavingSubject}
  onClick={() => handleAddSubjectToSection()}
- className="rounded-xl"
+ className="rounded-[var(--radius-sm)]"
  >
  Save Subject
  </Button>
@@ -544,7 +544,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  {/* Quick suggestions */}
  {suggestedAddList.length > 0 && (
  <div className="flex flex-wrap items-center gap-1.5 pt-1">
- <span className="text-label-small font-medium text-m3-sys-light-on-surface-variant">
+ <span className="text-label-small font-medium text-[var(--color-text-muted)]">
  Quick Add:
  </span>
  {suggestedAddList.slice(0, 5).map((s) => (
@@ -552,7 +552,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  key={s}
  type="button"
  onClick={() => handleAddSubjectToSection(s)}
- className="px-2 py-0.5 rounded-full text-label-small bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/40 hover:bg-m3-sys-light-primary-container hover:text-m3-sys-light-primary cursor-pointer transition-colors"
+ className="px-2 py-0.5 rounded-full text-label-small bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] hover:bg-[var(--color-primary-container)] hover:text-[var(--color-primary)] cursor-pointer transition-[transform,opacity]"
  >
  + {s}
  </button>
@@ -567,10 +567,10 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <button
  type="button"
  onClick={() => setSelectedSubject("ALL")}
- className={`px-4 py-2 rounded-2xl text-label-medium font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-1.5 transition-[transform,opacity] whitespace-nowrap cursor-pointer ${
  selectedSubject === "ALL"
- ? "bg-m3-sys-light-primary text-m3-sys-light-on-primary dark:bg-m3-sys-dark-primary dark:text-m3-sys-dark-on-primary shadow-expressive-sm"
- : "bg-m3-sys-light-surface-variant/50 text-m3-sys-light-on-surface-variant dark:bg-m3-sys-dark-surface-variant/50 dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant dark:hover:bg-m3-sys-dark-surface-variant"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-expressive-sm"
+ : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] dark:bg-[var(--color-surface-2)] dark:text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
  }`}
  >
  <Sparkles className="w-3.5 h-3.5" />
@@ -592,14 +592,14 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  key={subj}
  type="button"
  onClick={() => setSelectedSubject(subj)}
- className={`px-4 py-2 rounded-2xl text-label-medium font-semibold flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer border ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-2 transition-[transform,opacity] whitespace-nowrap cursor-pointer border ${
  isSelected
- ? "bg-m3-sys-light-primary-container text-m3-sys-light-on-primary-container dark:bg-m3-sys-dark-primary-container dark:text-m3-sys-dark-on-primary-container border-m3-sys-light-primary/40 dark:border-m3-sys-dark-primary/40 shadow-xs"
- : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface hover:border-m3-sys-light-primary/50 dark:hover:border-m3-sys-dark-primary/50"
+ ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] dark:bg-[var(--color-primary-container)] dark:text-[var(--color-on-primary-container)] border-[var(--color-primary)] shadow-[var(--elevation-1)]"
+ : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-on-surface)] hover:border-[var(--color-primary)] dark:hover:border-[var(--color-primary)]"
  }`}
  >
  <BookOpen
- className={`w-3.5 h-3.5 ${isSelected ? "text-m3-sys-light-primary" : "text-m3-sys-light-on-surface-variant"}`}
+ className={`w-3.5 h-3.5 ${isSelected ? "text-[var(--color-primary)]" : "text-[var(--color-text-muted)]"}`}
  />
  <span>{subj}</span>
  {hasActive && (
@@ -617,11 +617,11 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  {/* Selected Subject Context Dashboard */}
  <div className="space-y-4">
  {/* Active Subject Bar & Quick Action Banner */}
- <div className="p-5 rounded-3xl bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 space-y-4 shadow-sm">
+ <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] space-y-4 shadow-[var(--elevation-1)]">
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
  <div>
  <div className="flex items-center gap-2">
- <span className="text-label-small font-bold uppercase tracking-wider text-m3-sys-light-primary dark:text-m3-sys-dark-primary">
+ <span className="text-label-small font-bold uppercase tracking-wider text-[var(--color-primary)]">
  Managing Subject:
  </span>
  {activeSessionForSubject && (
@@ -631,7 +631,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </span>
  )}
  </div>
- <h3 className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-0.5">
+ <h3 className="text-title-large font-bold text-[var(--color-on-surface)] mt-0.5">
  {selectedSubject === "ALL"
  ? "All Subjects Summary"
  : selectedSubject}
@@ -676,7 +676,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
 
  {/* Quick KPIs for Subject */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
- <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
+ <div className="p-4 rounded-[var(--radius-md)] bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
  <div className="text-label-small font-semibold text-[var(--color-text-muted)]">
  Sessions Conducted
  </div>
@@ -685,16 +685,16 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
  </div>
 
- <div className="p-3 rounded-2xl bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/20">
- <div className="text-label-small font-medium text-m3-sys-light-on-surface-variant">
+ <div className="p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] border border-[var(--color-border)]">
+ <div className="text-label-small font-medium text-[var(--color-text-muted)]">
  Total Check-in Logs
  </div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-0.5">
+ <div className="text-title-medium font-bold text-[var(--color-on-surface)] mt-0.5">
  {filteredAttendance.length}
  </div>
  </div>
 
- <div className="p-3 rounded-2xl bg-[var(--color-status-present-bg)] border border-[var(--color-status-present-accent)]/25">
+ <div className="p-3 rounded-[var(--radius-md)] bg-[var(--color-status-present-bg)] border border-[var(--color-status-present-accent)]/25">
  <div className="text-label-small font-medium text-[var(--color-status-present)]">
  Present Rate
  </div>
@@ -711,7 +711,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
  </div>
 
- <div className="p-3 rounded-2xl bg-[var(--color-status-late-bg)] border border-[var(--color-status-late-accent)]/25">
+ <div className="p-3 rounded-[var(--radius-md)] bg-[var(--color-status-late-bg)] border border-[var(--color-status-late-accent)]/25">
  <div className="text-label-small font-medium text-[var(--color-status-late)]">
  Late / Absent Logs
  </div>
@@ -729,7 +729,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
 
  {/* Modal Footer */}
- <div className="pt-4 flex items-center justify-end gap-3 border-t border-m3-sys-light-outline-variant/20">
+ <div className="pt-4 flex items-center justify-end gap-3 border-t border-[var(--color-border)]">
  <Button variant="outline" onClick={onClose}>
  Close Section View
  </Button>

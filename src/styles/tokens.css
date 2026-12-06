@@ -1,21 +1,36 @@
-/* "Glow" design tokens - single source of truth. Light default, .dark overrides. */
+/* iOS-glass design tokens - single source of truth. Dark first, tinted light alternate. */
 :root {
-  /* Core palette (light - tinted, not gray) */
-  --color-background: #f5f6ff;
+  color-scheme: light;
+
+  /* Base canvas + fixed glow colors */
+  --bg: #f5f6ff;
+  --bg-glow-1: rgba(129, 140, 248, 0.16);
+  --bg-glow-2: rgba(167, 139, 250, 0.12);
+  --noise-opacity: 0.02;
+
+  /* Surfaces */
+  --color-background: var(--bg);
   --color-surface: #ffffff;
   --color-surface-2: #ecefff;
+  --color-surface-3: #e3e7fb;
   --color-surface-variant: #ecefff;
-  --color-border: #d9def5;
-  --color-outline: #d9def5;
-  --color-outline-variant: #d9def5;
-  --color-text: #151a2e;
-  --color-text-muted: #55607a;
-  --color-on-surface: #151a2e;
-  --color-on-surface-variant: #55607a;
+  --color-border: rgba(21, 26, 46, 0.12);
+  --color-outline: var(--color-border);
+  --color-outline-variant: var(--color-border);
 
+  /* Text */
+  --color-text: #151a2e;
+  --color-text-muted: #4b566f;
+  --color-text-subtle: #5d6884;
+  --color-on-surface: #151a2e;
+  --color-on-surface-variant: #4b566f;
+
+  /* Accent */
   --color-primary: #4f5be8;
-  --color-primary-gradient-end: #5a66ee;
-  --color-primary-glow: rgba(79, 91, 232, 0.18);
+  --color-primary-strong: #3f4bd6;
+  --color-primary-gradient-end: #6a5ae0;
+  --color-accent-gradient: linear-gradient(135deg, #4f5be8, #6a5ae0);
+  --color-primary-glow: rgba(79, 91, 232, 0.22);
   --color-on-primary: #ffffff;
   --color-primary-container: #e7e9ff;
   --color-on-primary-container: #1b2170;
@@ -31,28 +46,42 @@
   --color-error-container: #ffe7ea;
   --color-on-error-container: #5a0a18;
 
-  /* Status: accessible text token + vivid accent + tinted surface */
-  --color-status-present: #0b6b4a;
-  --color-status-present-accent: #3ddc97;
-  --color-status-present-bg: #e6fbf2;
+  /* Semantic */
+  --color-success: #0b7a52;
+  --color-success-accent: #34d399;
+  --color-success-bg: #e2faef;
+  --color-warning: #8a5200;
+  --color-warning-accent: #fbbf24;
+  --color-warning-bg: #fff3de;
+  --color-danger: #b3122e;
+  --color-danger-accent: #fb7185;
+  --color-danger-bg: #ffe7ea;
+  --color-info: #1e5fa8;
+  --color-info-accent: #60a5fa;
+  --color-info-bg: #e7f1ff;
+
+  /* Attendance status: text + accent + tint */
+  --color-status-present: #0b7a52;
+  --color-status-present-accent: var(--color-success-accent);
+  --color-status-present-bg: #e2faef;
   --color-status-late: #8a5200;
-  --color-status-late-accent: #ffb547;
+  --color-status-late-accent: var(--color-warning-accent);
   --color-status-late-bg: #fff3de;
   --color-status-absent: #b3122e;
-  --color-status-absent-accent: #ff5c70;
+  --color-status-absent-accent: var(--color-danger-accent);
   --color-status-absent-bg: #ffe7ea;
   --color-status-excused: #1e5fa8;
-  --color-status-excused-accent: #5aa9ff;
+  --color-status-excused-accent: var(--color-info-accent);
   --color-status-excused-bg: #e7f1ff;
 
-  /* Type: 12 / 14 / 16 / 20 / 24 / 32 */
-  --font-family: "AttendEase Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --type-display: 2rem;      /* 32 */
-  --type-title: 1.5rem;      /* 24 */
-  --type-subtitle: 1.25rem;  /* 20 */
-  --type-body: 1rem;         /* 16 */
-  --type-label: 0.875rem;    /* 14 */
-  --type-caption: 0.8125rem; /* 13 */
+  /* Type: 13 / 14 / 16 / 20 / 24 / 32 */
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --type-display: 2rem;
+  --type-title: 1.5rem;
+  --type-subtitle: 1.25rem;
+  --type-body: 1rem;
+  --type-label: 0.875rem;
+  --type-caption: 0.8125rem;
 
   /* Spacing (4px grid) */
   --space-1: 4px;
@@ -65,74 +94,114 @@
 
   /* Radii */
   --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
 
-  /* Elevation + one soft glow */
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(21, 26, 46, 0.08);
+  --glass-blur: saturate(180%) blur(24px);
+
+  /* Elevation */
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --elevation-1: 0 1px 2px rgba(21, 26, 46, 0.06);
   --elevation-2: 0 8px 24px rgba(79, 91, 232, 0.12);
   --elevation-3: 0 16px 40px rgba(79, 91, 232, 0.18);
+  --shadow-float: 0 10px 30px rgba(21, 26, 46, 0.16), 0 2px 8px rgba(21, 26, 46, 0.1);
   --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.16), 0 8px 28px var(--color-primary-glow);
+
+  /* Card + bar gradients */
+  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
+  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent);
+  --gradient-primary: var(--color-accent-gradient);
+  --gradient-text: linear-gradient(180deg, #151a2e, #4b566f);
 
   /* Motion */
   --motion-fast: 150ms;
-  --motion-base: 200ms;
-  --motion-slow: 220ms;
-
-  /* Primary button gradient */
-  --gradient-primary: linear-gradient(135deg, var(--color-primary), var(--color-primary-gradient-end));
+  --motion-base: 250ms;
+  --motion-slow: 320ms;
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
 }
 
 .dark {
-  --color-background: #0e1116;
-  --color-surface: #151a22;
-  --color-surface-2: #1c2330;
-  --color-surface-variant: #1c2330;
-  --color-border: #2a3342;
-  --color-outline: #2a3342;
-  --color-outline-variant: #2a3342;
-  --color-text: #e8ecf4;
-  --color-text-muted: #9aa6ba;
-  --color-on-surface: #e8ecf4;
-  --color-on-surface-variant: #9aa6ba;
+  color-scheme: dark;
 
-  --color-primary: #7c8cff;
-  --color-primary-gradient-end: #9aa6ff;
-  --color-primary-glow: rgba(124, 140, 255, 0.25);
-  --color-on-primary: #0b0f1a;
-  --color-primary-container: #232a4a;
-  --color-on-primary-container: #dde1ff;
+  --bg: #0b0e17;
+  --color-background: #0b0e17;
+  --bg-glow-1: rgba(129, 140, 248, 0.18);
+  --bg-glow-2: rgba(167, 139, 250, 0.12);
 
-  --color-secondary: #3ddbb0;
-  --color-secondary-strong: #3ddbb0;
-  --color-on-secondary: #06231b;
+  --color-surface: #121624;
+  --color-surface-2: #1a1f31;
+  --color-surface-3: #232940;
+  --color-surface-variant: #1a1f31;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-outline: var(--color-border);
+  --color-outline-variant: var(--color-border);
+
+  --color-text: #f4f6fb;
+  --color-text-muted: #a3abc2;
+  --color-text-subtle: #6b7390;
+  --color-on-surface: #f4f6fb;
+  --color-on-surface-variant: #a3abc2;
+
+  --color-primary: #818cf8;
+  --color-primary-strong: #6d78ee;
+  --color-primary-gradient-end: #a78bfa;
+  --color-accent-gradient: linear-gradient(135deg, #818cf8, #a78bfa);
+  --color-primary-glow: rgba(129, 140, 248, 0.3);
+  --color-on-primary: #0b0e17;
+  --color-primary-container: #232847;
+  --color-on-primary-container: #e0e3ff;
+
+  --color-secondary: #34d399;
+  --color-secondary-strong: #34d399;
+  --color-on-secondary: #04120d;
   --color-secondary-container: #11332a;
   --color-on-secondary-container: #b9f5e4;
 
-  --color-error: #ff5c70;
+  --color-error: #fb7185;
   --color-on-error: #2a0509;
   --color-error-container: #3a151b;
   --color-on-error-container: #ffd9de;
 
-  --color-status-present: #3ddc97;
-  --color-status-present-accent: #3ddc97;
+  --color-success: #34d399;
+  --color-success-bg: #102a22;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #2e2413;
+  --color-danger: #fb7185;
+  --color-danger-bg: #2e1418;
+  --color-info: #60a5fa;
+  --color-info-bg: #14202e;
+
+  --color-status-present: #34d399;
+  --color-status-present-accent: #34d399;
   --color-status-present-bg: #102a22;
-  --color-status-late: #ffb547;
-  --color-status-late-accent: #ffb547;
+  --color-status-late: #fbbf24;
+  --color-status-late-accent: #fbbf24;
   --color-status-late-bg: #2e2413;
-  --color-status-absent: #ff5c70;
-  --color-status-absent-accent: #ff5c70;
+  --color-status-absent: #fb7185;
+  --color-status-absent-accent: #fb7185;
   --color-status-absent-bg: #2e1418;
-  --color-status-excused: #5aa9ff;
-  --color-status-excused-accent: #5aa9ff;
+  --color-status-excused: #60a5fa;
+  --color-status-excused-accent: #60a5fa;
   --color-status-excused-bg: #14202e;
+
+  --glass-bg: rgba(28, 32, 48, 0.55);
+  --glass-strong: rgba(28, 32, 48, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
 
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.45);
   --elevation-3: 0 16px 48px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 0 1px rgba(124, 140, 255, 0.25), 0 8px 30px var(--color-primary-glow);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-glow: 0 0 0 1px rgba(129, 140, 248, 0.25), 0 8px 30px var(--color-primary-glow);
 
-  --gradient-primary: linear-gradient(135deg, var(--color-primary), var(--color-primary-gradient-end));
+  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+  --gradient-text: linear-gradient(180deg, #f4f6fb, #c7cce0);
 }

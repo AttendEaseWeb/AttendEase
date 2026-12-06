@@ -54,8 +54,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl shadow-[var(--card-highlight),var(--elevation-3)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-body-small font-medium"
+              transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+              className="flex items-center justify-between gap-3 p-3.5 glass-strong rounded-[var(--radius-lg)] shadow-[var(--shadow-float)] text-[var(--color-on-surface)] text-body-small font-medium"
             >
               <div className="flex items-center gap-3">
                 <span
@@ -75,7 +75,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="ml-1 p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors"
+                className="ml-1 p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity]"
               >
                 <X className="w-4 h-4" />
               </button>

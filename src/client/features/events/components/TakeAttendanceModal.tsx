@@ -89,28 +89,28 @@ const StudentSwipeCard: React.FC<{
  else if (e.key === "ArrowDown") onSwipe("LATE");
  }}
  style={{ x, y, rotate, touchAction: "none" }}
- className={`absolute inset-0 bg-[var(--color-surface)] border-2 border-[var(--color-border)] rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
+ className={`absolute inset-0 bg-[var(--color-surface)] border-2 border-[var(--color-border)] rounded-[var(--radius-lg)] shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
  >
  {/* Overlays for visual feedback */}
- <motion.div style={{ opacity: presentOpacity }} className="absolute inset-0 bg-[var(--color-status-present-bg)] rounded-3xl pointer-events-none flex items-center justify-end p-6 border-4 border-[var(--color-status-present)]">
+ <motion.div style={{ opacity: presentOpacity }} className="absolute inset-0 bg-[var(--color-status-present-bg)] rounded-[var(--radius-lg)] pointer-events-none flex items-center justify-end p-6 border-4 border-[var(--color-status-present)]">
  <div className="flex flex-col items-center opacity-70 text-[var(--color-status-present)]">
  <CheckCircle2 className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Present</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: absentOpacity }} className="absolute inset-0 bg-[var(--color-status-absent-bg)] rounded-3xl pointer-events-none flex items-center justify-start p-6 border-4 border-[var(--color-status-absent)]">
+ <motion.div style={{ opacity: absentOpacity }} className="absolute inset-0 bg-[var(--color-status-absent-bg)] rounded-[var(--radius-lg)] pointer-events-none flex items-center justify-start p-6 border-4 border-[var(--color-status-absent)]">
  <div className="flex flex-col items-center opacity-70 text-[var(--color-status-absent)]">
  <XCircle className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Absent</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: excusedOpacity }} className="absolute inset-0 bg-[var(--color-status-excused-bg)] rounded-3xl pointer-events-none flex items-start justify-center p-6 border-4 border-[var(--color-status-excused)]">
+ <motion.div style={{ opacity: excusedOpacity }} className="absolute inset-0 bg-[var(--color-status-excused-bg)] rounded-[var(--radius-lg)] pointer-events-none flex items-start justify-center p-6 border-4 border-[var(--color-status-excused)]">
  <div className="flex flex-col items-center opacity-70 text-[var(--color-status-excused)]">
  <AlertTriangle className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Excused</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: lateOpacity }} className="absolute inset-0 bg-[var(--color-status-late-bg)] rounded-3xl pointer-events-none flex items-end justify-center p-6 border-4 border-[var(--color-status-late)]">
+ <motion.div style={{ opacity: lateOpacity }} className="absolute inset-0 bg-[var(--color-status-late-bg)] rounded-[var(--radius-lg)] pointer-events-none flex items-end justify-center p-6 border-4 border-[var(--color-status-late)]">
  <div className="flex flex-col items-center opacity-70 text-[var(--color-status-late)]">
  <Clock className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Late</span>
@@ -118,11 +118,11 @@ const StudentSwipeCard: React.FC<{
  </motion.div>
 
  {/* Student Content */}
- <div className="w-32 h-32 rounded-full bg-m3-sys-light-primary/10 dark:bg-m3-sys-dark-primary/20 flex items-center justify-center text-m3-sys-light-primary dark:text-m3-sys-dark-primary font-bold text-5xl mb-6 shadow-sm">
+ <div className="w-32 h-32 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-[var(--color-primary)] font-bold text-5xl mb-6 shadow-[var(--elevation-1)]">
  {student.name.charAt(0).toUpperCase()}
  </div>
  
- <h3 className="text-3xl font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface text-center mb-2 flex items-center justify-center gap-3">
+ <h3 className="text-3xl font-bold text-[var(--color-on-surface)] text-center mb-2 flex items-center justify-center gap-3">
  {student.name}
  {student.gender === 'MALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
  {student.gender === 'FEMALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
@@ -345,10 +345,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setAttendanceState((prev) => ({ ...prev, [studentId]: status }))
  }}
- className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-xl border transition-all duration-200 ${
+ className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-[var(--radius-sm)] border transition-[transform,opacity] duration-200 ${
  isActive
- ? `${colorClass} shadow-sm transform scale-105 font-bold`
- : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50"
+ ? `${colorClass} shadow-[var(--elevation-1)] transform scale-105 font-bold`
+ : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
  }`}
  >
  <Icon className={`w-5 h-5 mb-1 ${isActive ? "" : "opacity-70"}`} />
@@ -382,9 +382,9 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  >
  <div className="flex flex-col h-[70vh] max-h-[600px] gap-4">
  {/* Top Controls */}
- <div className="shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30">
+ <div className="shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-[var(--radius-md)] bg-[var(--color-surface-2)]">
  <div className="flex-1 space-y-1">
- <label className="text-label-small font-bold text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <label className="text-label-small font-bold text-[var(--color-text-muted)]">
  Subject Filter
  </label>
  {cls.subjects && cls.subjects.length > 1 ? (
@@ -392,7 +392,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  aria-label="Subject"
  value={subject}
  onChange={(e) => setSubject(e.target.value)}
- className="w-full bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 rounded-xl px-3 py-2 text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary"
+ className="w-full bg-[var(--color-surface)] text-[var(--color-on-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] px-3 py-2 text-body-medium focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)]"
  >
  {cls.subjects.map((sub, idx) => (
  <option key={idx} value={sub}>
@@ -401,21 +401,21 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  ))}
  </select>
  ) : (
- <div className="font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <div className="font-semibold text-[var(--color-on-surface)]">
  {subject}
  </div>
  )}
  </div>
- <div className="flex w-full md:w-64 items-center bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-1 rounded-xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-sm shrink-0">
+ <div className="flex w-full md:w-64 items-center bg-[var(--color-surface)] p-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] shadow-[var(--elevation-1)] shrink-0">
  <button
  onClick={() => {
  triggerHaptic(30);
  setViewMode("ADJUST");
  }}
- className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+ className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
  viewMode === "ADJUST" 
- ? "bg-m3-sys-light-primary text-m3-sys-light-on-primary dark:bg-m3-sys-dark-primary dark:text-m3-sys-dark-on-primary shadow-sm"
- : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
+ : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
  }`}
  >
  List
@@ -425,10 +425,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setViewMode("SWIPE");
  }}
- className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+ className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
  viewMode === "SWIPE" 
- ? "bg-m3-sys-light-primary text-m3-sys-light-on-primary dark:bg-m3-sys-dark-primary dark:text-m3-sys-dark-on-primary shadow-sm"
- : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
+ : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
  }`}
  >
  Swipe
@@ -445,7 +445,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  ))}
  </div>
  ) : students.length === 0 ? (
- <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <div className="text-center py-8 text-[var(--color-text-muted)]">
  No students enrolled in this section.
  </div>
  ) : viewMode === "SWIPE" ? (
@@ -484,7 +484,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  return next;
  });
  }}
- className="min-h-11 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-label-small font-semibold text-[var(--color-on-surface)] hover:border-[var(--color-primary)] transition-colors"
+ className="min-h-11 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-label-small font-semibold text-[var(--color-on-surface)] hover:border-[var(--color-primary)] transition-[transform,opacity]"
  >
  Mark all present
  </button>
@@ -492,7 +492,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="relative">
  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none pt-5">
- <Search className="h-4 w-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <Search className="h-4 w-4 text-[var(--color-text-muted)]" />
  </div>
  <input
  id="take-attendance-search"
@@ -501,26 +501,27 @@ type="text"
  placeholder="Search students..."
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
- className="block w-full min-h-12 pl-10 pr-3 py-2 border border-[var(--color-border)] rounded-2xl leading-5 bg-[var(--color-surface-2)] text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] text-sm sm:text-base"
+ className="block w-full min-h-12 pl-10 pr-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] leading-5 bg-[var(--color-surface-2)] text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] text-sm sm:text-base"
  />
  </div>
  </div>
  {visibleStudents.length === 0 ? (
- <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <div className="text-center py-8 text-[var(--color-text-muted)]">
  No students found matching "{searchQuery}".
  </div>
- ) : visibleStudents.map((student) => (
+ ) : visibleStudents.map((student, index) => (
  <div
  key={student.id}
- className="flex flex-col sm:flex-row sm:items-center justify-between py-3 min-h-14 border-b border-[var(--color-border)] last:border-b-0 gap-3"
+ className="stagger-item flex flex-col sm:flex-row sm:items-center justify-between py-3 min-h-14 border-b border-[var(--color-border)] last:border-b-0 gap-3"
+ style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
  >
  <div className="flex items-center gap-3">
- <div className="w-10 h-10 rounded-full bg-m3-sys-light-primary/10 dark:bg-m3-sys-dark-primary/20 flex items-center justify-center text-m3-sys-light-primary dark:text-m3-sys-dark-primary font-bold text-lg shrink-0">
+ <div className="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-[var(--color-primary)] font-bold text-lg shrink-0">
  {student.name.charAt(0).toUpperCase()}
  </div>
  <div>
  
- <div className="font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
+ <div className="font-bold text-[var(--color-on-surface)] flex items-center gap-2">
  {student.name}
  {student.gender === 'MALE' && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
  {student.gender === 'FEMALE' && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
@@ -572,14 +573,14 @@ type="text"
  ) : (
  // Summary View
  <div className="w-full h-full absolute inset-0 flex flex-col fade-in overflow-hidden pb-1">
- <div className="shrink-0 py-3 border-b border-m3-sys-light-outline-variant/30 mb-4">
- <h3 className="font-bold text-xl text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface text-center">
+ <div className="shrink-0 py-3 border-b border-[var(--color-border)] mb-4">
+ <h3 className="font-bold text-xl text-[var(--color-on-surface)] text-center">
  Attendance Summary
  </h3>
  </div>
  <div className="flex-1 min-h-0 min-w-0 grid grid-cols-2 grid-rows-2 gap-2 sm:gap-3">
  {/* Present */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-present-bg)] border-[var(--color-status-present)]/30 text-[var(--color-status-present)]">
+ <div className="rounded-[var(--radius-lg)] border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-present-bg)] border-[var(--color-status-present)]/30 text-[var(--color-status-present)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Present</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.PRESENT}</span>
@@ -593,7 +594,7 @@ type="text"
  </div>
  </div>
  {/* Absent */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-absent-bg)] border-[var(--color-status-absent)]/30 text-[var(--color-status-absent)]">
+ <div className="rounded-[var(--radius-lg)] border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-absent-bg)] border-[var(--color-status-absent)]/30 text-[var(--color-status-absent)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <XCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Absent</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.ABSENT}</span>
@@ -607,7 +608,7 @@ type="text"
  </div>
  </div>
  {/* Excused */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-excused-bg)] border-[var(--color-status-excused)]/30 text-[var(--color-status-excused)]">
+ <div className="rounded-[var(--radius-lg)] border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-excused-bg)] border-[var(--color-status-excused)]/30 text-[var(--color-status-excused)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Excused</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.EXCUSED}</span>
@@ -621,7 +622,7 @@ type="text"
  </div>
  </div>
  {/* Late */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/30 text-[var(--color-status-late)]">
+ <div className="rounded-[var(--radius-lg)] border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/30 text-[var(--color-status-late)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> <span className="font-bold text-[0.8125rem] sm:text-base tracking-wider truncate">Late</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.LATE}</span>
@@ -640,7 +641,7 @@ type="text"
  </div>
 
  {/* Footer */}
- <div className="shrink-0 flex flex-wrap justify-between items-center gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
+ <div className="shrink-0 flex flex-wrap justify-between items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
  <div className="flex gap-2">
  {viewMode === "SWIPE" && currentIndex > 0 && (
  <Button variant="ghost" onClick={handleUndo} icon={<Undo2 className="w-5 h-5" />} title="Undo Last Swipe" />

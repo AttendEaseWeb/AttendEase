@@ -85,14 +85,14 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <CalendarClock className="w-5 h-5 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+          <CalendarClock className="w-5 h-5 text-[var(--color-primary)]" />
           <span>My Class Schedule</span>
         </div>
       }
       maxWidth="lg"
     >
       <div className="flex flex-col space-y-6">
-        <p className="text-body-medium text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+        <p className="text-body-medium text-[var(--color-text-muted)]">
           Configure your weekly schedule here. Classes matching the current time
           will be automatically highlighted on your Dashboard and Classes tabs.
         </p>
@@ -103,10 +103,10 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
             <button
               key={day}
               onClick={() => setActiveTab(day)}
-              className={`px-4 py-2 rounded-full whitespace-nowrap font-medium text-label-large transition-colors shrink-0 ${
+              className={`px-4 py-2 rounded-full whitespace-nowrap font-medium text-label-large transition-[transform,opacity] shrink-0 ${
                 activeTab === day
-                  ? "bg-m3-sys-light-primary text-m3-sys-light-on-primary dark:bg-m3-sys-dark-primary dark:text-m3-sys-dark-on-primary"
-                  : "bg-m3-sys-light-surface-variant/50 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant dark:bg-m3-sys-dark-surface-variant/50 dark:text-m3-sys-dark-on-surface-variant dark:hover:bg-m3-sys-dark-surface-variant"
+                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)]"
+                  : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:text-[var(--color-text-muted)] dark:hover:bg-[var(--color-surface-2)]"
               }`}
             >
               {DAYS_OF_WEEK[day]}
@@ -138,11 +138,11 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
               ))}
             </div>
           ) : sections.length === 0 ? (
-            <div className="py-8 text-center bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-2xl text-m3-sys-light-on-surface-variant">
+            <div className="py-8 text-center bg-[var(--color-surface-2)] rounded-[var(--radius-md)] text-[var(--color-text-muted)]">
               You don't have any sections assigned to you yet.
             </div>
           ) : currentDayEntries.length === 0 ? (
-            <div className="py-8 text-center bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-2xl text-m3-sys-light-on-surface-variant">
+            <div className="py-8 text-center bg-[var(--color-surface-2)] rounded-[var(--radius-md)] text-[var(--color-text-muted)]">
               No classes scheduled for {DAYS_OF_WEEK[activeTab]}.
             </div>
           ) : (
@@ -154,7 +154,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col sm:flex-row gap-3 p-3 min-h-14 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-2xl items-start sm:items-center"
+                    className="flex flex-col sm:flex-row gap-3 p-3 min-h-14 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-[var(--radius-md)] items-start sm:items-center"
                   >
                     <div className="flex items-end gap-2 w-full sm:w-auto shrink-0">
                       <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">
@@ -203,7 +203,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: newSection?.subjects[0] || entry.subject,
                           });
                         }}
-                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
                       >
                         {sections.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -220,7 +220,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: e.target.value,
                           })
                         }
-                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
                       >
                         {sections
                           .find((s) => s.id === entry.sectionId)
@@ -236,7 +236,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
                     <button
                       onClick={() => removeEntry(entry.id)}
-                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-colors ml-auto shrink-0"
+                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-[transform,opacity] ml-auto shrink-0"
                       title="Remove slot"
                       aria-label="Remove slot"
                     >

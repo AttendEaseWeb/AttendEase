@@ -65,16 +65,19 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
   }, [users, debouncedSearchTerm, roleFilter]);
 
   const avatarTones = [
-    { bg: "var(--color-primary-container)", fg: "var(--color-on-primary-container)" },
-    { bg: "var(--color-secondary-container)", fg: "var(--color-on-secondary-container)" },
-    { bg: "var(--color-status-present-bg)", fg: "var(--color-status-present)" },
-    { bg: "var(--color-status-late-bg)", fg: "var(--color-status-late)" },
-    { bg: "var(--color-status-excused-bg)", fg: "var(--color-status-excused)" },
+    { from: "var(--color-primary-container)", to: "color-mix(in srgb, var(--color-primary) 40%, var(--color-surface))", fg: "var(--color-on-primary-container)" },
+    { from: "var(--color-secondary-container)", to: "color-mix(in srgb, var(--color-secondary) 40%, var(--color-surface))", fg: "var(--color-on-secondary-container)" },
+    { from: "var(--color-status-present-bg)", to: "color-mix(in srgb, var(--color-status-present-accent) 40%, var(--color-surface))", fg: "var(--color-status-present)" },
+    { from: "var(--color-status-late-bg)", to: "color-mix(in srgb, var(--color-status-late-accent) 40%, var(--color-surface))", fg: "var(--color-status-late)" },
+    { from: "var(--color-status-excused-bg)", to: "color-mix(in srgb, var(--color-status-excused-accent) 40%, var(--color-surface))", fg: "var(--color-status-excused)" },
   ];
   const Avatar = ({ name }: { name: string }) => {
     const tone = avatarTones[[...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarTones.length];
     return (
-      <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style={{ backgroundColor: tone.bg, color: tone.fg }}>
+      <div
+        className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0"
+        style={{ backgroundImage: `linear-gradient(135deg, ${tone.from}, ${tone.to})`, color: tone.fg }}
+      >
         {name.slice(0, 1).toUpperCase()}
       </div>
     );
@@ -114,7 +117,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           onClick={() => setIsFilterSheetOpen(true)}
           aria-label="Open role filter"
           aria-expanded={isFilterSheetOpen}
-          className="sm:hidden min-h-12 px-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
+          className="sm:hidden min-h-12 px-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
         >
           <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filter
         </button>
@@ -123,7 +126,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
       {isFilterSheetOpen && (
         <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filter directory">
           <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
-          <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+          <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filter directory</h2>
               <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
@@ -134,14 +137,14 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               aria-label="Filter by role"
-              className="w-full min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-2xl px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+              className="w-full min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-[var(--radius-md)] px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             >
               <option value="ALL">All roles</option>
               <option value="ADMIN">Admin</option>
               <option value="INSTRUCTOR">Instructor</option>
               <option value="STUDENT">Student</option>
             </select>
-            <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
+            <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-[var(--radius-md)] gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
               Show {filtered.length} result{filtered.length === 1 ? "" : "s"}
             </button>
           </div>
@@ -150,8 +153,8 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
 
       {/* Mobile cards */}
       <div className="min-[640px]:hidden space-y-3">
-        {filtered.map((u) => (
-          <div key={u.id} className="min-h-14 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)] overflow-hidden">
+        {filtered.map((u, index) => (
+          <div key={u.id} className="min-h-14 rounded-[var(--radius-lg)] glass-card overflow-hidden">
             <button type="button" onClick={() => setDetailUser(u)} className="w-full p-3 flex items-center gap-3 text-left">
               <Avatar name={u.name} />
               <div className="min-w-0 flex-1">
@@ -176,7 +179,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
       </div>
 
       {/* Desktop table */}
-      <div className="hidden min-[640px]:block overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
+      <div className="hidden min-[640px]:block overflow-x-auto rounded-[var(--radius-lg)] glass-card">
         <table className="w-full text-left text-body-medium border-collapse">
           <thead>
             <tr className="bg-[var(--color-surface-variant)]/50 text-[var(--color-on-surface-variant)] border-b border-[var(--color-outline-variant)]">
@@ -188,7 +191,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           </thead>
           <tbody className="divide-y divide-[var(--color-outline-variant)]/60 text-[var(--color-on-surface)]">
             {filtered.map((u) => (
-              <tr key={u.id} className="hover:bg-[var(--color-surface-variant)]/25 transition-colors">
+              <tr key={u.id} className="hover:bg-[var(--color-surface-variant)]/25 transition-[transform,opacity]">
                 <td className="p-4 pl-6">
                   <div className="flex items-center gap-3">
                     <Avatar name={u.name} />
@@ -205,7 +208,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
                   </Badge>
                 </td>
                 <td className="p-4 pr-6 text-right">
-                  <button type="button" onClick={() => handleDeleteUser(u)} className="p-2 min-h-11 min-w-11 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-error-container)] hover:text-[var(--color-on-error-container)] transition-colors inline-flex items-center justify-center" title="Delete account" aria-label={`Delete ${u.name}`}>
+                  <button type="button" onClick={() => handleDeleteUser(u)} className="p-2 min-h-11 min-w-11 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-error-container)] hover:text-[var(--color-on-error-container)] transition-[transform,opacity] inline-flex items-center justify-center" title="Delete account" aria-label={`Delete ${u.name}`}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </td>
@@ -218,7 +221,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
       {detailUser && (
         <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={`Details for ${detailUser.name}`}>
           <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setDetailUser(null)} aria-hidden="true" />
-          <div className="relative w-full max-w-lg mx-auto rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4">
+          <div className="relative w-full max-w-lg mx-auto rounded-t-[var(--radius-lg)] border-t border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4">
             <div className="flex items-center gap-3">
               <Avatar name={detailUser.name} />
               <div className="min-w-0 flex-1">
@@ -253,7 +256,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
             <button
               type="button"
               onClick={() => { const u = detailUser; setDetailUser(null); void handleDeleteUser(u); }}
-              className="w-full min-h-12 rounded-2xl bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-12 rounded-[var(--radius-md)] bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold inline-flex items-center justify-center gap-2"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete account
             </button>

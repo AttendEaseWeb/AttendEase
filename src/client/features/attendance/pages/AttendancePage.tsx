@@ -95,7 +95,7 @@ export const AttendancePage: React.FC = () => {
  {...ptr.handlers}
  >
  {ptr.pulling && (
- <p role="status" className="text-center text-body-small text-m3-sys-light-on-surface-variant">
+ <p role="status" className="text-center text-body-small text-[var(--color-text-muted)]">
  {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
  </p>
  )}
@@ -138,11 +138,11 @@ export const AttendancePage: React.FC = () => {
         <p className="text-[0.875rem] text-[var(--color-text-muted)]">No attendance records yet</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-present-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+          <div className="p-4 rounded-[var(--radius-md)] glass-card">
             <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Present / on time</div>
             <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-status-present)] mt-1">{kpi.present}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-late-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+          <div className="p-4 rounded-[var(--radius-md)] glass-card">
             <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Late / absent</div>
             <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-status-late)] mt-1">{kpi.late + (records.length - kpi.present - kpi.late - kpi.excused)}</div>
           </div>

@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex min-h-12 items-center justify-center font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-[var(--motion-fast)] ease-out active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] rounded-2xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
+    "press inline-flex min-h-11 items-center justify-center font-semibold transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] active:scale-[0.97] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] rounded-[var(--radius-md)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
 
   const sizeStyles = {
     sm: "px-4 py-2 text-[0.875rem] gap-1.5",
@@ -30,13 +30,13 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantStyles = {
     primary:
-      "gradient-primary text-[var(--color-on-primary)] shadow-[var(--elevation-2)] hover:brightness-110",
+      "accent-gradient text-[var(--color-on-primary)] shadow-[0_8px_20px_var(--color-primary-glow)] hover:brightness-105",
     secondary:
-      "bg-[var(--color-surface-2)] text-[var(--color-on-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]",
+      "glass text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
     tonal:
       "bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] hover:brightness-105",
     outline:
-      "border border-[var(--color-border)] text-[var(--color-primary)] hover:bg-[var(--color-surface-2)]",
+      "border border-[var(--glass-border)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
     danger:
       "bg-[var(--color-error)] text-[var(--color-on-error)] shadow-[var(--elevation-1)] hover:brightness-110",
     ghost:

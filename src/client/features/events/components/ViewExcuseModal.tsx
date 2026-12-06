@@ -58,7 +58,7 @@ export const ViewExcuseModal: React.FC<ViewExcuseModalProps> = ({
  {imgSrc ? (
  <img src={imgSrc} alt="Excuse Evidence" className="max-w-full rounded-md border" />
  ) : (
- <p className="text-[0.8125rem] text-m3-sys-light-on-surface-variant">Loading evidence…</p>
+ <p className="text-[0.8125rem] text-[var(--color-text-muted)]">Loading evidence…</p>
  )}
  </div>
  )}

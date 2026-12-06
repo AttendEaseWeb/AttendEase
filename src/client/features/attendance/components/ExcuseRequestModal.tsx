@@ -110,7 +110,7 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  id="excuse-class"
  value={selectedClassId}
  onChange={(e) => setSelectedClassId(e.target.value)}
- className="w-full min-h-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+ className="w-full min-h-12 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
  >
  {classes.map(c => (
  <option key={c.id} value={c.id}>{c.sectionName}</option>
@@ -130,7 +130,7 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  <label htmlFor="excuse-reason" className="block text-[0.875rem] font-semibold text-[var(--color-on-surface)] mb-1">Reason</label>
  <textarea
  id="excuse-reason"
- className="w-full min-h-24 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+ className="w-full min-h-24 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
  value={reason}
  onChange={(e) => setReason(e.target.value)}
  required

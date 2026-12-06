@@ -145,8 +145,8 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
         {/* Basic Information */}
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-1.5">
-              <UserIcon className="w-4 h-4 text-m3-sys-light-primary" />
+            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
+              <UserIcon className="w-4 h-4 text-[var(--color-primary)]" />
               Full Name
             </label>
             <input
@@ -155,13 +155,13 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
               placeholder="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary shadow-sm"
+              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-m3-sys-light-primary" />
+            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
+              <Phone className="w-4 h-4 text-[var(--color-primary)]" />
               Parent/Guardian Phone (Optional)
             </label>
             <input
@@ -169,13 +169,13 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
               placeholder="Phone Number"
               value={parentPhone}
               onChange={(e) => setParentPhone(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary shadow-sm"
+              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-1.5">
-              <UserIcon className="w-4 h-4 text-m3-sys-light-primary" />
+            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
+              <UserIcon className="w-4 h-4 text-[var(--color-primary)]" />
               Parent/Guardian Email (Optional)
             </label>
             <input
@@ -183,7 +183,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
               placeholder="parent@example.com"
               value={parentEmail}
               onChange={(e) => setParentEmail(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary shadow-sm"
+              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
             />
           </div>
         </div>
@@ -191,8 +191,8 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
         {/* Academic Details */}
         <div className="space-y-4 pt-1">
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-1.5">
-              <IdCard className="w-4 h-4 text-m3-sys-light-primary" />
+            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
+              <IdCard className="w-4 h-4 text-[var(--color-primary)]" />
               LRN / Student ID Number
             </label>
             <input
@@ -200,19 +200,19 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
               placeholder="Student ID"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary font-mono shadow-sm"
+              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] font-mono shadow-[var(--elevation-1)]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4 text-m3-sys-light-primary" />
+            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
+              <GraduationCap className="w-4 h-4 text-[var(--color-primary)]" />
               Class Section (Optional)
             </label>
             <select
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-2xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary shadow-sm"
+              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
             >
               <option value="">-- No Initial Assignment --</option>
               {availableClasses.map((cls) => (
@@ -226,7 +226,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
         </div>
 
         {/* Modal Actions */}
-        <div className="pt-4 mt-2 flex items-center justify-end gap-3 border-t border-m3-sys-light-outline-variant/30">
+        <div className="pt-4 mt-2 flex items-center justify-end gap-3 border-t border-[var(--color-border)]">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
