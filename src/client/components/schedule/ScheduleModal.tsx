@@ -4,6 +4,7 @@ import { useSchedule, ScheduleEntry } from "../../context/ScheduleContext";
 import { offlineCapableFetch } from "../../utils/sync";
 import { useAuth } from "../../context/AuthContext";
 import { Modal } from "../common/Modal";
+import { Skeleton } from "../common/Skeleton";
 import { Button } from "../common/Button";
 import { Plus, Trash2, CalendarClock } from "lucide-react";
 import { ClassSection } from "../../../shared/types/class";
@@ -131,8 +132,10 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           </div>
 
           {isLoading ? (
-            <div className="py-8 text-center text-m3-sys-light-on-surface-variant animate-pulse">
-              Loading your sections...
+            <div role="status" aria-label="Loading sections" className="py-2 space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
             </div>
           ) : sections.length === 0 ? (
             <div className="py-8 text-center bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-2xl text-m3-sys-light-on-surface-variant">
@@ -153,32 +156,38 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     exit={{ opacity: 0, scale: 0.95 }}
                     className="flex flex-col sm:flex-row gap-3 p-4 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 rounded-2xl items-start sm:items-center"
                   >
-                    <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                      <input
-                        type="time"
-                        value={entry.startTime}
-                        onChange={(e) =>
-                          updateEntry(entry.id, {
-                            ...entry,
-                            startTime: e.target.value,
-                          })
-                        }
-                        className="px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
-                        required
-                      />
-                      <span className="text-[var(--color-text-muted)]">-</span>
-                      <input
-                        type="time"
-                        value={entry.endTime}
-                        onChange={(e) =>
-                          updateEntry(entry.id, {
-                            ...entry,
-                            endTime: e.target.value,
-                          })
-                        }
-                        className="px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
-                        required
-                      />
+                    <div className="flex items-end gap-2 w-full sm:w-auto shrink-0">
+                      <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">
+                        Start
+                        <input
+                          type="time"
+                          value={entry.startTime}
+                          onChange={(e) =>
+                            updateEntry(entry.id, {
+                              ...entry,
+                              startTime: e.target.value,
+                            })
+                          }
+                          className="min-h-11 px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium text-[var(--color-on-surface)] focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                          required
+                        />
+                      </label>
+                      <span className="text-[var(--color-text-muted)] pb-3">-</span>
+                      <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">
+                        End
+                        <input
+                          type="time"
+                          value={entry.endTime}
+                          onChange={(e) =>
+                            updateEntry(entry.id, {
+                              ...entry,
+                              endTime: e.target.value,
+                            })
+                          }
+                          className="min-h-11 px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium text-[var(--color-on-surface)] focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                          required
+                        />
+                      </label>
                     </div>
 
                     <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">

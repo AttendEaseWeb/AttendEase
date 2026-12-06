@@ -74,8 +74,10 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-[var(--color-on-surface-variant)]" />
+          <label htmlFor="users-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search users</label>
+          <Search className="absolute left-3 top-[2.1rem] w-4 h-4 text-[var(--color-on-surface-variant)]" />
           <input
+            id="users-search"
             ref={searchInputRef}
             type="text"
             aria-label="Search users"
@@ -108,8 +110,8 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-[var(--color-on-surface)]">{u.name}</span>
-                  {u.gender === "MALE" && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
-                  {u.gender === "FEMALE" && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
+                  {u.gender === "MALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
+                  {u.gender === "FEMALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
                 </div>
                 <div className="text-body-small text-[var(--color-on-surface-variant)] break-words">{u.email}</div>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">

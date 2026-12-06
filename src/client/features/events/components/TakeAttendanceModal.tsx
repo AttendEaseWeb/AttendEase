@@ -9,6 +9,7 @@ import { AttendanceStatus } from "../../../../shared/types/attendance";
 import { ExcuseRequest } from "../../../../shared/types/attendance";
 import { ViewExcuseModal } from "./ViewExcuseModal";
 import { FileText } from "lucide-react";
+import { Skeleton } from "../../../components/common/Skeleton";
 
 import {
  Users,
@@ -350,7 +351,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  }`}
  >
  <Icon className={`w-5 h-5 mb-1 ${isActive ? "" : "opacity-70"}`} />
- <span className="text-[10px] uppercase tracking-wider">{label}</span>
+ <span className="text-xs uppercase tracking-wider">{label}</span>
  </button>
  );
  };
@@ -437,8 +438,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Content Area */}
  <div className="flex-1 min-h-0 relative w-full">
  {isLoading ? (
- <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
- Loading roster...
+ <div role="status" aria-label="Loading roster" className="space-y-3 py-2">
+ {Array.from({ length: 5 }).map((_, i) => (
+ <Skeleton key={i} className="h-16 w-full" />
+ ))}
  </div>
  ) : students.length === 0 ? (
  <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
@@ -486,10 +489,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  </div>
  <div className="relative">
- <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+ <label htmlFor="take-attendance-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
+ <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none pt-5">
  <Search className="h-4 w-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  </div>
  <input
+ id="take-attendance-search"
  type="text"
  placeholder="Search students..."
  value={searchQuery}
@@ -515,8 +520,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  
  <div className="font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
  {student.name}
- {student.gender === 'MALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
- {student.gender === 'FEMALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
+ {student.gender === 'MALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
+ {student.gender === 'FEMALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
  </div>
  {excuseByStudentId.has(student.id) && (
  <div className="flex items-center gap-2 mt-1">

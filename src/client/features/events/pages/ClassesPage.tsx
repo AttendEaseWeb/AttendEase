@@ -17,6 +17,7 @@ import { ManualCheckInModal } from "../../attendance/components/ManualCheckInMod
 import { Button } from "../../../components/common/Button";
 import { Card } from "../../../components/common/Card";
 import { Badge } from "../../../components/common/Badge";
+import { Skeleton } from "../../../components/common/Skeleton";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { useSchedule } from "../../../context/ScheduleContext";
@@ -525,8 +526,10 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  {/* Search Input */}
  <div className="relative flex-1 sm:max-w-xs">
- <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-m3-sys-light-on-surface-variant" />
+ <label htmlFor="classes-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search classes</label>
+ <Search className="absolute left-3.5 top-[2.1rem] w-4 h-4 text-m3-sys-light-on-surface-variant" />
  <input
+ id="classes-search"
  ref={searchInputRef}
  type="text"
  placeholder="Search section, subject... (Press / to focus)"
@@ -569,7 +572,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  >
  <span>{g.title}</span>
  <span
- className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
+ className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
  >
  {count}
  </span>
@@ -598,8 +601,15 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  {/* Main Grouped Grade Level Collapsible Cards */}
  {isLoading ? (
- <div className="text-center py-16 text-m3-sys-light-on-surface-variant">
- Loading grade level class sections...
+ <div role="status" aria-label="Loading class sections" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ {Array.from({ length: 6 }).map((_, i) => (
+ <div key={i} className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
+ <Skeleton className="h-4 w-1/2" />
+ <Skeleton className="h-6 w-3/4" />
+ <Skeleton className="h-4 w-1/3" />
+ <Skeleton className="h-11 w-full" />
+ </div>
+ ))}
  </div>
  ) : activeGradeGroups.length === 0 ? (
  <div className="p-8 sm:p-12 rounded-3xl border border-dashed border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 bg-m3-sys-light-surface/60 dark:bg-m3-sys-dark-surface/60 text-center space-y-4">

@@ -249,6 +249,13 @@ for (const [w, h] of SIZES) {
 }
 
 fs.writeFileSync(path.join(OUT, `axe-${ROLE}.json`), JSON.stringify(axeRuns, null, 2));
+// Combined artifact: merge this run's results, replacing any prior entries for this role.
+const combinedPath = path.join(OUT, "axe.json");
+let combined = [];
+try {
+  combined = JSON.parse(fs.readFileSync(combinedPath, "utf8")).filter((r) => r.role !== ROLE);
+} catch (e) { combined = []; }
+fs.writeFileSync(combinedPath, JSON.stringify([...combined, ...axeRuns], null, 2));
 await browser.close();
 const total = axeRuns.reduce((n, r) => n + r.violations.length, 0);
 console.log(`done: ${axeRuns.length} captures, ${total} axe violations, output ${OUT}/`);

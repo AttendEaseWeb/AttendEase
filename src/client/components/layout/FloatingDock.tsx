@@ -55,7 +55,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                 />
               )}
               <Icon className="relative z-10 w-5 h-5 shrink-0" strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
-              <span className="relative z-10 text-[0.625rem] leading-none font-semibold truncate max-w-full">{item.label}</span>
+              <span className="relative z-10 text-[0.75rem] leading-none font-semibold truncate max-w-full">{item.label}</span>
             </button>
           );
         })}
@@ -71,7 +71,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
             className="relative flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
           >
             <Download className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span className="text-[0.625rem] leading-none font-semibold truncate max-w-full">Install</span>
+            <span className="text-[0.75rem] leading-none font-semibold truncate max-w-full">Install</span>
           </button>
         )}
       </div>

@@ -358,7 +358,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  Grade Level
  </label>
  {autoDetectedMessage && (
- <span className="text-[11px] font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
+ <span className="text-xs font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
  ✨ {autoDetectedMessage}
  </span>
  )}
@@ -447,7 +447,8 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  {/* Add Subject Input */}
- <div className="flex gap-2">
+ <div className="flex gap-2 items-end">
+ <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)] flex-1">Add subject
  <input
  type="text"
  placeholder="Type subject name..."
@@ -460,7 +461,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  }
  }}
  className="flex-1 rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface px-4 py-2.5 text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
- />
+ /> </label>
  <button
  type="button"
  onClick={() => handleAddSubject()}
@@ -557,8 +558,10 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  <div className="relative">
- <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <label htmlFor="classform-student-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
+ <Search className="w-4 h-4 absolute left-3.5 top-[2.1rem] text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  <input
+ id="classform-student-search"
  type="text"
  placeholder="Search students by name, email, or ID..."
  value={studentSearchQuery}

@@ -6,6 +6,7 @@ import { DashboardStats } from "../components/DashboardStats";
 import { Card } from "../../../components/common/Card";
 import { Button } from "../../../components/common/Button";
 import { Badge } from "../../../components/common/Badge";
+import { Skeleton } from "../../../components/common/Skeleton";
 import { EmptyState } from "../../../components/common/EmptyState";
 import { AttendanceStats } from "../../../../shared/types/attendance";
 import { ExcuseRequest } from "../../../../shared/types/attendance";
@@ -133,7 +134,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
         </div>
       )}
 
-      {isLoading && <p role="status" className="text-body-medium text-[var(--color-text-muted)]">Loading dashboard…</p>}
+      {isLoading && (
+        <div role="status" aria-label="Loading dashboard" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-32 w-full sm:col-span-2" />
+          <Skeleton className="h-32 w-full sm:col-span-2" />
+        </div>
+      )}
 
       {/* Admin / teacher overview */}
       {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}

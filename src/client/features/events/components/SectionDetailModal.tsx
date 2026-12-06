@@ -518,7 +518,8 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </button>
  </div>
 
- <div className="flex gap-2">
+ <div className="flex gap-2 items-end">
+ <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)] flex-1">Add subject
  <input
  type="text"
  placeholder="Type subject name..."
@@ -528,7 +529,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  if (e.key === "Enter") handleAddSubjectToSection();
  }}
  className="flex-1 px-3.5 py-2 rounded-xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary"
- />
+ /> </label>
  <Button
  size="sm"
  variant="primary"
