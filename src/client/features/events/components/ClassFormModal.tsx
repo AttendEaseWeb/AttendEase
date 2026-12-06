@@ -358,7 +358,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  Grade Level
  </label>
  {autoDetectedMessage && (
- <span className="text-[11px] font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
+ <span className="text-xs font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
  ✨ {autoDetectedMessage}
  </span>
  )}
@@ -447,7 +447,8 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  {/* Add Subject Input */}
- <div className="flex gap-2">
+ <div className="flex gap-2 items-end">
+ <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)] flex-1">Add subject
  <input
  type="text"
  placeholder="Type subject name..."
@@ -460,7 +461,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  }
  }}
  className="flex-1 rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface px-4 py-2.5 text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
- />
+ /> </label>
  <button
  type="button"
  onClick={() => handleAddSubject()}
@@ -494,7 +495,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  {/* Current Subjects List */}
  <div className="pt-2">
  {subjects.length === 0 ? (
- <p className="text-body-small text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-900/50">
+ <p className="text-body-small text-[var(--color-status-late)] bg-[var(--color-status-late-bg)] p-3 rounded-xl border border-[var(--color-status-late)]/25">
  ⚠️ No subjects added yet. Add at least one subject for this
  class section.
  </p>
@@ -510,7 +511,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  <button
  type="button"
  onClick={() => handleRemoveSubject(index)}
- className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-[var(--color-surface)]/20 transition-colors text-m3-sys-light-on-primary-container/80 dark:text-m3-sys-dark-on-primary-container/80 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+ className="p-0.5 rounded-full hover:bg-[var(--color-surface-2)] transition-colors text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container hover:text-[var(--color-status-absent)] cursor-pointer"
  title={`Remove ${subj}`}
  >
  <X className="w-3.5 h-3.5" />
@@ -557,8 +558,10 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  <div className="relative">
- <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <label htmlFor="classform-student-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
+ <Search className="w-4 h-4 absolute left-3.5 top-[2.1rem] text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  <input
+ id="classform-student-search"
  type="text"
  placeholder="Search students by name, email, or ID..."
  value={studentSearchQuery}
@@ -602,7 +605,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  <div
  className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
  isSelected
- ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary border-m3-sys-light-primary text-white"
+ ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary border-m3-sys-light-primary text-[var(--color-on-primary)]"
  : "border-m3-sys-light-outline-variant dark:border-m3-sys-dark-outline-variant"
  }`}
  >
@@ -641,7 +644,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  onClick={handleDelete}
  isLoading={isSubmitting}
  icon={<Trash2 className="w-4 h-4" />}
- className="bg-red-600 hover:bg-red-700 text-white rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+ className="bg-[var(--color-error)] text-[var(--color-on-error)] rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
  >
  Delete Section
  </Button>

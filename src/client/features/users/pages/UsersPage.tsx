@@ -33,18 +33,18 @@ export const UsersPage: React.FC = () => {
 
  return (
  <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
- <div className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-variant)] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
+ <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 shadow-[var(--card-highlight),var(--shadow-glow)]">
  
  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
  <div className="flex items-start gap-5">
- <div className="p-3.5 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface rounded-2xl shadow-sm border border-m3-sys-light-outline-variant/20 flex-shrink-0">
- <Users className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+ <div className="p-3.5 bg-[var(--color-primary-container)] text-[var(--color-primary)] rounded-2xl ring-1 ring-[var(--color-primary)]/25 flex-shrink-0">
+ <Users className="w-7 h-7" />
  </div>
  <div>
- <h1 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
+ <h1 className="text-display-small font-bold text-[var(--color-on-surface)] tracking-tight">
  User Directory
  </h1>
- <p className="text-body-large text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-2 max-w-2xl leading-relaxed">
+ <p className="text-body-medium text-[var(--color-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
  Registered students, course instructors, and administrative accounts.
  </p>
  </div>

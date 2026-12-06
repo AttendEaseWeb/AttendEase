@@ -55,25 +55,27 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="flex items-center justify-between p-4 rounded-xl shadow-[var(--elevation-2)] border border-[var(--color-outline)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-sm font-medium"
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl shadow-[var(--card-highlight),var(--elevation-3)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-body-small font-medium"
             >
               <div className="flex items-center gap-3">
-                {toast.type === "success" && (
-                  <CheckCircle2 className="w-5 h-5 text-[var(--color-status-present)] shrink-0" />
-                )}
-                {toast.type === "error" && (
-                  <AlertCircle className="w-5 h-5 text-[var(--color-status-absent)] shrink-0" />
-                )}
-                {toast.type === "info" && (
-                  <Info className="w-5 h-5 text-[var(--color-primary)] shrink-0" />
-                )}
+                <span
+                  className="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: toast.type === "success" ? "var(--color-status-present-bg)" : toast.type === "error" ? "var(--color-status-absent-bg)" : "var(--color-primary-container)",
+                    color: toast.type === "success" ? "var(--color-status-present)" : toast.type === "error" ? "var(--color-status-absent)" : "var(--color-primary)",
+                  }}
+                >
+                  {toast.type === "success" && <CheckCircle2 className="w-5 h-5" aria-hidden="true" />}
+                  {toast.type === "error" && <AlertCircle className="w-5 h-5" aria-hidden="true" />}
+                  {toast.type === "info" && <Info className="w-5 h-5" aria-hidden="true" />}
+                </span>
                 <span>{toast.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="ml-3 text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)] transition-colors"
+                className="ml-1 p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

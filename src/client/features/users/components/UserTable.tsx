@@ -54,25 +54,37 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
     });
   }, [users, debouncedSearchTerm, roleFilter]);
 
-  const Avatar = ({ name }: { name: string }) => (
-    <div className="w-10 h-10 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] flex items-center justify-center font-bold shrink-0">
-      {name.slice(0, 1).toUpperCase()}
-    </div>
-  );
+  const avatarTones = [
+    { bg: "var(--color-primary-container)", fg: "var(--color-on-primary-container)" },
+    { bg: "var(--color-secondary-container)", fg: "var(--color-on-secondary-container)" },
+    { bg: "var(--color-status-present-bg)", fg: "var(--color-status-present)" },
+    { bg: "var(--color-status-late-bg)", fg: "var(--color-status-late)" },
+    { bg: "var(--color-status-excused-bg)", fg: "var(--color-status-excused)" },
+  ];
+  const Avatar = ({ name }: { name: string }) => {
+    const tone = avatarTones[[...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarTones.length];
+    return (
+      <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style={{ backgroundColor: tone.bg, color: tone.fg }}>
+        {name.slice(0, 1).toUpperCase()}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-[var(--color-on-surface-variant)]" />
+          <label htmlFor="users-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search users</label>
+          <Search className="absolute left-3 top-[2.1rem] w-4 h-4 text-[var(--color-on-surface-variant)]" />
           <input
+            id="users-search"
             ref={searchInputRef}
             type="text"
             aria-label="Search users"
             placeholder="Search by name, email, phone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 min-h-11 text-body-medium bg-[var(--color-surface)] border border-[var(--color-outline-variant)] rounded-full text-[var(--color-on-surface)] placeholder-[var(--color-on-surface-variant)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            className="w-full pl-9 pr-3 py-2 min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           />
         </div>
 
@@ -80,7 +92,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           aria-label="Filter by role"
-          className="min-h-11 text-body-medium bg-[var(--color-surface)] border border-[var(--color-outline-variant)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
         >
           <option value="ALL">All roles</option>
           <option value="ADMIN">Admin</option>
@@ -92,14 +104,14 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
       {/* Mobile cards */}
       <div className="md:hidden space-y-3">
         {filtered.map((u) => (
-          <div key={u.id} className="p-4 rounded-[var(--radius-md)] border border-[var(--color-outline-variant)] bg-[var(--color-surface)] shadow-[var(--elevation-1)]">
+          <div key={u.id} className="p-4 min-h-14 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
             <div className="flex items-start gap-3">
               <Avatar name={u.name} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-[var(--color-on-surface)]">{u.name}</span>
-                  {u.gender === "MALE" && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
-                  {u.gender === "FEMALE" && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
+                  {u.gender === "MALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
+                  {u.gender === "FEMALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
                 </div>
                 <div className="text-body-small text-[var(--color-on-surface-variant)] break-words">{u.email}</div>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -119,7 +131,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
       </div>
 
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-outline-variant)] bg-[var(--color-surface)] shadow-[var(--elevation-1)]">
+      <div className="hidden md:block overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
         <table className="w-full text-left text-body-medium border-collapse">
           <thead>
             <tr className="bg-[var(--color-surface-variant)]/50 text-[var(--color-on-surface-variant)] border-b border-[var(--color-outline-variant)]">

@@ -104,7 +104,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.4 }}
-                      className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-4 py-1.5 rounded-full"
+                      className="flex items-center gap-2 text-[var(--color-status-present)] bg-[var(--color-status-present-bg)] px-4 py-1.5 rounded-full"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Connected Securely</span>
@@ -121,7 +121,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
                       <motion.div 
                         animate={{ opacity: [0.4, 1, 0.4] }} 
                         transition={{ duration: 1.5, repeat: Infinity }}
-                        className="w-2 h-2 rounded-full bg-indigo-500"
+                        className="w-2 h-2 rounded-full bg-[var(--color-primary)]"
                       />
                       <span>
                         {isTakingLong

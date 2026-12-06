@@ -82,7 +82,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  >
  {/* Top Banner Accent */}
  <div
- className={`h-2.5 w-full ${isJuniorHigh ? "bg-emerald-500" : "bg-indigo-600"}`}
+ className={`h-2.5 w-full ${isJuniorHigh ? "bg-[var(--color-status-present-accent)]" : "bg-[var(--color-primary)]"}`}
  />
 
  <div className="p-5 space-y-4 flex-1">
@@ -174,7 +174,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
 
  {/* Description if present */}
  {cls.description && (
- <p className="text-body-small text-m3-sys-light-on-surface-variant/80 dark:text-m3-sys-dark-on-surface-variant/80 line-clamp-2">
+ <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant line-clamp-2">
  {cls.description}
  </p>
  )}
@@ -216,7 +216,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  key={s.id}
  className="flex items-center gap-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface"
  >
- <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+ <UserCheck className="w-3.5 h-3.5 text-[var(--color-status-present)]" />
  <span>{s.name}</span>
  </div>
  ))

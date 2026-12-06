@@ -1,12 +1,5 @@
 /**
- * ------------------------------------------------------------------
- * FLOATING NAVIGATION DOCK
- * ------------------------------------------------------------------
- * This controls the menu bar you see at the bottom of the screen.
- * It allows users to switch between the Dashboard, Classes, and
- * Attendance pages. We added special logic here to make it collapse
- * and hide its text when the user starts scrolling to save screen space!
- * ------------------------------------------------------------------
+ * Bottom navigation: icon + label for every item, one active pill, max 5 items.
  */
 import React from "react";
 import { motion } from "motion/react";
@@ -16,101 +9,72 @@ import { triggerHaptic } from "../../utils/haptics";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 
 interface FloatingDockProps {
- activeTab: string;
- setActiveTab: (tab: string) => void;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
 }
 
-export const FloatingDock: React.FC<FloatingDockProps> = ({
- activeTab,
- setActiveTab,
-}) => {
- const { user } = useAuth();
- const { canInstall, promptInstall } = useInstallPrompt();
- const navItems = [
- { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
- ...(user?.role !== "STUDENT" ? [{ id: "events", label: "Classes", icon: School }] : []),
- { id: "attendance", label: "Attendance", icon: ClipboardCheck },
- ...(user?.role === "ADMIN"
- ? [{ id: "users", label: "Directory", icon: Users }]
- : []),
- ];
+export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActiveTab }) => {
+  const { user } = useAuth();
+  const { canInstall, promptInstall } = useInstallPrompt();
+  const navItems = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    ...(user?.role !== "STUDENT" ? [{ id: "events", label: "Classes", icon: School }] : []),
+    { id: "attendance", label: "Attendance", icon: ClipboardCheck },
+    ...(user?.role === "ADMIN" ? [{ id: "users", label: "Directory", icon: Users }] : []),
+  ];
 
- return (
- <nav
- aria-label="Main navigation"
- className="fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 max-w-[calc(100vw-1.5rem)] pointer-events-none flex justify-center"
- >
- <div
- className="bg-[var(--color-surface)] border border-[var(--color-outline-variant)] shadow-[var(--elevation-3)] rounded-full p-2.5 sm:p-3 flex items-center gap-2 sm:gap-3 pointer-events-auto max-w-full overflow-x-auto snap-x-scroll"
- >
- {navItems.map((item) => {
- const isActive = activeTab === item.id;
- const Icon = item.icon;
- const showLabel = isActive;
-
- return (
- <button
- key={item.id}
- type="button"
- aria-current={isActive ? "page" : undefined}
- onClick={() => {
- triggerHaptic(30);
- setActiveTab(item.id);
- }}
- className={`relative flex min-h-11 items-center justify-center py-3 sm:py-3.5 rounded-full transition-[color,background-color] duration-200 ease-out cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary ${
- showLabel ? "px-4 sm:px-5" : "px-3.5 sm:px-4.5"
- } ${
- isActive
- ? "text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container font-bold"
- : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80"
- }`}
- title={item.label}
- aria-label={item.label}
- >
- {isActive && (
- <motion.div
- layoutId="dock-active-bg"
- className="absolute inset-0 bg-m3-sys-light-primary-container dark:bg-m3-sys-dark-primary-container ring-1 ring-m3-sys-light-primary/40 dark:ring-m3-sys-dark-primary/50 shadow-md rounded-full"
- transition={{ type: "spring", stiffness: 280, damping: 28 }}
- />
- )}
-
- <span className="relative z-10 flex items-center justify-center shrink-0">
- <Icon
- className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0"
- strokeWidth={isActive ? 2.5 : 2}
- aria-hidden="true"
- />
- </span>
-
- {showLabel && (
- <span className="relative z-10 ml-2.5 whitespace-nowrap font-bold text-sm sm:ml-3 sm:text-base">
- {item.label}
- </span>
- )}
- </button>
- );
- })}
- {canInstall && (
- <button
- type="button"
- aria-label="Install app"
- title="Install app"
- onClick={() => {
- triggerHaptic(30);
- void promptInstall();
- }}
- className="relative flex min-h-11 items-center justify-center py-3 sm:py-3.5 rounded-full transition-[color,background-color] duration-200 ease-out cursor-pointer shrink-0 px-3.5 sm:px-4.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80"
- >
- <span className="relative z-10 flex items-center justify-center shrink-0">
- <Download className="w-6 h-6 sm:w-6.5 sm:h-6.5 shrink-0" strokeWidth={2} aria-hidden="true" />
- </span>
- <span className="relative z-10 ml-2.5 whitespace-nowrap font-bold text-sm sm:ml-3 sm:text-base">
- Install
- </span>
- </button>
- )}
- </div>
- </nav>
- );
+  return (
+    <nav
+      aria-label="Main navigation"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-md pointer-events-none flex justify-center"
+    >
+      <div className="w-full bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--card-highlight),var(--elevation-3)] rounded-[var(--radius-lg)] p-1.5 flex items-stretch gap-1 pointer-events-auto">
+        {navItems.map((item) => {
+          const isActive = activeTab === item.id;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => {
+                triggerHaptic(30);
+                setActiveTab(item.id);
+              }}
+              className={`relative flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl transition-colors duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                isActive ? "text-[var(--color-on-primary-container)] font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
+              }`}
+              title={item.label}
+              aria-label={item.label}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="dock-active-pill"
+                  className="absolute inset-0 rounded-2xl bg-[var(--color-primary-container)] ring-1 ring-[var(--color-primary)]/30"
+                  transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                />
+              )}
+              <Icon className="relative z-10 w-5 h-5 shrink-0" strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
+              <span className="relative z-10 text-[0.75rem] leading-none font-semibold truncate max-w-full">{item.label}</span>
+            </button>
+          );
+        })}
+        {canInstall && (
+          <button
+            type="button"
+            aria-label="Install app"
+            title="Install app"
+            onClick={() => {
+              triggerHaptic(30);
+              void promptInstall();
+            }}
+            className="relative flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+          >
+            <Download className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span className="text-[0.75rem] leading-none font-semibold truncate max-w-full">Install</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  );
 };

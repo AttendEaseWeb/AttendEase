@@ -449,7 +449,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  Adviser: <strong>{cls.instructorName}</strong>
  </span>
  {cls.description && (
- <span className="hidden sm:inline text-body-small opacity-80 border-l border-m3-sys-light-outline-variant/40 pl-4">
+ <span className="hidden sm:inline text-body-small border-l border-m3-sys-light-outline-variant/40 pl-4">
  {cls.description}
  </span>
  )}
@@ -512,13 +512,14 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <button
  type="button"
  onClick={() => setIsAddingSubject(false)}
- className="p-1 rounded-full hover:bg-black/10 text-m3-sys-light-on-surface-variant"
+ className="p-1 rounded-full hover:bg-[var(--color-surface-2)] text-m3-sys-light-on-surface-variant"
  >
  <X className="w-4 h-4" />
  </button>
  </div>
 
- <div className="flex gap-2">
+ <div className="flex gap-2 items-end">
+ <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)] flex-1">Add subject
  <input
  type="text"
  placeholder="Type subject name..."
@@ -528,7 +529,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  if (e.key === "Enter") handleAddSubjectToSection();
  }}
  className="flex-1 px-3.5 py-2 rounded-xl border border-m3-sys-light-outline-variant/60 dark:border-m3-sys-dark-outline-variant/60 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary"
- />
+ /> </label>
  <Button
  size="sm"
  variant="primary"
@@ -603,7 +604,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <span>{subj}</span>
  {hasActive && (
  <span
- className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"
+ className="w-2 h-2 rounded-full bg-[var(--color-status-present-accent)] animate-ping"
  title="Active Session Live!"
  />
  )}
@@ -624,8 +625,8 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  Managing Subject:
  </span>
  {activeSessionForSubject && (
- <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-small font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
- <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+ <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-small font-bold bg-[var(--color-status-present-bg)] text-[var(--color-status-present)] border border-[var(--color-status-present-accent)]/30">
+ <span className="w-2 h-2 rounded-full bg-[var(--color-status-present-accent)] animate-pulse" />
  Live Session Active
  </span>
  )}
@@ -663,7 +664,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  size="sm"
  onClick={handleExportSubjectCSV}
  icon={
- <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+ <FileSpreadsheet className="w-4 h-4 text-[var(--color-status-present)]" />
  }
  className="rounded-full"
  >
@@ -675,11 +676,11 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
 
  {/* Quick KPIs for Subject */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
- <div className="p-3 rounded-2xl bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/20">
- <div className="text-label-small font-medium text-m3-sys-light-on-surface-variant">
+ <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
+ <div className="text-label-small font-semibold text-[var(--color-text-muted)]">
  Sessions Conducted
  </div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-0.5">
+ <div className="text-title-large font-bold text-[var(--color-on-surface)] mt-1">
  {filteredSessions.length}
  </div>
  </div>
@@ -693,11 +694,11 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
  </div>
 
- <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
- <div className="text-label-small font-medium text-emerald-700 dark:text-emerald-400">
+ <div className="p-3 rounded-2xl bg-[var(--color-status-present-bg)] border border-[var(--color-status-present-accent)]/25">
+ <div className="text-label-small font-medium text-[var(--color-status-present)]">
  Present Rate
  </div>
- <div className="text-title-medium font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">
+ <div className="text-title-medium font-bold text-[var(--color-status-present)] mt-0.5">
  {filteredAttendance.length > 0
  ? `${Math.round(
  (filteredAttendance.filter(
@@ -710,11 +711,11 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  </div>
  </div>
 
- <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
- <div className="text-label-small font-medium text-amber-700 dark:text-amber-400">
+ <div className="p-3 rounded-2xl bg-[var(--color-status-late-bg)] border border-[var(--color-status-late-accent)]/25">
+ <div className="text-label-small font-medium text-[var(--color-status-late)]">
  Late / Absent Logs
  </div>
- <div className="text-title-medium font-bold text-amber-800 dark:text-amber-300 mt-0.5">
+ <div className="text-title-medium font-bold text-[var(--color-status-late)] mt-0.5">
  {
  filteredAttendance.filter(
  (r) => r.status === "LATE" || r.status === "ABSENT",

@@ -45,16 +45,16 @@ export const ViewExcuseModal: React.FC<ViewExcuseModalProps> = ({
  <Modal isOpen={isOpen} onClose={onClose} title={`Excuse Request: ${excuse.studentName}`}>
  <div className="space-y-4">
  <div>
- <h4 className="text-sm font-bold text-gray-500">Date of Absence</h4>
+ <h4 className="text-sm font-bold text-[var(--color-text-muted)]">Date of Absence</h4>
  <p>{excuse.dateOfAbsence}</p>
  </div>
  <div>
- <h4 className="text-sm font-bold text-gray-500">Reason</h4>
- <p className="p-3 bg-gray-50 dark:bg-zinc-800 rounded-md mt-1">{excuse.reason}</p>
+ <h4 className="text-sm font-bold text-[var(--color-text-muted)]">Reason</h4>
+ <p className="p-3 bg-[var(--color-surface-2)] rounded-md mt-1">{excuse.reason}</p>
  </div>
  {evidence && (
  <div>
- <h4 className="text-sm font-bold text-gray-500 mb-2">Evidence Photo</h4>
+ <h4 className="text-sm font-bold text-[var(--color-text-muted)] mb-2">Evidence Photo</h4>
  {imgSrc ? (
  <img src={imgSrc} alt="Excuse Evidence" className="max-w-full rounded-md border" />
  ) : (

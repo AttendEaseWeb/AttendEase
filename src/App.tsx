@@ -100,7 +100,7 @@ function MainLayout() {
  id="main-scroll-container"
  className="flex-1 overflow-y-auto min-w-0 flex flex-col"
  >
- <main className="flex-1 p-4 sm:p-6 pt-24 sm:pt-28 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-[calc(10rem+env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto min-w-0 overflow-x-hidden">
+ <main tabIndex={0} className="flex-1 p-4 sm:p-6 pt-24 sm:pt-28 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-[calc(10rem+env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto min-w-0 overflow-x-hidden">
  <ScheduleNotice />
  <AnimatePresence mode="wait">
  <motion.div

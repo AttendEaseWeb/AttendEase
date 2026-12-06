@@ -119,14 +119,14 @@ export const JustificationModal: React.FC<Props> = ({
 
  <div>
  <p className="text-label-small uppercase tracking-wider opacity-70 mb-1">Status</p>
- <p className={`font-bold ${record.justificationStatus === 'APPROVED' ? 'text-emerald-500' : record.justificationStatus === 'REJECTED' ? 'text-red-500' : 'text-amber-500'}`}>
+ <p className={`font-bold ${record.justificationStatus === 'APPROVED' ? 'text-[var(--color-status-present)]' : record.justificationStatus === 'REJECTED' ? 'text-[var(--color-status-absent)]' : 'text-[var(--color-status-late)]'}`}>
  {record.justificationStatus}
  </p>
  </div>
 
  {!isStudent && hasPending && (
  <div className="flex justify-end gap-2 pt-4 border-t border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30">
- <Button variant="outline" onClick={() => handleResolve("REJECTED")} disabled={isSubmitting} className="!text-red-500 hover:!bg-red-50 dark:hover:!bg-red-500/10">Reject</Button>
+ <Button variant="outline" onClick={() => handleResolve("REJECTED")} disabled={isSubmitting} className="!text-[var(--color-status-absent)] hover:!bg-[var(--color-status-absent-bg)]">Reject</Button>
  <Button variant="primary" onClick={() => handleResolve("APPROVED")} disabled={isSubmitting}>Approve as Excused</Button>
  </div>
  )}

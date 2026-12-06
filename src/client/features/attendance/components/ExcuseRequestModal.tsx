@@ -142,15 +142,15 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  type="file"
  accept="image/*"
  onChange={handlePhotoUpload}
- className="block w-full text-sm text-gray-500
+ className="block w-full text-sm text-[var(--color-text-muted)]
  file:mr-4 file:py-2 file:px-4
  file:rounded-full file:border-0
  file:text-sm file:font-semibold
- file:bg-emerald-50 file:text-emerald-700
- hover:file:bg-emerald-100"
+ file:bg-[var(--color-status-present-bg)] file:text-[var(--color-status-present)]
+ hover:file:brightness-95"
  />
  {photoBase64 && (
- <div className="mt-2 text-sm text-green-600">Photo attached successfully. Note: Attached photos are automatically deleted from records at the end of the day.</div>
+ <div className="mt-2 text-sm text-[var(--color-status-present)]">Photo attached successfully. Note: Attached photos are automatically deleted from records at the end of the day.</div>
  )}
  </div>
 

@@ -17,6 +17,7 @@ import { ManualCheckInModal } from "../../attendance/components/ManualCheckInMod
 import { Button } from "../../../components/common/Button";
 import { Card } from "../../../components/common/Card";
 import { Badge } from "../../../components/common/Badge";
+import { Skeleton } from "../../../components/common/Skeleton";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { useSchedule } from "../../../context/ScheduleContext";
@@ -336,16 +337,16 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  return (
  <motion.div className="space-y-8" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
  {/* Page Title & Header */}
- <div className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-variant)] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 p-6 sm:p-8">
+ <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 shadow-[var(--card-highlight),var(--shadow-glow)]">
  
  <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
  <div className="flex items-start gap-5">
- <div className="p-3.5 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface rounded-2xl shadow-sm border border-m3-sys-light-outline-variant/20 flex-shrink-0">
- <School className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+ <div className="p-3.5 bg-[var(--color-primary-container)] text-[var(--color-primary)] rounded-2xl ring-1 ring-[var(--color-primary)]/25 flex-shrink-0">
+ <School className="w-7 h-7" />
  </div>
  <div>
  <div className="flex items-center gap-3 flex-wrap">
- <h1 className="text-headline-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface tracking-tight">
+ <h1 className="text-display-small font-bold text-[var(--color-on-surface)] tracking-tight">
  Class Sections
  </h1>
  <Badge
@@ -358,7 +359,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  : "Student View"}
  </Badge>
  </div>
- <p className="text-body-large text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-2 max-w-2xl leading-relaxed">
+ <p className="text-body-medium text-[var(--color-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
  Manage academic sections, subjects, and student rosters across all
  grade levels.
  </p>
@@ -393,11 +394,11 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  {activeSection && currentActiveEntry && (
  <div className="mb-8">
  <h3 className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mb-3 flex items-center gap-2">
- <Star className="w-5 h-5 text-amber-500 fill-amber-500/20" />
+ <Star className="w-5 h-5 text-[var(--color-status-late)] fill-[var(--color-status-late-accent)]/20" />
  Ongoing Class Right Now
  </h3>
- <div className="ring-2 ring-amber-500/50 rounded-3xl relative overflow-hidden bg-amber-50/30 dark:bg-amber-950/20">
- <div className="absolute top-0 right-0 px-3 py-1 bg-amber-500 text-white font-bold text-label-small rounded-bl-xl shadow-sm z-10">
+ <div className="ring-2 ring-[var(--color-status-late-accent)]/50 rounded-3xl relative overflow-hidden bg-[var(--color-status-late-bg)]/60">
+ <div className="absolute top-0 right-0 px-3 py-1 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border border-[var(--color-status-late)]/30 font-bold text-label-small rounded-bl-xl shadow-sm z-10">
  {currentActiveEntry.subject} (
  {formatTime12h(currentActiveEntry.startTime)} -{" "}
  {formatTime12h(currentActiveEntry.endTime)})
@@ -417,7 +418,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  {/* Top Summary Metrics Strip */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
  <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+ <div className="p-2.5 rounded-xl bg-[var(--color-primary-container)] text-[var(--color-primary)]">
  <School className="w-5 h-5" />
  </div>
  <div>
@@ -431,7 +432,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
 
  <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+ <div className="p-2.5 rounded-xl bg-[var(--color-status-present-bg)] text-[var(--color-status-present)]">
  <GraduationCap className="w-5 h-5" />
  </div>
  <div>
@@ -445,7 +446,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
 
  <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+ <div className="p-2.5 rounded-xl bg-[var(--color-primary-container)] text-[var(--color-primary)]">
  <BookOpen className="w-5 h-5" />
  </div>
  <div>
@@ -459,7 +460,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
 
  <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+ <div className="p-2.5 rounded-xl bg-[var(--color-status-late-bg)] text-[var(--color-status-late)]">
  <Layers className="w-5 h-5" />
  </div>
  <div>
@@ -514,7 +515,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  }}
  className={`px-4 py-2 rounded-full text-label-large font-medium transition-all shrink-0 flex items-center gap-1.5 ${
  categoryFilter === "SENIOR_HIGH" && selectedGradeFilter === 0
- ? "bg-indigo-600 text-white shadow-sm"
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
  : "bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant/60"
  }`}
  >
@@ -525,8 +526,10 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  {/* Search Input */}
  <div className="relative flex-1 sm:max-w-xs">
- <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-m3-sys-light-on-surface-variant" />
+ <label htmlFor="classes-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search classes</label>
+ <Search className="absolute left-3.5 top-[2.1rem] w-4 h-4 text-m3-sys-light-on-surface-variant" />
  <input
+ id="classes-search"
  ref={searchInputRef}
  type="text"
  placeholder="Search section, subject... (Press / to focus)"
@@ -569,7 +572,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  >
  <span>{g.title}</span>
  <span
- className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-white" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
+ className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
  >
  {count}
  </span>
@@ -598,8 +601,15 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  {/* Main Grouped Grade Level Collapsible Cards */}
  {isLoading ? (
- <div className="text-center py-16 text-m3-sys-light-on-surface-variant">
- Loading grade level class sections...
+ <div role="status" aria-label="Loading class sections" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ {Array.from({ length: 6 }).map((_, i) => (
+ <div key={i} className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
+ <Skeleton className="h-4 w-1/2" />
+ <Skeleton className="h-6 w-3/4" />
+ <Skeleton className="h-4 w-1/3" />
+ <Skeleton className="h-11 w-full" />
+ </div>
+ ))}
  </div>
  ) : activeGradeGroups.length === 0 ? (
  <div className="p-8 sm:p-12 rounded-3xl border border-dashed border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 bg-m3-sys-light-surface/60 dark:bg-m3-sys-dark-surface/60 text-center space-y-4">

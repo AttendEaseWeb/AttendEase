@@ -9,6 +9,7 @@ import { AttendanceStatus } from "../../../../shared/types/attendance";
 import { ExcuseRequest } from "../../../../shared/types/attendance";
 import { ViewExcuseModal } from "./ViewExcuseModal";
 import { FileText } from "lucide-react";
+import { Skeleton } from "../../../components/common/Skeleton";
 
 import {
  Users,
@@ -88,7 +89,7 @@ const StudentSwipeCard: React.FC<{
  else if (e.key === "ArrowDown") onSwipe("LATE");
  }}
  style={{ x, y, rotate, touchAction: "none" }}
- className={`absolute inset-0 bg-[var(--color-surface)] border-2 border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
+ className={`absolute inset-0 bg-[var(--color-surface)] border-2 border-[var(--color-border)] rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
  >
  {/* Overlays for visual feedback */}
  <motion.div style={{ opacity: presentOpacity }} className="absolute inset-0 bg-[var(--color-status-present-bg)] rounded-3xl pointer-events-none flex items-center justify-end p-6 border-4 border-[var(--color-status-present)]">
@@ -123,13 +124,13 @@ const StudentSwipeCard: React.FC<{
  
  <h3 className="text-3xl font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface text-center mb-2 flex items-center justify-center gap-3">
  {student.name}
- {student.gender === 'MALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">M</span>}
- {student.gender === 'FEMALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300">F</span>}
+ {student.gender === 'MALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
+ {student.gender === 'FEMALE' && <span className="text-sm font-bold px-2 py-1 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
  </h3>
  {excuse && (
  <div className="flex flex-col items-center mb-16">
- <span className="text-sm font-semibold text-[var(--color-status-excused)] bg-blue-100 px-3 py-1 rounded-full mb-2">Excused Request Submitted</span>
- <button onClick={() => onViewExcuse && onViewExcuse(excuse)} className="text-sm text-[var(--color-status-excused)] underline flex items-center hover:text-blue-700">
+ <span className="text-sm font-semibold text-[var(--color-status-excused)] bg-[var(--color-status-excused-bg)] px-3 py-1 rounded-full mb-2">Excused Request Submitted</span>
+ <button onClick={() => onViewExcuse && onViewExcuse(excuse)} className="text-sm text-[var(--color-status-excused)] underline flex items-center hover:brightness-110">
  <FileText className="w-4 h-4 mr-1" /> View Request
  </button>
  </div>
@@ -144,7 +145,7 @@ const StudentSwipeCard: React.FC<{
  <span className="text-sm font-bold">Absent</span>
  </div>
  <div className="flex flex-col items-start gap-2">
- <div className="flex items-center text-blue-400 gap-1.5">
+ <div className="flex items-center text-[var(--color-status-excused)] gap-1.5">
  <ArrowUp className="w-4 h-4"/>
  <span className="text-sm font-bold">Excused</span>
  </div>
@@ -350,7 +351,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  }`}
  >
  <Icon className={`w-5 h-5 mb-1 ${isActive ? "" : "opacity-70"}`} />
- <span className="text-[10px] uppercase tracking-wider">{label}</span>
+ <span className="text-xs uppercase tracking-wider">{label}</span>
  </button>
  );
  };
@@ -437,8 +438,10 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Content Area */}
  <div className="flex-1 min-h-0 relative w-full">
  {isLoading ? (
- <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
- Loading roster...
+ <div role="status" aria-label="Loading roster" className="space-y-3 py-2">
+ {Array.from({ length: 5 }).map((_, i) => (
+ <Skeleton key={i} className="h-16 w-full" />
+ ))}
  </div>
  ) : students.length === 0 ? (
  <div className="text-center py-8 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
@@ -461,26 +464,42 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  ) : viewMode === "ADJUST" ? (
  // Adjust View
  <div className="w-full h-full space-y-4 overflow-y-auto px-1 pb-1 custom-scrollbar fade-in absolute inset-0">
- <div className="sticky top-0 bg-[var(--color-surface)] -md z-10 py-3 border-b border-m3-sys-light-outline-variant/30 mb-2 flex flex-col gap-3 -mx-1 px-1">
- <div className="flex items-center justify-between">
- <h3 className="font-bold text-lg text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <div className="sticky top-0 bg-[var(--color-surface)] z-10 py-3 border-b border-[var(--color-border)] mb-2 flex flex-col gap-3 -mx-1 px-1">
+ <div className="flex flex-wrap items-center justify-between gap-2">
+ <h3 className="font-bold text-title-small text-[var(--color-on-surface)]">
  Attendance List
  </h3>
- <div className="flex justify-end gap-4 text-xs sm:text-sm">
+ <div className="flex items-center justify-end gap-3 text-xs sm:text-sm">
  <span className="text-[var(--color-status-present)] font-bold">Present: {statusCounts.PRESENT}</span>
  <span className="text-[var(--color-status-absent)] font-bold">Absent: {statusCounts.ABSENT}</span>
+ <button
+ type="button"
+ onClick={() => {
+ triggerHaptic(30);
+ setAttendanceState((prev) => {
+ const next = { ...prev };
+ students.forEach((student) => { next[student.id] = "PRESENT"; });
+ return next;
+ });
+ }}
+ className="min-h-11 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-label-small font-semibold text-[var(--color-on-surface)] hover:border-[var(--color-primary)] transition-colors"
+ >
+ Mark all present
+ </button>
  </div>
  </div>
  <div className="relative">
- <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+ <label htmlFor="take-attendance-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
+ <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none pt-5">
  <Search className="h-4 w-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  </div>
  <input
+ id="take-attendance-search"
  type="text"
  placeholder="Search students..."
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
- className="block w-full pl-10 pr-3 py-2 border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 rounded-xl leading-5 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface placeholder-m3-sys-light-on-surface-variant dark:placeholder-m3-sys-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary text-sm sm:text-base"
+ className="block w-full min-h-12 pl-10 pr-3 py-2 border border-[var(--color-border)] rounded-2xl leading-5 bg-[var(--color-surface-2)] text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] text-sm sm:text-base"
  />
  </div>
  </div>
@@ -491,7 +510,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  ) : visibleStudents.map((student) => (
  <div
  key={student.id}
- className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-2xl border border-m3-sys-light-outline-variant/30 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface gap-3 shadow-sm"
+ className="flex flex-col sm:flex-row sm:items-center justify-between p-3 min-h-14 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] gap-3 shadow-[var(--card-highlight),var(--elevation-1)]"
  >
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 rounded-full bg-m3-sys-light-primary/10 dark:bg-m3-sys-dark-primary/20 flex items-center justify-center text-m3-sys-light-primary dark:text-m3-sys-dark-primary font-bold text-lg shrink-0">
@@ -501,13 +520,13 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  
  <div className="font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
  {student.name}
- {student.gender === 'MALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">M</span>}
- {student.gender === 'FEMALE' && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300">F</span>}
+ {student.gender === 'MALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
+ {student.gender === 'FEMALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
  </div>
  {excuseByStudentId.has(student.id) && (
  <div className="flex items-center gap-2 mt-1">
- <span className="text-xs font-semibold text-[var(--color-status-excused)] bg-blue-100 px-2 py-0.5 rounded-full">Excused</span>
- <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-[var(--color-status-excused)] underline flex items-center hover:text-blue-700">
+ <span className="text-xs font-semibold text-[var(--color-status-excused)] bg-[var(--color-status-excused-bg)] px-2 py-0.5 rounded-full">Excused</span>
+ <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-[var(--color-status-excused)] underline flex items-center hover:brightness-110">
  <FileText className="w-3 h-3 mr-1" /> View
  </button>
  </div>
@@ -565,7 +584,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'PRESENT').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface)]/60 dark:bg-black/20 truncate max-w-full">
+ <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -579,7 +598,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'ABSENT').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface)]/60 dark:bg-black/20 truncate max-w-full">
+ <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -593,7 +612,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'EXCUSED').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface)]/60 dark:bg-black/20 truncate max-w-full">
+ <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -607,7 +626,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'LATE').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface)]/60 dark:bg-black/20 truncate max-w-full">
+ <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -619,7 +638,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
 
  {/* Footer */}
- <div className="shrink-0 pt-3 border-t border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 flex flex-wrap justify-between items-center gap-2">
+ <div className="shrink-0 flex flex-wrap justify-between items-center gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
  <div className="flex gap-2">
  {viewMode === "SWIPE" && currentIndex > 0 && (
  <Button variant="ghost" onClick={handleUndo} icon={<Undo2 className="w-5 h-5" />} title="Undo Last Swipe" />
