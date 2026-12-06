@@ -358,7 +358,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  Grade Level
  </label>
  {autoDetectedMessage && (
- <span className="text-xs font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
+ <span className="text-[0.8125rem] font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
  ✨ {autoDetectedMessage}
  </span>
  )}
@@ -558,11 +558,11 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  <div className="relative">
- <label htmlFor="classform-student-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
- <Search className="w-4 h-4 absolute left-3.5 top-[2.1rem] text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  <input
  id="classform-student-search"
- type="text"
+ aria-label="Search students"
+type="text"
  placeholder="Search students by name, email, or ID..."
  value={studentSearchQuery}
  onChange={(e) => setStudentSearchQuery(e.target.value)}

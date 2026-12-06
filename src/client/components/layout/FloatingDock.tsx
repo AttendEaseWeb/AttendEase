@@ -54,7 +54,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                 />
               )}
               <Icon className="relative z-10 w-5 h-5 shrink-0" strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
-              <span className="relative z-10 text-[0.75rem] leading-none font-semibold truncate max-w-full">{item.label}</span>
+              <span className="relative z-10 text-[0.8125rem] leading-none font-semibold truncate max-w-full">{item.label}</span>
             </button>
           );
         })}

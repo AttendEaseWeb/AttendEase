@@ -8,6 +8,7 @@ import { ManualCheckInModal } from "../components/ManualCheckInModal";
 import { Button } from "../../../components/common/Button";
 import { Card } from "../../../components/common/Card";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { Skeleton } from "../../../components/common/Skeleton";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import {
@@ -127,49 +128,32 @@ export const AttendancePage: React.FC = () => {
         ]}
       />
 
-      {/* KPI Metrics Summary Strip */}
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
- <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-m3-sys-light-on-surface-variant">
- Total Logs
- </div>
- <div className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-1">
- {records.length}
- </div>
- </div>
- <div className="p-4 rounded-2xl bg-[var(--color-status-present-bg)] border border-[var(--color-status-present)]/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-[var(--color-status-present)]">
- Present On-Time
- </div>
- <div className="text-title-large font-bold text-[var(--color-status-present)] mt-1">
- {kpi.present}
- </div>
- </div>
- <div className="p-4 rounded-2xl bg-[var(--color-status-late-bg)] border border-[var(--color-status-late)]/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-[var(--color-status-late)]">
- Late Arrivals
- </div>
- <div className="text-title-large font-bold text-[var(--color-status-late)] mt-1">
- {kpi.late}
- </div>
- </div>
- <div className="p-4 rounded-2xl bg-[var(--color-status-excused-bg)] border border-[var(--color-status-excused)]/20 shadow-expressive-sm">
- <div className="text-label-small font-semibold text-[var(--color-status-excused)]">
- Excused / Other
- </div>
- <div className="text-title-large font-bold text-[var(--color-status-excused)] mt-1">
- {kpi.excused}
- </div>
- </div>
- </div>
+      {/* Compact stats: max 2 tiles, skeleton while loading, one line when empty */}
+      {isLoading ? (
+        <div role="status" aria-label="Loading attendance stats" className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      ) : records.length === 0 ? (
+        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No attendance records yet</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-present-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Present / on time</div>
+            <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-status-present)] mt-1">{kpi.present}</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-late-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Late / absent</div>
+            <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-status-late)] mt-1">{kpi.late + (records.length - kpi.present - kpi.late - kpi.excused)}</div>
+          </div>
+        </div>
+      )}
 
- {/* Main Table */}
- <Card
- title="Detailed Check-in Ledger"
- subtitle="Search and filter verified student logs"
- >
+      {/* Main Table */}
+ <section aria-label="Attendance ledger" className="space-y-2">
+ <h2 className="text-[0.875rem] font-semibold text-[var(--color-text-muted)]">Attendance ledger</h2>
  <AttendanceTable records={records} />
- </Card>
+ </section>
 
  {/* Manual Entry Modal */}
  <ManualCheckInModal

@@ -24,24 +24,24 @@ Every page starts with a title row, not a hero card: H1 24px/700 on the left, on
 ## Stats
 
 - 2x2 at 360px, value 20px/700, label 12px, left status accent, optional ring.
-- When every value is zero, render a single "No data yet" line instead of the grid.
+- When every value is zero, render a single "No data yet" line instead of the grid. The dashboard keeps one stats strip only (no duplicate ring).
 
 ## Empty / loading / error
 
-- Empty: 32px icon, title, hint, one button, max 160px tall.
+- Empty: 32px icon, title, hint, one button, max 120px tall.
 - Loading: `Skeleton` shimmer blocks that match the final layout.
 - Error: `role="alert"` with friendly copy and an icon.
 
 ## Lists
 
-- 56px minimum rows, dividers, initials avatar left, status chip or chevron right.
+- 56px minimum rows, dividers, initials avatar left, status chip or chevron right. Section rows: Launch Attendance primary, View section as text, edit/delete in an overflow menu.
 - Tables become card rows below 640px.
 
 ## Search and filters
 
-- One search field. No keyboard hints on touch screens.
+- One search field with placeholder + `aria-label`, no visible label and no keyboard hints on touch screens.
 - Filters collapse into an icon that opens a bottom sheet below 640px (Classes, Attendance log, Directory).
-- Chips scroll horizontally with hidden scrollbars, snap points, edge fade, and the selected chip scrolled into view.
+- Chips scroll horizontally with hidden scrollbars, snap points, a right-edge fade, 44px minimum height, and the selected chip scrolled into view. Expand/Collapse all is one toggle.
 
 ## Forms
 
@@ -59,7 +59,7 @@ Single column, label above, 48px inputs, 2px primary focus ring, sticky bottom a
 
 | Width | Behavior |
 | --- | --- |
-| 360px | Single column, 2x2 stats, sheets for filters, card rows for tables |
+| 360px | Single column, max 2 stats, sheets for filters, card rows for tables, 44px chips |
 | 640px | Tables may show, inline filters |
 | 768px | Two columns where useful |
 | 1024px | Left nav rail, max content 1100px |

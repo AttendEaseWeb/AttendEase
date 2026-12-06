@@ -100,11 +100,11 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  {/* Table Filters */}
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
  <div className="relative flex-1 max-w-sm">
- <label htmlFor="attendance-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search records</label>
- <Search className="absolute left-3 top-[2.1rem] w-4 h-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  <input
  id="attendance-search"
- ref={searchInputRef}
+ aria-label="Search attendance records"
+ref={searchInputRef}
  type="text"
  placeholder="Search student or section"
  value={searchTerm}
@@ -346,7 +346,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  <span className="text-m3-sys-light-on-surface-variant block mb-0.5">
  Method
  </span>
- <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-m3-sys-light-surface-variant/50 text-m3-sys-light-on-surface-variant border border-m3-sys-light-outline-variant/30 font-medium whitespace-nowrap">
+ <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.8125rem] bg-m3-sys-light-surface-variant/50 text-m3-sys-light-on-surface-variant border border-m3-sys-light-outline-variant/30 font-medium whitespace-nowrap">
  <><UserCheck className="w-3 h-3 text-m3-sys-light-tertiary dark:text-m3-sys-dark-tertiary" /> {record.method === "GEO_CHECKIN" ? "Live" : "Manual"}</>
  </span>
  </div>

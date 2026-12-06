@@ -19,7 +19,7 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = "indigo", size
     slate: { fg: "var(--color-on-surface-variant)", bg: "var(--color-surface-variant)", border: "transparent" },
   };
   const t = tones[variant] || tones.indigo;
-  const sizeStyles = { sm: "px-2.5 py-0.5 text-xs font-medium", md: "px-3 py-1 text-sm font-medium" };
+  const sizeStyles = { sm: "px-2.5 py-0.5 text-[0.8125rem] font-medium", md: "px-3 py-1 text-sm font-medium" };
   return (
     <span className={`inline-flex items-center rounded-full border whitespace-nowrap ${sizeStyles[size]} ${className}`} style={{ color: t.fg, backgroundColor: t.bg, borderColor: t.border }}>
       {children}

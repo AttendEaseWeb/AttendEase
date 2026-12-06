@@ -5,10 +5,10 @@ import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 
 const phaseMeta = (state: SyncState) =>
   ({
-    "saved-on-device": { icon: CloudOff, label: "Saved on device", tone: "var(--color-status-late)" },
-    syncing: { icon: RefreshCw, label: "Syncing…", tone: "var(--color-primary)" },
-    synced: { icon: CheckCircle2, label: "Synced", tone: "var(--color-status-present)" },
-    failed: { icon: AlertCircle, label: `Sync failed (${state.failed})`, tone: "var(--color-status-absent)" },
+    "saved-on-device": { icon: CloudOff, label: "Saved on this device", short: "Saved", tone: "var(--color-status-late)" },
+    syncing: { icon: RefreshCw, label: "Syncing", short: "Syncing", tone: "var(--color-primary)" },
+    synced: { icon: CheckCircle2, label: "Synced", short: "Synced", tone: "var(--color-status-present)" },
+    failed: { icon: AlertCircle, label: "Failed to sync", short: "Failed", tone: "var(--color-status-absent)" },
   })[state.phase];
 
 /** Top-bar sync icon. Opens a small sheet with details; no floating pill. */
@@ -26,11 +26,13 @@ export const SyncStatus: React.FC = () => {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label={`Sync status: ${meta.label}`}
+        title={`Sync status: ${meta.label}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="relative min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-variant)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+        className="relative min-h-11 px-2 inline-flex items-center gap-1.5 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-variant)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
       >
         <Icon className={`w-5 h-5 ${state.phase === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
+        <span className="hidden md:inline text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>
         {state.phase === "failed" && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--color-status-absent)]" aria-hidden="true" />}
       </button>
 
@@ -86,7 +88,7 @@ export const SyncBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="min-h-7 h-7 flex items-center gap-2 rounded-full px-3 text-xs font-semibold bg-[var(--color-status-late-bg)] text-[var(--color-status-late)]"
+      className="min-h-7 h-7 flex items-center gap-2 rounded-full px-3 text-[0.8125rem] font-semibold bg-[var(--color-status-late-bg)] text-[var(--color-status-late)]"
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{failed ? "Sync failed. Changes saved on device." : "Offline. Changes saved on device."}</span>
