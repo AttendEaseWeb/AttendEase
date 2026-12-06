@@ -466,7 +466,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  onOpenEditSection(cls);
  }}
  icon={<Edit className="w-3.5 h-3.5" />}
- className="rounded-full text-xs"
+ className="rounded-full text-[0.8125rem]"
  >
  Edit Section / Roster
  </Button>
@@ -495,7 +495,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  size="sm"
  onClick={() => setIsAddingSubject(true)}
  icon={<Plus className="w-3.5 h-3.5" />}
- className="rounded-full text-xs shrink-0"
+ className="rounded-full text-[0.8125rem] shrink-0"
  >
  Add Subject to Section
  </Button>

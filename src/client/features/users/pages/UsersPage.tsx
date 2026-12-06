@@ -51,12 +51,10 @@ export const UsersPage: React.FC = () => {
         menu={[{ label: "Refresh", icon: <RefreshCw className="w-4 h-4" aria-hidden="true" />, onClick: fetchUsers }]}
       />
 
-      <Card
- title="User Roster"
- subtitle="Manage system accounts and student details"
- >
+      <section aria-label="User roster" className="space-y-2">
+ <h2 className="text-[0.875rem] font-semibold text-[var(--color-text-muted)]">All accounts</h2>
  <UserTable users={users} onUserDeleted={fetchUsers} />
- </Card>
+ </section>
 
  <AddUserModal
  isOpen={isAddUserOpen}

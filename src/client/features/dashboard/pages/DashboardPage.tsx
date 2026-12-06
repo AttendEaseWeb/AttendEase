@@ -76,9 +76,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
 
   const pendingExcuses = inboxExcuses.filter((excuse) => excuse.status === "PENDING");
   const recentAbsences = (stats?.recentActivity || []).filter((r) => r.status === "ABSENT").slice(0, 4);
-  const rate = stats?.attendanceRate ?? 0;
-  const ringRadius = 26;
-  const ringLength = 2 * Math.PI * ringRadius;
 
   useEffect(() => {
     setAppBadge(pendingExcuses.length);
@@ -98,24 +95,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
           </p>
         </div>
 
-        {stats && (
-          <div className="flex items-center gap-3 shrink-0">
-            <svg viewBox="0 0 64 64" className="w-14 h-14 -rotate-90" role="img" aria-label={`Attendance rate ${rate}%`}>
-              <circle cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-border)" strokeWidth="6" />
-              <motion.circle
-                cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-primary)" strokeWidth="6" strokeLinecap="round"
-                strokeDasharray={ringLength}
-                initial={{ strokeDashoffset: ringLength }}
-                animate={{ strokeDashoffset: ringLength - (Math.min(100, Math.max(0, rate)) / 100) * ringLength }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
-              />
-            </svg>
-            <div>
-              <div className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">Attendance</div>
-              <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)]">{rate}%</div>
-            </div>
-          </div>
-        )}
       </section>
 
       {dashboardError && (
@@ -125,42 +104,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       )}
 
       {isLoading && (
-        <div role="status" aria-label="Loading dashboard" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-32 w-full sm:col-span-2" />
-          <Skeleton className="h-32 w-full sm:col-span-2" />
+        <div role="status" aria-label="Loading dashboard" className="space-y-4">
+          <Skeleton className="h-32 w-full" />
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
         </div>
       )}
 
       {/* Admin / teacher overview */}
-      {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
-
-      {/* Student quick stats */}
-      {user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalLate, stats.totalAbsent, stats.totalExcused].some(Boolean) && (
-        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
-      )}
-      {user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalLate, stats.totalAbsent, stats.totalExcused].some(Boolean) && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            { label: "Present", value: stats.totalPresent, tone: "present" },
-            { label: "Late", value: stats.totalLate, tone: "late" },
-            { label: "Absent", value: stats.totalAbsent, tone: "absent" },
-            { label: "Excused", value: stats.totalExcused, tone: "excused" },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-[var(--radius-md)] border border-[var(--color-border)] border-l-4 bg-[var(--color-surface)] p-4 shadow-[var(--card-highlight),var(--elevation-1)]"
-              style={{ borderLeftColor: `var(--color-status-${item.tone}-accent)` }}
-            >
-              <div className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">{item.label}</div>
-              <div className="text-[1.25rem] leading-7 font-bold mt-1" style={{ color: `var(--color-status-${item.tone})` }}>{item.value}</div>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Today / active sessions */}
       <Card title={user?.role === "STUDENT" ? "Upcoming sessions" : "Today"} subtitle="Sessions ready for attendance">
@@ -172,7 +125,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
               <li key={session.id} className="min-w-0 min-h-14 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-[0.875rem] font-bold text-[var(--color-on-surface)] truncate">{session.title}</h3>
-                  <p className="text-[0.75rem] leading-4 text-[var(--color-text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
+                  <p className="text-[0.8125rem] leading-4 text-[var(--color-text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
                     <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{session.sectionName} · {session.startTime}</span>
                   </p>
@@ -193,6 +146,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
           </ul>
         )}
       </Card>
+
+      {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
+
+      {/* Student quick stats */}
+      {user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalAbsent].some(Boolean) && (
+        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
+      )}
+      {user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalAbsent].some(Boolean) && (
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { label: "Present", value: stats.totalPresent, tone: "present" },
+            { label: "Absent", value: stats.totalAbsent, tone: "absent" },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="rounded-[var(--radius-md)] border border-[var(--color-border)] border-l-4 bg-[var(--color-surface)] p-4 shadow-[var(--card-highlight),var(--elevation-1)]"
+              style={{ borderLeftColor: `var(--color-status-${item.tone}-accent)` }}
+            >
+              <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">{item.label}</div>
+              <div className="text-[1.25rem] leading-7 font-bold mt-1" style={{ color: `var(--color-status-${item.tone})` }}>{item.value}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Recent absences for students */}
       {user?.role === "STUDENT" && stats && (

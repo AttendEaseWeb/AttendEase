@@ -31,7 +31,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
  }
 
  return (
- <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+ <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
  <motion.div variants={item}><StatCard
  id="stat-classes-count"
  title="Total Class Sections"
@@ -43,29 +43,11 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
  <motion.div variants={item}><StatCard
  id="stat-attendance-rate"
  title="Overall Attendance Rate"
- value={`${stats.attendanceRate}%`}
+ value={stats.attendanceRate ? `${stats.attendanceRate}%` : "No data yet"}
  subtitle="Across eligible sessions"
  icon={<Award className="w-5 h-5" />}
  color="emerald"
  progress={stats.attendanceRate}
- /></motion.div>
- <motion.div variants={item}><StatCard
- id="stat-jhs-rate"
- title="Junior High (7-10) Rate"
- value={stats.juniorHighRate == null ? "N/A" : `${stats.juniorHighRate}%`}
- subtitle="Grades 7, 8, 9, and 10"
- icon={<GraduationCap className="w-5 h-5" />}
- color="teal"
- progress={stats.juniorHighRate ?? 0}
- /></motion.div>
- <motion.div variants={item}><StatCard
- id="stat-shs-rate"
- title="Senior High (11-12) Rate"
- value={stats.seniorHighRate == null ? "N/A" : `${stats.seniorHighRate}%`}
- subtitle="Grades 11 and 12"
- icon={<GraduationCap className="w-5 h-5" />}
- color="amber"
- progress={stats.seniorHighRate ?? 0}
  /></motion.div>
  </motion.div>
  );

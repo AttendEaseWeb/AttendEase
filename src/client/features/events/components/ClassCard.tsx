@@ -5,6 +5,7 @@ import { Card } from "../../../components/common/Card";
 import { Badge } from "../../../components/common/Badge";
 import { Button } from "../../../components/common/Button";
 import {
+ MoreHorizontal,
  GraduationCap,
  Users,
  
@@ -106,35 +107,35 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </h3>
  </div>
 
- {canManage && (
- <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
+ {canManage && (onEditClass || onDeleteClass) && (
+ <details className="relative shrink-0">
+ <summary
+ aria-label="Section actions"
+ className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ >
+ <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+ </summary>
+ <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
  {onEditClass && (
  <button
  type="button"
- onClick={(e) => {
- e.stopPropagation();
- onEditClass(cls);
- }}
- className="p-1.5 rounded-lg hover:bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant cursor-pointer transition-colors"
- title="Edit Class Section & Subjects"
+ onClick={() => onEditClass(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
  >
- <Edit className="w-4 h-4" />
+ <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
  </button>
  )}
  {onDeleteClass && (
  <button
  type="button"
- onClick={(e) => {
- e.stopPropagation();
- onDeleteClass(cls);
- }}
- className="p-1.5 rounded-lg hover:bg-m3-sys-light-error-container text-m3-sys-light-error cursor-pointer transition-colors"
- title="Delete Class Section"
+ onClick={() => onDeleteClass(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
  >
- <Trash2 className="w-4 h-4" />
+ <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
  </button>
  )}
  </div>
+ </details>
  )}
  </div>
 
@@ -235,12 +236,12 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  <div className="p-4 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20 flex items-center justify-between gap-2">
  {onSelectClass && (
  <Button
- variant="outline"
+ variant="ghost"
  size="sm"
- className="rounded-full text-xs"
+ className="rounded-full text-[0.8125rem]"
  onClick={() => onSelectClass(cls)}
  >
- View Section
+ View section
  </Button>
  )}
 
@@ -248,7 +249,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  <Button
  variant="primary"
  size={!onSelectClass ? "lg" : "sm"}
- className={`rounded-full shadow-expressive-sm ${!onSelectClass ? "w-full py-4 text-base font-bold" : "text-xs"}`}
+ className={`rounded-full shadow-expressive-sm ${!onSelectClass ? "w-full py-4 text-base font-bold" : "text-[0.8125rem]"}`}
  onClick={() => onCreateSession(cls)}
  
  >

@@ -21,7 +21,7 @@ export const PageHeader: React.FC<{
     <div className="min-w-0">
       <h1 className="text-[1.5rem] leading-8 font-bold tracking-tight text-[var(--color-on-surface)] break-words">{title}</h1>
       {description && (
-        <p className="mt-1 text-[0.875rem] leading-5 text-[var(--color-text-muted)] line-clamp-2">{description}</p>
+        <p className="mt-1 text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate">{description}</p>
       )}
     </div>
     {(action || (menu && menu.length > 0)) && (

@@ -352,7 +352,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  }`}
  >
  <Icon className={`w-5 h-5 mb-1 ${isActive ? "" : "opacity-70"}`} />
- <span className="text-xs uppercase tracking-wider">{label}</span>
+ <span className="text-[0.8125rem] uppercase tracking-wider">{label}</span>
  </button>
  );
  };
@@ -470,7 +470,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  <h3 className="font-bold text-title-small text-[var(--color-on-surface)]">
  Attendance List
  </h3>
- <div className="flex items-center justify-end gap-3 text-xs sm:text-sm">
+ <div className="flex items-center justify-end gap-3 text-[0.8125rem] sm:text-sm">
  <span className="text-[var(--color-status-present)] font-bold">Present: {statusCounts.PRESENT}</span>
  <span className="text-[var(--color-status-late)] font-bold">Late: {statusCounts.LATE}</span>
  <span className="text-[var(--color-status-absent)] font-bold">Absent: {statusCounts.ABSENT}</span>
@@ -491,13 +491,13 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  </div>
  <div className="relative">
- <label htmlFor="take-attendance-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search students</label>
  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none pt-5">
  <Search className="h-4 w-4 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
  </div>
  <input
  id="take-attendance-search"
- type="text"
+ aria-label="Search students"
+type="text"
  placeholder="Search students..."
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
@@ -512,7 +512,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  ) : visibleStudents.map((student) => (
  <div
  key={student.id}
- className="flex flex-col sm:flex-row sm:items-center justify-between p-3 min-h-14 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] gap-3 shadow-[var(--card-highlight),var(--elevation-1)]"
+ className="flex flex-col sm:flex-row sm:items-center justify-between py-3 min-h-14 border-b border-[var(--color-border)] last:border-b-0 gap-3"
  >
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 rounded-full bg-m3-sys-light-primary/10 dark:bg-m3-sys-dark-primary/20 flex items-center justify-center text-m3-sys-light-primary dark:text-m3-sys-dark-primary font-bold text-lg shrink-0">
@@ -522,13 +522,13 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  
  <div className="font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
  {student.name}
- {student.gender === 'MALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
- {student.gender === 'FEMALE' && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
+ {student.gender === 'MALE' && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)]">M</span>}
+ {student.gender === 'FEMALE' && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">F</span>}
  </div>
  {excuseByStudentId.has(student.id) && (
  <div className="flex items-center gap-2 mt-1">
- <span className="text-xs font-semibold text-[var(--color-status-excused)] bg-[var(--color-status-excused-bg)] px-2 py-0.5 rounded-full">Excused</span>
- <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-[var(--color-status-excused)] underline flex items-center hover:brightness-110">
+ <span className="text-[0.8125rem] font-semibold text-[var(--color-status-excused)] bg-[var(--color-status-excused-bg)] px-2 py-0.5 rounded-full">Excused</span>
+ <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-[0.8125rem] text-[var(--color-status-excused)] underline flex items-center hover:brightness-110">
  <FileText className="w-3 h-3 mr-1" /> View
  </button>
  </div>
@@ -581,12 +581,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Present */}
  <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-present-bg)] border-[var(--color-status-present)]/30 text-[var(--color-status-present)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
- <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Present</span>
+ <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Present</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.PRESENT}</span>
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'PRESENT').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
+ <div key={s.id} className="text-[0.8125rem] font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -595,12 +595,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Absent */}
  <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-absent-bg)] border-[var(--color-status-absent)]/30 text-[var(--color-status-absent)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
- <XCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Absent</span>
+ <XCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Absent</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.ABSENT}</span>
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'ABSENT').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
+ <div key={s.id} className="text-[0.8125rem] font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -609,12 +609,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Excused */}
  <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-excused-bg)] border-[var(--color-status-excused)]/30 text-[var(--color-status-excused)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
- <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Excused</span>
+ <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-[0.8125rem] sm:text-base uppercase tracking-wider truncate">Excused</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.EXCUSED}</span>
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'EXCUSED').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
+ <div key={s.id} className="text-[0.8125rem] font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}
@@ -623,12 +623,12 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Late */}
  <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/30 text-[var(--color-status-late)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
- <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> <span className="font-bold text-xs sm:text-base tracking-wider truncate">Late</span>
+ <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> <span className="font-bold text-[0.8125rem] sm:text-base tracking-wider truncate">Late</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.LATE}</span>
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">
  {students.filter(s => attendanceState[s.id] === 'LATE').map(s => (
- <div key={s.id} className="text-xs font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
+ <div key={s.id} className="text-[0.8125rem] font-semibold px-2 py-1 rounded-md bg-[var(--color-surface-2)] truncate max-w-full">
  {s.name}
  </div>
  ))}

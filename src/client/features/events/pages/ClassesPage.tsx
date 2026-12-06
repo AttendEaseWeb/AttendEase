@@ -1,6 +1,6 @@
 import { offlineCapableFetch } from "../../../utils/sync";
 import React, { useEffect, useMemo, useState, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import {
  ClassSection,
@@ -34,7 +34,11 @@ import {
  ChevronDown,
  ChevronUp,
  ChevronsUpDown,
+ ChevronRight,
  Layers,
+ MoreHorizontal,
+ Edit,
+ Trash2,
  Star,
  SlidersHorizontal,
  X,
@@ -374,6 +378,12 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </>
  );
 
+ const expandableLevels = activeGradeGroups
+ .filter((g) => (classesByGrade.get(g.level) || []).length > 0)
+ .map((g) => g.level);
+ const allGradesExpanded =
+ expandableLevels.length > 0 && expandableLevels.every((level) => expandedGrades[level]);
+
  return (
  <motion.div className="space-y-8" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
  {/* Page title row */}
@@ -424,67 +434,29 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
  )}
 
- {/* Top Summary Metrics Strip */}
- <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
- <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-[var(--color-primary-container)] text-[var(--color-primary)]">
- <School className="w-5 h-5" />
- </div>
- <div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- {classes.length}
- </div>
- <div className="text-label-small text-m3-sys-light-on-surface-variant">
- Total Sections
- </div>
- </div>
- </div>
+ {/* Compact stats: max 2 tiles, skeleton while loading, one line when empty */}
+      {isLoading ? (
+        <div role="status" aria-label="Loading class stats" className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      ) : classes.length === 0 ? (
+        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No sections yet</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Sections</div>
+            <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)] mt-1">{classes.length}</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-status-present-accent)] shadow-[var(--card-highlight),var(--elevation-1)]">
+            <div className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)]">Enrolled students</div>
+            <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)] mt-1">{classCounts.enrolledTotal}</div>
+          </div>
+        </div>
+      )}
 
- <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-[var(--color-status-present-bg)] text-[var(--color-status-present)]">
- <GraduationCap className="w-5 h-5" />
- </div>
- <div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- {classCounts.junior}
- </div>
- <div className="text-label-small text-m3-sys-light-on-surface-variant">
- Junior High (7-10)
- </div>
- </div>
- </div>
-
- <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-[var(--color-primary-container)] text-[var(--color-primary)]">
- <BookOpen className="w-5 h-5" />
- </div>
- <div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- {classCounts.senior}
- </div>
- <div className="text-label-small text-m3-sys-light-on-surface-variant">
- Senior High (11-12)
- </div>
- </div>
- </div>
-
- <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-[var(--color-status-late-bg)] text-[var(--color-status-late)]">
- <Layers className="w-5 h-5" />
- </div>
- <div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- {classCounts.enrolledTotal}
- </div>
- <div className="text-label-small text-m3-sys-light-on-surface-variant">
- Enrolled Students
- </div>
- </div>
- </div>
- </div>
-
- {/* Grade Category & Level Filtering Navigation */}
- <div className="bg-[var(--color-surface)] p-4 rounded-[var(--radius-md)] border border-[var(--color-border)] space-y-4">
+      {/* Grade Category & Level Filtering Navigation */}
+ <div className="space-y-4">
  {/* Top Category Tabs & Search Bar */}
  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
  <div className="hidden sm:flex items-center gap-2">
@@ -494,11 +466,11 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  {/* Search Input */}
  <div className="flex items-end gap-2 flex-1 sm:max-w-xs">
  <div className="relative flex-1 min-w-0">
- <label htmlFor="classes-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search classes</label>
- <Search className="absolute left-3.5 top-[2.1rem] w-4 h-4 text-m3-sys-light-on-surface-variant" />
+ <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-m3-sys-light-on-surface-variant" />
  <input
  id="classes-search"
- ref={searchInputRef}
+ aria-label="Search classes"
+ref={searchInputRef}
  type="text"
  placeholder="Search sections or subjects"
  value={searchQuery}
@@ -538,7 +510,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  {/* Grade Level Quick Chip Selector Row & Global Collapse/Expand Controls */}
  <div className="pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
- <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]">
+ <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]">
  <span className="text-label-small uppercase tracking-wider text-m3-sys-light-on-surface-variant font-semibold mr-1 shrink-0">
  Grade Chips:
  </span>
@@ -561,7 +533,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  }));
  }
  }}
- className={`snap-start shrink-0 px-3 py-2 min-h-9 rounded-full text-label-medium font-medium transition-all flex items-center gap-1.5 border ${
+ className={`snap-start shrink-0 px-3 py-2 min-h-11 rounded-full text-label-medium font-medium transition-all flex items-center gap-1.5 border ${
  isSelected
  ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary border-transparent shadow-sm"
  : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/40 hover:bg-m3-sys-light-surface-variant/40 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface"
@@ -569,7 +541,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  >
  <span>{g.title}</span>
  <span
- className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
+ className={`px-1.5 py-0.2 rounded-full text-[0.8125rem] font-bold ${isSelected ? "bg-[var(--color-surface)]/30 text-[var(--color-on-primary)]" : "bg-m3-sys-light-surface-variant text-m3-sys-light-on-surface-variant"}`}
  >
  {count}
  </span>
@@ -580,17 +552,10 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto pt-1 sm:pt-0">
  <button
- onClick={expandAllGrades}
- className="text-label-small font-semibold text-m3-sys-light-primary hover:underline px-2 py-1"
+ onClick={allGradesExpanded ? collapseAllGrades : expandAllGrades}
+ className="min-h-11 px-3 rounded-full text-[0.8125rem] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-container)]"
  >
- Expand All
- </button>
- <span className="text-m3-sys-light-outline-variant">•</span>
- <button
- onClick={collapseAllGrades}
- className="text-label-small font-semibold text-m3-sys-light-on-surface-variant hover:underline px-2 py-1"
- >
- Collapse All
+ {allGradesExpanded ? "Collapse all" : "Expand all"}
  </button>
  </div>
  </div>
@@ -624,166 +589,110 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  <div className="space-y-4">
  {activeGradeGroups.map((group) => {
  const gradeClasses = classesByGrade.get(group.level) || [];
- const isExpanded = searchQuery
- ? true
- : !!expandedGrades[group.level];
+ const isExpanded = searchQuery ? true : !!expandedGrades[group.level];
  const hasClasses = gradeClasses.length > 0;
 
  return (
- <div
- key={group.level}
- className="transition-all duration-200"
- >
- {/* Collapsible Card Header Header */}
- <div
- onClick={() => toggleGradeExpand(group.level)}
- className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-m3-sys-light-surface-variant/20 dark:hover:bg-m3-sys-dark-surface-variant/20 transition-colors select-none"
- >
- <div className="flex items-center gap-3.5">
- <div
- className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-title-medium ${group.badgeColor} shrink-0 shadow-sm`}
- >
- G{group.level}
- </div>
-
- <div>
- <div className="flex items-center gap-2 flex-wrap">
- <h2 className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- {group.title}
- </h2>
-
- <Badge
- variant={
- group.category === "JUNIOR_HIGH"
- ? "success"
- : "primary"
- }
- >
- {group.category === "JUNIOR_HIGH"
- ? "Junior High"
- : "Senior High"}
- </Badge>
-
- <span
- className={`text-label-small font-bold px-2.5 py-0.5 rounded-full border transition-all ${
- hasClasses
- ? "bg-m3-sys-light-secondary-container text-m3-sys-light-on-secondary-container border-m3-sys-light-outline-variant/30"
- : "bg-m3-sys-light-surface-variant/40 text-m3-sys-light-on-surface-variant border-transparent"
- }`}
- >
- {gradeClasses.length}{" "}
- {gradeClasses.length === 1 ? "Section" : "Sections"}
- </span>
- </div>
-
- {/* Collapsed Subtitle Preview */}
- <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-0.5 line-clamp-1">
- {!isExpanded && hasClasses
- ? `Sections: ${gradeClasses.map((c) => c.sectionName).join(", ")}`
- : group.description}
- </p>
- </div>
- </div>
-
- <div className="flex items-center gap-3 shrink-0 self-end sm:self-auto">
- {canManage && (
- <Button
- size="sm"
- variant="outline"
- onClick={(e) => {
- e.stopPropagation();
- handleOpenCreateForGrade(group.level);
- }}
- icon={<Plus className="w-3.5 h-3.5" />}
- className="rounded-full text-xs py-1.5 px-3"
- >
- Add Section
- </Button>
- )}
-
+ <div key={group.level} className="border-b border-[var(--color-border)] last:border-b-0">
  <button
  type="button"
- onClick={(e) => {
- e.stopPropagation();
- toggleGradeExpand(group.level);
- }}
- className="p-2 rounded-full hover:bg-m3-sys-light-surface-variant/50 text-m3-sys-light-on-surface-variant transition-colors"
- title={isExpanded ? "Collapse section" : "Expand section"}
- aria-label={
- isExpanded
- ? `Collapse ${group.title}`
- : `Expand ${group.title}`
- }
+ onClick={() => hasClasses && toggleGradeExpand(group.level)}
+ aria-expanded={hasClasses ? isExpanded : undefined}
+ disabled={!hasClasses}
+ className="w-full min-h-12 px-1 flex items-center justify-between gap-3 text-left disabled:cursor-default"
  >
- {isExpanded ? (
- <ChevronUp className="w-5 h-5 text-m3-sys-light-primary" />
+ <span className="flex items-center gap-2 min-w-0">
+ <span className="font-semibold text-[0.875rem] text-[var(--color-on-surface)] truncate">{group.title}</span>
+ <span className="text-[0.8125rem] text-[var(--color-text-muted)] shrink-0">
+ {gradeClasses.length} {gradeClasses.length === 1 ? "section" : "sections"}
+ </span>
+ </span>
+ {hasClasses &&
+ (isExpanded ? (
+ <ChevronUp className="w-5 h-5 text-[var(--color-primary)] shrink-0" aria-hidden="true" />
  ) : (
- <ChevronDown className="w-5 h-5 text-m3-sys-light-on-surface-variant" />
- )}
+ <ChevronDown className="w-5 h-5 text-[var(--color-text-muted)] shrink-0" aria-hidden="true" />
+ ))}
  </button>
- </div>
+
+ {hasClasses && isExpanded && (
+ <ul className="pb-2">
+ {gradeClasses.map((cls) => {
+ const subjects = (cls.subjects?.length ? cls.subjects : cls.subject ? [cls.subject] : [])
+ .slice(0, 2)
+ .join(", ");
+ return (
+ <li
+ key={cls.id}
+ className="py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ >
+ <div className="flex items-start justify-between gap-3">
+ <button
+ type="button"
+ onClick={() => handleViewSection(cls)}
+ className="min-w-0 flex-1 text-left"
+ >
+ <span className="block font-semibold text-[0.875rem] text-[var(--color-on-surface)] truncate">
+ {cls.sectionName}
+ </span>
+ <span className="block text-[0.8125rem] text-[var(--color-text-muted)] truncate mt-0.5">
+ {subjects || "No subjects"} · {cls.enrolledStudentIds?.length || 0} students
+ </span>
+ </button>
+ <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)] mt-1" aria-hidden="true" />
  </div>
 
- {/* Expanded Card Content Area */}
- <AnimatePresence initial={false}>
- {isExpanded && (
- <motion.div
- initial={{ height: 0, opacity: 0 }}
- animate={{ height: "auto", opacity: 1 }}
- exit={{ height: 0, opacity: 0 }}
- transition={{ duration: 0.2, ease: "easeInOut" }}
- className="overflow-hidden"
- >
- <div className="p-5 pt-2 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20 bg-m3-sys-light-surface-variant/10 dark:bg-m3-sys-dark-surface-variant/10">
- {gradeClasses.length === 0 ? (
- <div className="p-6 rounded-2xl border border-dashed border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 bg-m3-sys-light-surface/60 dark:bg-m3-sys-dark-surface/60 text-center space-y-2.5">
- <BookOpen className="w-7 h-7 text-m3-sys-light-on-surface-variant/40 mx-auto" />
- <div>
- <p className="text-title-small font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
- No Sections Created in {group.title}
- </p>
- <p className="text-body-small text-m3-sys-light-on-surface-variant max-w-sm mx-auto mt-0.5">
- Click below to create the first section for{" "}
- {group.title}.
- </p>
- </div>
- {canManage && (
+ <div className="flex items-center gap-2">
  <Button
+ variant="ghost"
  size="sm"
- variant="primary"
- onClick={() =>
- handleOpenCreateForGrade(group.level)
- }
- icon={<Plus className="w-3.5 h-3.5" />}
- className="rounded-full shadow-expressive-sm text-xs mt-1"
+ onClick={() => handleViewSection(cls)}
  >
- Create {group.title} Section
+ View section
  </Button>
+ <Button
+ variant="primary"
+ size="sm"
+ className="rounded-full"
+ onClick={() => handleCreateQuickSession(cls)}
+ >
+ Launch attendance
+ </Button>
+ {canManage && (
+ <details className="relative ml-auto">
+ <summary
+ aria-label={`Actions for ${cls.sectionName}`}
+ className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ >
+ <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+ </summary>
+ <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
+ <button
+ type="button"
+ onClick={() => handleOpenEdit(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
+ >
+ <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
+ </button>
+ <button
+ type="button"
+ onClick={() => handleDeleteClass(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
+ >
+ <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
+ </button>
+ </div>
+ </details>
  )}
  </div>
- ) : (
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
- {gradeClasses.map((cls) => (
- <ClassCard
- key={cls.id}
- cls={cls}
- onSelectClass={handleViewSection}
- onCreateSession={handleCreateQuickSession}
- onEditClass={canManage ? handleOpenEdit : undefined}
- onDeleteClass={
- canManage ? handleDeleteClass : undefined
- }
- />
- ))}
- </div>
- )}
- </div>
- </motion.div>
- )}
- </AnimatePresence>
- </div>
+ </li>
  );
  })}
+ </ul>
+ )}
+ </div>
+ );
+})}
  </div>
  )}
 

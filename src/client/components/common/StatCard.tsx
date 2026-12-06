@@ -33,7 +33,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon
       style={{ borderLeftColor: t.accent }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)] leading-tight">{title}</span>
+        <span className="text-[0.8125rem] font-semibold text-[var(--color-text-muted)] leading-tight">{title}</span>
         <div className="p-1.5 rounded-lg shrink-0 hidden sm:block" style={{ backgroundColor: t.bg, color: t.fg }}>{icon}</div>
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
@@ -54,7 +54,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon
           </svg>
         )}
       </div>
-      {subtitle && <p className="text-[0.75rem] leading-4 text-[var(--color-text-muted)] mt-1.5 line-clamp-2">{subtitle}</p>}
+      {subtitle && <p className="text-[0.8125rem] leading-4 text-[var(--color-text-muted)] mt-1.5 line-clamp-2">{subtitle}</p>}
     </div>
   );
 };

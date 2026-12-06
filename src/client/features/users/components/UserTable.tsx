@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { User } from "../../../../shared/types/auth";
 import { Badge } from "../../../components/common/Badge";
-import { ChevronRight, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ChevronRight, Copy, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useNotification } from "../../../context/NotificationContext";
 
 interface UserTableProps {
@@ -30,6 +30,14 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [detailUser, setDetailUser] = useState<User | null>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const copyId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id);
+      showToast("Account ID copied", "success");
+    } catch {
+      showToast("Could not copy ID", "error");
+    }
+  };
 
   const handleDeleteUser = async (u: User) => {
     if (!window.confirm(`Delete account "${u.name}" (${u.email})?`)) return;
@@ -76,8 +84,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-sm">
-          <label htmlFor="users-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search users</label>
-          <Search className="absolute left-3 top-[2.1rem] w-4 h-4 text-[var(--color-on-surface-variant)]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-on-surface-variant)]" />
           <input
             id="users-search"
             ref={searchInputRef}
@@ -107,9 +114,9 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           onClick={() => setIsFilterSheetOpen(true)}
           aria-label="Open role filter"
           aria-expanded={isFilterSheetOpen}
-          className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)]"
+          className="sm:hidden min-h-12 px-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
         >
-          <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filter
         </button>
       </div>
 
@@ -150,15 +157,15 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-[var(--color-on-surface)]">{u.name}</span>
-                  {u.gender === "MALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
-                  {u.gender === "FEMALE" && <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
+                  {u.gender === "MALE" && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">M</span>}
+                  {u.gender === "FEMALE" && <span className="text-[0.8125rem] font-bold px-1.5 py-0.5 rounded bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)]">F</span>}
                 </div>
                 <div className="text-body-small text-[var(--color-on-surface-variant)] break-words">{u.email}</div>
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
                   <Badge variant={u.role === "ADMIN" ? "rose" : u.role === "INSTRUCTOR" ? "indigo" : "emerald"}>
                     {u.role === "STUDENT" ? "Student" : u.role === "INSTRUCTOR" ? "Instructor" : "Admin"}
                   </Badge>
-                  <span className="text-label-small text-[var(--color-on-surface-variant)] font-mono">{u.studentId || u.id}</span>
+                  {u.studentId && <span className="text-label-small text-[var(--color-on-surface-variant)] font-mono">{u.studentId}</span>}
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
@@ -191,7 +198,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
                     </div>
                   </div>
                 </td>
-                <td className="p-4 font-mono text-[var(--color-on-surface-variant)]">{u.studentId || u.id}</td>
+                <td className="p-4 font-mono text-[var(--color-on-surface-variant)]">{u.studentId || "—"}</td>
                 <td className="p-4">
                   <Badge variant={u.role === "ADMIN" ? "rose" : u.role === "INSTRUCTOR" ? "indigo" : "emerald"}>
                     {u.role === "STUDENT" ? "Student" : u.role === "INSTRUCTOR" ? "Instructor" : "Admin"}
@@ -224,9 +231,18 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
             </div>
             <dl className="divide-y divide-[var(--color-border)] text-body-small">
               <div className="flex justify-between py-2"><dt className="text-[var(--color-text-muted)]">Role</dt><dd className="font-semibold text-[var(--color-on-surface)]">{detailUser.role}</dd></div>
-              {(detailUser.studentId || detailUser.id) && (
-                <div className="flex justify-between py-2"><dt className="text-[var(--color-text-muted)]">LRN / ID</dt><dd className="font-mono text-[var(--color-on-surface)]">{detailUser.studentId || detailUser.id}</dd></div>
+              {detailUser.studentId && (
+                <div className="flex justify-between py-2"><dt className="text-[var(--color-text-muted)]">LRN / Student ID</dt><dd className="font-mono text-[var(--color-on-surface)]">{detailUser.studentId}</dd></div>
               )}
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-[var(--color-text-muted)] shrink-0">Account ID</dt>
+                <dd className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-[var(--color-on-surface)] truncate">{detailUser.id}</span>
+                  <button type="button" onClick={() => void copyId(detailUser.id)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-primary)]" aria-label="Copy account ID">
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </dd>
+              </div>
               {detailUser.parentEmail && (
                 <div className="flex justify-between py-2 gap-4"><dt className="text-[var(--color-text-muted)]">Parent email</dt><dd className="text-[var(--color-on-surface)] truncate">{detailUser.parentEmail}</dd></div>
               )}
