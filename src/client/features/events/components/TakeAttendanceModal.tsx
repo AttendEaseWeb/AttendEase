@@ -345,7 +345,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setAttendanceState((prev) => ({ ...prev, [studentId]: status }))
  }}
- className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-[var(--radius-sm)] border transition-all duration-200 ${
+ className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-[var(--radius-sm)] border transition-[transform,opacity] duration-200 ${
  isActive
  ? `${colorClass} shadow-[var(--elevation-1)] transform scale-105 font-bold`
  : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
@@ -412,7 +412,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setViewMode("ADJUST");
  }}
- className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+ className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
  viewMode === "ADJUST" 
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
  : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
@@ -425,7 +425,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setViewMode("SWIPE");
  }}
- className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+ className={`flex-1 px-4 py-1.5 rounded-lg text-sm font-semibold transition-[transform,opacity] ${
  viewMode === "SWIPE" 
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
  : "text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
@@ -484,7 +484,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  return next;
  });
  }}
- className="min-h-11 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-label-small font-semibold text-[var(--color-on-surface)] hover:border-[var(--color-primary)] transition-colors"
+ className="min-h-11 px-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-label-small font-semibold text-[var(--color-on-surface)] hover:border-[var(--color-primary)] transition-[transform,opacity]"
  >
  Mark all present
  </button>
@@ -509,10 +509,11 @@ type="text"
  <div className="text-center py-8 text-[var(--color-text-muted)]">
  No students found matching "{searchQuery}".
  </div>
- ) : visibleStudents.map((student) => (
+ ) : visibleStudents.map((student, index) => (
  <div
  key={student.id}
- className="flex flex-col sm:flex-row sm:items-center justify-between py-3 min-h-14 border-b border-[var(--color-border)] last:border-b-0 gap-3"
+ className="stagger-item flex flex-col sm:flex-row sm:items-center justify-between py-3 min-h-14 border-b border-[var(--color-border)] last:border-b-0 gap-3"
+ style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
  >
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-[var(--color-primary)] font-bold text-lg shrink-0">

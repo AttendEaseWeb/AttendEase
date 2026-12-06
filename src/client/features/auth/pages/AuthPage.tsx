@@ -161,7 +161,7 @@ export const AuthPage: React.FC = () => {
  document.getElementById(nextMode === "LOGIN" ? "auth-mode-login" : "auth-mode-register")?.focus();
  }}
  id={m === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
- className={`relative min-h-12 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+ className={`relative min-h-12 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
  ? "text-[var(--color-on-primary)] font-semibold"
  : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
@@ -252,7 +252,7 @@ export const AuthPage: React.FC = () => {
  type="button"
  onClick={() => setRole(r.id as UserRole)}
  aria-pressed={isActive}
- className={`relative min-h-16 p-2.5 rounded-[var(--radius-md)] border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+ className={`relative min-h-16 p-2.5 rounded-[var(--radius-md)] border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-[transform,opacity] cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
  ? "text-[var(--color-on-primary-container)] font-bold border-[var(--color-primary)]"
  : "text-[var(--color-text-muted)] border-[var(--color-border)] bg-[var(--color-surface-2)] hover:border-[var(--color-primary)]"
@@ -283,9 +283,9 @@ export const AuthPage: React.FC = () => {
  {mode === "REGISTER" && (
  <motion.div
  key="register"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
@@ -336,9 +336,9 @@ export const AuthPage: React.FC = () => {
  {!(role === "STUDENT" && mode === "LOGIN") && (
  <motion.div
  key="credentials"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
@@ -374,9 +374,9 @@ export const AuthPage: React.FC = () => {
  {role === "STUDENT" && mode === "LOGIN" && (
  <motion.div
  key="student-id"
- initial={{ opacity: 0, height: 0, marginBottom: 0 }}
- animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
- exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+ initial={{ opacity: 0, y: 8 }}
+ animate={{ opacity: 1, y: 0 }}
+ exit={{ opacity: 0, y: -8 }}
  transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >

@@ -16,15 +16,15 @@ export const ScheduleNotice: React.FC = () => {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: -10, height: 0 }}
-        animate={{ opacity: 1, y: 0, height: "auto" }}
-        exit={{ opacity: 0, y: -10, height: 0 }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
         className="mb-6 overflow-hidden"
       >
         <div className="bg-[var(--color-status-late-bg)] border border-[var(--color-status-late)]/25 rounded-[var(--radius-md)] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[var(--elevation-1)] relative">
           <button
             onClick={() => setHideNotice(true)}
-            className="absolute top-3 right-3 p-1.5 text-[var(--color-status-late)] hover:brightness-95 rounded-full transition-colors"
+            className="absolute top-3 right-3 p-1.5 text-[var(--color-status-late)] hover:brightness-95 rounded-full transition-[transform,opacity]"
             title="Hide for now"
           >
             <X className="w-4 h-4" />
@@ -47,7 +47,7 @@ export const ScheduleNotice: React.FC = () => {
 
           <button
             onClick={() => setIsScheduleModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border border-[var(--color-status-late)]/30 hover:brightness-95 text-label-large font-bold rounded-full transition-colors shrink-0 w-full sm:w-auto justify-center"
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border border-[var(--color-status-late)]/30 hover:brightness-95 text-label-large font-bold rounded-full transition-[transform,opacity] shrink-0 w-full sm:w-auto justify-center"
           >
             <Settings className="w-4 h-4" />
             Configure Schedule

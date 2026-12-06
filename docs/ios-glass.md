@@ -84,7 +84,9 @@ States covered: loading skeletons, empty states, error states, toasts, sheets, m
 - Rooted the canvas on fixed radial glows and a noise overlay.
 - Restyled all shared components, the shell (top bar + floating dock) and the modal system into glass sheets.
 - Deterministic two-tone gradient avatars (directory, attendance).
-- Route transitions are slide + fade on the iOS curve; stat rings animate from zero; list stagger is 40ms.
+- Route transitions are slide + fade on the iOS curve; stat rings animate from zero.
+- 40ms list stagger (capped at 8) via `.stagger-item` + `--stagger` on dashboard sessions/absences/excuses, directory cards, attendance cards, Take Attendance rows and class section rows.
+- CSS transitions are restricted to `transform` and `opacity`; height/margin reveals were replaced with translate + fade.
 - Large titles collapse in place on scroll (transform/opacity only) and modal sheets can be dragged down to dismiss.
 - Menus are glass bottom sheets on mobile and popovers at `sm+`: the page-header actions, account/profile menu, sync status and section overflow menus.
 

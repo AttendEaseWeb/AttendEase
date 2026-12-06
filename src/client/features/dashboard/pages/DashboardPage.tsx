@@ -121,8 +121,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
           <EmptyState title="Nothing scheduled" description="Active and upcoming sessions will appear here." />
         ) : (
           <ul className="divide-y divide-[var(--color-border)]" aria-live="polite">
-            {activeSessions.map((session) => (
-              <li key={session.id} className="min-w-0 min-h-14 py-3 flex items-center justify-between gap-3">
+            {activeSessions.map((session, index) => (
+              <li key={session.id} className="stagger-item min-w-0 min-h-14 py-3 flex items-center justify-between gap-3" style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}>
                 <div className="min-w-0">
                   <h3 className="text-[0.875rem] font-bold text-[var(--color-on-surface)] truncate">{session.title}</h3>
                   <p className="text-[0.8125rem] leading-4 text-[var(--color-text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
@@ -178,8 +178,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
             <EmptyState title="No absences" description="Nice — you have no recent absences." />
           ) : (
             <ul className="divide-y divide-[var(--color-border)]">
-              {recentAbsences.map((record) => (
-                <li key={record.id} className="flex items-center gap-3 py-3 min-h-14">
+              {recentAbsences.map((record, index) => (
+                <li key={record.id} className="stagger-item flex items-center gap-3 py-3 min-h-14" style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}>
                   <span className="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--color-status-absent-bg)] text-[var(--color-status-absent)] inline-flex items-center justify-center shrink-0">
                     <XCircle className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -202,8 +202,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       {(user?.role === "INSTRUCTOR" || user?.role === "ADMIN") && pendingExcuses.length > 0 && (
         <Card title="Pending excuse requests" subtitle="Review student-submitted absences">
           <div className="divide-y divide-[var(--color-border)]">
-            {pendingExcuses.map((excuse) => (
-              <div key={excuse.id} className="py-3 min-h-14 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            {pendingExcuses.map((excuse, index) => (
+              <div key={excuse.id} className="stagger-item py-3 min-h-14 flex flex-col md:flex-row md:items-center justify-between gap-3" style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}>
                 <div className="min-w-0">
                   <h4 className="font-bold text-[var(--color-on-surface)]">{excuse.studentName}</h4>
                   <p className="text-body-small text-[var(--color-text-muted)] flex items-center gap-1.5 mt-1">

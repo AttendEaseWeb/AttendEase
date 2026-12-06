@@ -109,7 +109,7 @@ ref={searchInputRef}
  placeholder="Search student or section"
  value={searchTerm}
  onChange={(e) => setSearchTerm(e.target.value)}
- className="w-full pl-9 pr-3 py-2 text-body-medium bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] rounded-full text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-expressive-sm transition-shadow"
+ className="w-full pl-9 pr-3 py-2 text-body-medium bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] rounded-full text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-expressive-sm transition-[transform,opacity]"
  />
  </div>
 
@@ -182,7 +182,7 @@ ref={searchInputRef}
  return (
  <tr
  key={record.id}
- className="hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)] transition-colors"
+ className="hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)] transition-[transform,opacity]"
  >
  <td className="p-4">
  <div>
@@ -257,7 +257,7 @@ ref={searchInputRef}
  No attendance records found matching filters.
  </div>
  ) : (
- filtered.map((record) => {
+ filtered.map((record, index) => {
  const isJHS =
  record.category === "JUNIOR_HIGH" ||
  (record.gradeLevel && record.gradeLevel <= 10);

@@ -75,7 +75,7 @@ export const MenuSheetItem: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`w-full flex items-center gap-3 min-h-12 px-3 rounded-[var(--radius-md)] text-[0.9375rem] font-medium text-left transition-colors ${
+    className={`w-full flex items-center gap-3 min-h-12 px-3 rounded-[var(--radius-md)] text-[0.9375rem] font-medium text-left transition-[transform,opacity] ${
       tone === "danger"
         ? "text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)]"
         : "text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"

@@ -153,7 +153,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
 
       {/* Mobile cards */}
       <div className="min-[640px]:hidden space-y-3">
-        {filtered.map((u) => (
+        {filtered.map((u, index) => (
           <div key={u.id} className="min-h-14 rounded-[var(--radius-lg)] glass-card overflow-hidden">
             <button type="button" onClick={() => setDetailUser(u)} className="w-full p-3 flex items-center gap-3 text-left">
               <Avatar name={u.name} />
@@ -191,7 +191,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           </thead>
           <tbody className="divide-y divide-[var(--color-outline-variant)]/60 text-[var(--color-on-surface)]">
             {filtered.map((u) => (
-              <tr key={u.id} className="hover:bg-[var(--color-surface-variant)]/25 transition-colors">
+              <tr key={u.id} className="hover:bg-[var(--color-surface-variant)]/25 transition-[transform,opacity]">
                 <td className="p-4 pl-6">
                   <div className="flex items-center gap-3">
                     <Avatar name={u.name} />
@@ -208,7 +208,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
                   </Badge>
                 </td>
                 <td className="p-4 pr-6 text-right">
-                  <button type="button" onClick={() => handleDeleteUser(u)} className="p-2 min-h-11 min-w-11 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-error-container)] hover:text-[var(--color-on-error-container)] transition-colors inline-flex items-center justify-center" title="Delete account" aria-label={`Delete ${u.name}`}>
+                  <button type="button" onClick={() => handleDeleteUser(u)} className="p-2 min-h-11 min-w-11 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-error-container)] hover:text-[var(--color-on-error-container)] transition-[transform,opacity] inline-flex items-center justify-center" title="Delete account" aria-label={`Delete ${u.name}`}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </td>

@@ -367,7 +367,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  <button
  key={option.id}
  onClick={() => applyCategory(option.id)}
- className={`px-4 py-2 min-h-11 rounded-full text-label-large font-medium transition-all shrink-0 ${
+ className={`px-4 py-2 min-h-11 rounded-full text-label-large font-medium transition-[transform,opacity] shrink-0 ${
  isSelected
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
  : "bg-[var(--color-surface-2)] text-[var(--color-on-surface-variant)] hover:brightness-95"
@@ -535,7 +535,7 @@ ref={searchInputRef}
  }));
  }
  }}
- className={`snap-start shrink-0 px-3 py-2 min-h-11 rounded-full text-label-medium font-medium transition-all flex items-center gap-1.5 border ${
+ className={`snap-start shrink-0 px-3 py-2 min-h-11 rounded-full text-label-medium font-medium transition-[transform,opacity] flex items-center gap-1.5 border ${
  isSelected
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-transparent shadow-[var(--elevation-1)]"
  : "bg-[var(--color-surface)] border-[var(--color-border)] hover:bg-[var(--color-surface-2)] text-[var(--color-on-surface)]"
@@ -619,14 +619,15 @@ ref={searchInputRef}
 
  {hasClasses && isExpanded && (
  <ul className="pb-2">
- {gradeClasses.map((cls) => {
+ {gradeClasses.map((cls, index) => {
  const subjects = (cls.subjects?.length ? cls.subjects : cls.subject ? [cls.subject] : [])
  .slice(0, 2)
  .join(", ");
  return (
  <li
  key={cls.id}
- className="py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ className="stagger-item py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
  >
  <div className="flex items-start justify-between gap-3">
  <button

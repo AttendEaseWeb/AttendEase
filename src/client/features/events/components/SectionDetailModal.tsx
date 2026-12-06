@@ -552,7 +552,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  key={s}
  type="button"
  onClick={() => handleAddSubjectToSection(s)}
- className="px-2 py-0.5 rounded-full text-label-small bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] hover:bg-[var(--color-primary-container)] hover:text-[var(--color-primary)] cursor-pointer transition-colors"
+ className="px-2 py-0.5 rounded-full text-label-small bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] hover:bg-[var(--color-primary-container)] hover:text-[var(--color-primary)] cursor-pointer transition-[transform,opacity]"
  >
  + {s}
  </button>
@@ -567,7 +567,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  <button
  type="button"
  onClick={() => setSelectedSubject("ALL")}
- className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-1.5 transition-[transform,opacity] whitespace-nowrap cursor-pointer ${
  selectedSubject === "ALL"
  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)] shadow-expressive-sm"
  : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] dark:bg-[var(--color-surface-2)] dark:text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
@@ -592,7 +592,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
  key={subj}
  type="button"
  onClick={() => setSelectedSubject(subj)}
- className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer border ${
+ className={`px-4 py-2 rounded-[var(--radius-md)] text-label-medium font-semibold flex items-center gap-2 transition-[transform,opacity] whitespace-nowrap cursor-pointer border ${
  isSelected
  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] dark:bg-[var(--color-primary-container)] dark:text-[var(--color-on-primary-container)] border-[var(--color-primary)] shadow-[var(--elevation-1)]"
  : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-on-surface)] hover:border-[var(--color-primary)] dark:hover:border-[var(--color-primary)]"

@@ -183,7 +183,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  <button
  type="button"
  onClick={loadRoster}
- className="w-full flex items-center justify-between text-label-medium text-[var(--color-on-surface)] hover:text-[var(--color-primary)] py-1 transition-colors cursor-pointer"
+ className="w-full flex items-center justify-between text-label-medium text-[var(--color-on-surface)] hover:text-[var(--color-primary)] py-1 transition-[transform,opacity] cursor-pointer"
  >
  <span className="flex items-center gap-2 font-semibold">
  <Users className="w-4 h-4 text-[var(--color-primary)]" />
@@ -197,7 +197,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </button>
 
  <div
- className={`grid transition-all duration-200 ease-out transform-gpu ${
+ className={`grid transition-[transform,opacity] duration-200 ease-out transform-gpu ${
  isRosterOpen
  ? "grid-rows-[1fr] opacity-100 mt-2"
  : "grid-rows-[0fr] opacity-0 mt-0"

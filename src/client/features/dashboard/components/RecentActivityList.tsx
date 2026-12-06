@@ -14,7 +14,7 @@ const container = {
  hidden: { opacity: 0 },
  show: {
  opacity: 1,
- transition: { staggerChildren: 0.05 }
+ transition: { staggerChildren: 0.04 }
  }
 };
 
@@ -43,7 +43,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
  <motion.div
  variants={item}
  key={record.id}
- className="flex items-center justify-between p-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-2)] transition-[background-color,border-color] duration-200"
+ className="flex items-center justify-between p-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity] duration-200"
  >
  <div className="flex items-center gap-3">
  <div

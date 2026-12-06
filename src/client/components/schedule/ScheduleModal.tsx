@@ -103,7 +103,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
             <button
               key={day}
               onClick={() => setActiveTab(day)}
-              className={`px-4 py-2 rounded-full whitespace-nowrap font-medium text-label-large transition-colors shrink-0 ${
+              className={`px-4 py-2 rounded-full whitespace-nowrap font-medium text-label-large transition-[transform,opacity] shrink-0 ${
                 activeTab === day
                   ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)]"
                   : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:text-[var(--color-text-muted)] dark:hover:bg-[var(--color-surface-2)]"
@@ -236,7 +236,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
                     <button
                       onClick={() => removeEntry(entry.id)}
-                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-colors ml-auto shrink-0"
+                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-[transform,opacity] ml-auto shrink-0"
                       title="Remove slot"
                       aria-label="Remove slot"
                     >
