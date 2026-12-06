@@ -38,7 +38,7 @@ Status is always **color + icon + text label**. The vivid hex is the accent; the
 
 ## Type, spacing, shape, motion
 
-- **Type:** system stack (`system-ui, -apple-system, "Segoe UI", Roboto, …`), no remote fonts. Scale 12 / 14 / 16 / 20 / 24 / 32; weights 400 / 600 / 700.
+- **Type:** system stack (`system-ui, -apple-system, "Segoe UI", Roboto, …`), no remote fonts. Scale 12 / 14 / 16 / 20 / 24 / 32 (nothing below 12px); weights 400 / 600 / 700.
 - **Spacing:** 4px grid (`--space-1…8`).
 - **Radii:** 12 / 20 / 28 (`--radius-sm/md/lg`).
 - **Elevation:** 3 tonal shadows plus one primary-glow shadow. Cards use a 1px border + faint top highlight (`--card-highlight`).
@@ -99,5 +99,5 @@ Auth (role cards), Dashboard (compact greeting, attendance ring, recent absences
 - `node node_modules/typescript/bin/tsc --noEmit`
 - `npm test`
 - `npm audit`
-- `.github/workflows/ui-screenshots.yml` (manual dispatch): builds with `VITE_ENABLE_DEMO_LOGINS=true`, serves with `vite preview`, runs `scripts/shots.mjs` for public/student/instructor/admin at 360/768/1280 in light and dark, and uploads `screenshots/` + `axe-*.json`.
+- `.github/workflows/ui-screenshots.yml` (manual dispatch): builds with `VITE_ENABLE_DEMO_LOGINS=true`, serves with `vite preview`, runs `scripts/shots.mjs` for public/student/instructor/admin at 360/768/1280 in light and dark, and uploads `screenshots/` + combined `axe.json`.
 - Locally: `node scripts/shots.mjs` (Termux uses the system Chromium).

@@ -36,6 +36,6 @@ CHROME_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
 
 ## Output
 
-`screenshots/<role>-<screen>-<width>-<theme>.png` plus `screenshots/axe-<role>.json`. Axe runs on every capture; the script exits non-zero when any violation is found.
+`screenshots/<role>-<screen>-<width>-<theme>.png`, `screenshots/axe-<role>.json`, and a combined `screenshots/axe.json`. Axe runs on every capture; the script exits non-zero when any violation is found.
 
 For the full design contract see `docs/design-system.md`.
