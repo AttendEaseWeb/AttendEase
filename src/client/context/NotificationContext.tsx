@@ -44,7 +44,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-md w-full px-4 transform-gpu"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-5 inset-x-0 lg:inset-x-auto lg:right-5 z-[70] flex flex-col gap-2 max-w-md w-full mx-auto lg:mx-0 px-4 transform-gpu pointer-events-none [&>*]:pointer-events-auto"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -54,7 +54,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
               className="flex items-center justify-between gap-3 p-4 rounded-2xl shadow-[var(--card-highlight),var(--elevation-3)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-body-small font-medium"
             >
               <div className="flex items-center gap-3">

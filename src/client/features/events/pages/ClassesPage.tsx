@@ -36,6 +36,8 @@ import {
  ChevronsUpDown,
  Layers,
  Star,
+ SlidersHorizontal,
+ X,
 } from "lucide-react";
 
 interface ClassesPageProps {}
@@ -147,6 +149,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  "ALL",
  );
  const [selectedGradeFilter, setSelectedGradeFilter] = useState<number>(0); // 0 = all grades
+ const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
  useEffect(() => {
  if (!selectedGradeFilter) return;
  document
@@ -342,6 +345,35 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  return `${h12}:${minutes} ${ampm}`;
  };
 
+ const applyCategory = (id: "ALL" | GradeCategory) => {
+ setCategoryFilter(id);
+ setSelectedGradeFilter(0);
+ };
+ const categoryTabs = (
+ <>
+ {([
+ { id: "ALL", label: `All (${classes.length})` },
+ { id: "JUNIOR_HIGH", label: "Junior High" },
+ { id: "SENIOR_HIGH", label: "Senior High" },
+ ] as const).map((option) => {
+ const isSelected = categoryFilter === option.id && selectedGradeFilter === 0;
+ return (
+ <button
+ key={option.id}
+ onClick={() => applyCategory(option.id)}
+ className={`px-4 py-2 min-h-11 rounded-full text-label-large font-medium transition-all shrink-0 ${
+ isSelected
+ ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+ : "bg-[var(--color-surface-2)] text-[var(--color-on-surface-variant)] hover:brightness-95"
+ }`}
+ >
+ {option.label}
+ </button>
+ );
+ })}
+ </>
+ );
+
  return (
  <motion.div className="space-y-8" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
  {/* Page title row */}
@@ -452,57 +484,16 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  </div>
 
  {/* Grade Category & Level Filtering Navigation */}
- <div className="bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-5 rounded-3xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-expressive-sm space-y-4">
+ <div className="bg-[var(--color-surface)] p-4 rounded-[var(--radius-md)] border border-[var(--color-border)] space-y-4">
  {/* Top Category Tabs & Search Bar */}
  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
- <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 sm:pb-0 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)]">
- <button
- onClick={() => {
- setCategoryFilter("ALL");
- setSelectedGradeFilter(0);
- }}
- className={`px-4 py-2 rounded-full text-label-large font-medium transition-all shrink-0 ${
- categoryFilter === "ALL" && selectedGradeFilter === 0
- ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary shadow-sm"
- : "bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant/60"
- }`}
- >
- All Grades ({classes.length} Sections)
- </button>
-
- <button
- onClick={() => {
- setCategoryFilter("JUNIOR_HIGH");
- setSelectedGradeFilter(0);
- }}
- className={`px-4 py-2 rounded-full text-label-large font-medium transition-all shrink-0 flex items-center gap-1.5 ${
- categoryFilter === "JUNIOR_HIGH" && selectedGradeFilter === 0
- ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
- : "bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant/60"
- }`}
- >
- <GraduationCap className="w-4 h-4" />
- Junior High (7–10)
- </button>
-
- <button
- onClick={() => {
- setCategoryFilter("SENIOR_HIGH");
- setSelectedGradeFilter(0);
- }}
- className={`px-4 py-2 rounded-full text-label-large font-medium transition-all shrink-0 flex items-center gap-1.5 ${
- categoryFilter === "SENIOR_HIGH" && selectedGradeFilter === 0
- ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
- : "bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 text-m3-sys-light-on-surface-variant hover:bg-m3-sys-light-surface-variant/60"
- }`}
- >
- <GraduationCap className="w-4 h-4" />
- Senior High (11–12)
- </button>
+ <div className="hidden sm:flex items-center gap-2">
+ {categoryTabs}
  </div>
 
  {/* Search Input */}
- <div className="relative flex-1 sm:max-w-xs">
+ <div className="flex items-end gap-2 flex-1 sm:max-w-xs">
+ <div className="relative flex-1 min-w-0">
  <label htmlFor="classes-search" className="block text-label-small font-semibold text-[var(--color-text-muted)] mb-1">Search classes</label>
  <Search className="absolute left-3.5 top-[2.1rem] w-4 h-4 text-m3-sys-light-on-surface-variant" />
  <input
@@ -512,10 +503,38 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  placeholder="Search sections or subjects"
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
- className="w-full pl-9 pr-3 py-2 text-body-medium bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface placeholder-m3-sys-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary"
+ className="w-full min-h-12 pl-9 pr-3 py-2 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
  />
  </div>
+ <button
+ type="button"
+ onClick={() => setIsFilterSheetOpen(true)}
+ aria-label="Open filters"
+ aria-expanded={isFilterSheetOpen}
+ className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)] shrink-0"
+ >
+ <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+ </button>
  </div>
+ </div>
+
+ {isFilterSheetOpen && (
+ <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filter classes">
+ <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
+ <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+ <div className="flex items-center justify-between">
+ <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filter classes</h2>
+ <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
+ <X className="w-5 h-5 mx-auto" aria-hidden="true" />
+ </button>
+ </div>
+ <div className="flex flex-wrap gap-2">{categoryTabs}</div>
+ <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
+ Show results
+ </button>
+ </div>
+ </div>
+ )}
 
  {/* Grade Level Quick Chip Selector Row & Global Collapse/Expand Controls */}
  <div className="pt-3 border-t border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">

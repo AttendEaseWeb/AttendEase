@@ -113,23 +113,14 @@ export const AttendancePage: React.FC = () => {
             >
               Excuse
             </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setIsManualModalOpen(true)}
-              icon={<Plus className="w-4 h-4" />}
-              className="rounded-full"
-            >
-              Manual override
-            </Button>
-          )
+          ) : undefined
         }
         menu={[
           { label: "Refresh", icon: <RefreshCw className="w-4 h-4" aria-hidden="true" />, onClick: fetchRecords },
           ...(user?.role === "STUDENT"
             ? []
             : [
+                { label: "Manual override", icon: <Plus className="w-4 h-4" aria-hidden="true" />, onClick: () => setIsManualModalOpen(true) },
                 { label: "Export Excel", icon: <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />, onClick: handleExportExcel },
                 { label: "Export PDF", icon: <FileText className="w-4 h-4" aria-hidden="true" />, onClick: handleExportPDF },
               ]),

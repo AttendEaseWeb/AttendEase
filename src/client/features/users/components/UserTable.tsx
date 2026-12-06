@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { User } from "../../../../shared/types/auth";
 import { Badge } from "../../../components/common/Badge";
-import { ChevronRight, Search, Trash2, X } from "lucide-react";
+import { ChevronRight, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useNotification } from "../../../context/NotificationContext";
 
 interface UserTableProps {
@@ -29,6 +29,7 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
   }, []);
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [detailUser, setDetailUser] = useState<User | null>(null);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   const handleDeleteUser = async (u: User) => {
     if (!window.confirm(`Delete account "${u.name}" (${u.email})?`)) return;
@@ -93,14 +94,52 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           aria-label="Filter by role"
-          className="min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="hidden sm:block min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
         >
           <option value="ALL">All roles</option>
           <option value="ADMIN">Admin</option>
           <option value="INSTRUCTOR">Instructor</option>
           <option value="STUDENT">Student</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => setIsFilterSheetOpen(true)}
+          aria-label="Open role filter"
+          aria-expanded={isFilterSheetOpen}
+          className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)]"
+        >
+          <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+        </button>
       </div>
+
+      {isFilterSheetOpen && (
+        <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filter directory">
+          <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
+          <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filter directory</h2>
+              <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
+                <X className="w-5 h-5 mx-auto" aria-hidden="true" />
+              </button>
+            </div>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              aria-label="Filter by role"
+              className="w-full min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-2xl px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            >
+              <option value="ALL">All roles</option>
+              <option value="ADMIN">Admin</option>
+              <option value="INSTRUCTOR">Instructor</option>
+              <option value="STUDENT">Student</option>
+            </select>
+            <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
+              Show {filtered.length} result{filtered.length === 1 ? "" : "s"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile cards */}
       <div className="min-[640px]:hidden space-y-3">

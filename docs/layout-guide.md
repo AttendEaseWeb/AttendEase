@@ -40,12 +40,20 @@ Every page starts with a title row, not a hero card: H1 24px/700 on the left, on
 ## Search and filters
 
 - One search field. No keyboard hints on touch screens.
-- Filters collapse into an icon that opens a bottom sheet below 640px.
+- Filters collapse into an icon that opens a bottom sheet below 640px (Classes, Attendance log, Directory).
 - Chips scroll horizontally with hidden scrollbars, snap points, edge fade, and the selected chip scrolled into view.
 
 ## Forms
 
-Single column, label above, 48px inputs, 2px primary focus ring, sticky bottom action bar.
+Single column, label above, 48px inputs, 2px primary focus ring, sticky bottom action bar. Applied to login, excuse request, schedule and directory sheets.
+
+## Secondary screens
+
+- **Excuses:** submit form with labeled 48px fields and a sticky action bar; list rows inside the dashboard card; approve/reject stays on the row.
+- **Schedule:** 56px entry rows, labeled time fields, sticky Done bar.
+- **Settings:** the avatar menu (theme, install, schedule, sign out) is the settings surface.
+- **Notifications:** toasts sit above the bottom nav on mobile, use 200ms ease, and never cover the bars.
+- **Login:** the identifier field follows the role (LRN for students, email for staff); the test-login row and Account Type picker are unchanged.
 
 ## Breakpoints
 
