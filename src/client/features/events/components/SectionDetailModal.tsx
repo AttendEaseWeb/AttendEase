@@ -676,11 +676,11 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
 
  {/* Quick KPIs for Subject */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
- <div className="p-3 rounded-2xl bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/20">
- <div className="text-label-small font-medium text-m3-sys-light-on-surface-variant">
+ <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] shadow-[var(--card-highlight),var(--elevation-1)]">
+ <div className="text-label-small font-semibold text-[var(--color-text-muted)]">
  Sessions Conducted
  </div>
- <div className="text-title-medium font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-0.5">
+ <div className="text-title-large font-bold text-[var(--color-on-surface)] mt-1">
  {filteredSessions.length}
  </div>
  </div>

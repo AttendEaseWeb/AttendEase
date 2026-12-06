@@ -92,7 +92,7 @@ WCAG AA needs 4.5:1 for body text.
 
 ## Screen coverage
 
-Auth (role cards), Dashboard (compact greeting, attendance ring, recent absences, admin stats, pending excuses), Classes (list, grade groups, class detail), Schedule, Sessions, Attendance records, Take Attendance, Excuses (submit/list/approve/reject), Users/Directory, Settings/profile menu, Notifications/toasts, Offline banner, Sync status, modals.
+Auth (role cards), Dashboard (compact greeting, attendance ring, recent absences, admin stats, pending excuses), Classes (list, grade groups, class detail), Schedule, Sessions (styled inside class detail + dashboard "Today"; no standalone Sessions route), Attendance records, Take Attendance, Excuses (submit/list/approve/reject), Users/Directory, Settings/profile menu, Notifications/toasts, Offline banner, Sync status, modals.
 
 ## Verification
 
