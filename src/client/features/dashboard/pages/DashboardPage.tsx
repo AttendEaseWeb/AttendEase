@@ -98,7 +98,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       </section>
 
       {dashboardError && (
-        <div role="alert" className="rounded-2xl border border-[var(--color-error)]/30 bg-[var(--color-error-container)] p-4 text-body-medium text-[var(--color-on-error-container)]">
+        <div role="alert" className="rounded-[var(--radius-md)] border border-[var(--color-error)]/30 bg-[var(--color-error-container)] p-4 text-body-medium text-[var(--color-on-error-container)]">
           {dashboardError}
         </div>
       )}
@@ -180,7 +180,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
             <ul className="divide-y divide-[var(--color-border)]">
               {recentAbsences.map((record) => (
                 <li key={record.id} className="flex items-center gap-3 py-3 min-h-14">
-                  <span className="w-9 h-9 rounded-xl bg-[var(--color-status-absent-bg)] text-[var(--color-status-absent)] inline-flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--color-status-absent-bg)] text-[var(--color-status-absent)] inline-flex items-center justify-center shrink-0">
                     <XCircle className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">

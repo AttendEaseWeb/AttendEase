@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { X } from "lucide-react";
 
 export interface ModalProps {
@@ -22,6 +22,7 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = "md",
 }) => {
   const titleId = useId();
+  const dragControls = useDragControls();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousOverflowRef = useRef<string>("");
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -127,9 +128,23 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 32, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            drag="y"
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 120 || info.velocity.y > 800) onClose();
+            }}
             className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.75rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
           >
-            <div className="sheet-grabber sm:hidden mb-3 shrink-0" aria-hidden="true" />
+            <div
+              className="sm:hidden mb-3 shrink-0 py-2 -mt-2 touch-none cursor-grab active:cursor-grabbing"
+              onPointerDown={(e) => dragControls.start(e)}
+              aria-hidden="true"
+            >
+              <div className="sheet-grabber" />
+            </div>
             <div className="flex items-center justify-between pb-3 sm:pb-4 shrink-0">
               <h2
                 id={titleId}

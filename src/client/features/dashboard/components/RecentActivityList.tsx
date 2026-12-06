@@ -29,7 +29,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
  return (
  <motion.div variants={container} initial="hidden" animate="show" className="space-y-3">
  {records.length === 0 ? (
- <div className="p-8 text-center text-m3-sys-light-on-surface-variant text-body-small">
+ <div className="p-8 text-center text-[var(--color-text-muted)] text-body-small">
  No recent attendance activity recorded yet.
  </div>
  ) : (
@@ -43,24 +43,24 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
  <motion.div
  variants={item}
  key={record.id}
- className="flex items-center justify-between p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 hover:bg-m3-sys-light-surface-variant/40 transition-[background-color,border-color] duration-200"
+ className="flex items-center justify-between p-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-2)] transition-[background-color,border-color] duration-200"
  >
  <div className="flex items-center gap-3">
  <div
- className={`p-2.5 rounded-xl shrink-0 shadow-sm ${isJHS ? "bg-[var(--color-status-present-bg)] text-[var(--color-status-present)]" : "bg-[var(--color-primary-container)] text-[var(--color-primary)]"}`}
+ className={`p-2.5 rounded-[var(--radius-sm)] shrink-0 shadow-[var(--elevation-1)] ${isJHS ? "bg-[var(--color-status-present-bg)] text-[var(--color-status-present)]" : "bg-[var(--color-primary-container)] text-[var(--color-primary)]"}`}
  >
  <UserCheck className="w-4 h-4" />
  </div>
  <div>
  <div className="flex items-center gap-2 flex-wrap">
- <span className="font-semibold text-label-large text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <span className="font-semibold text-label-large text-[var(--color-on-surface)]">
  {record.studentName}
  </span>
  <Badge variant={isJHS ? "success" : "primary"}>
  {record.gradeLevel ? `Grade ${record.gradeLevel}` : code}
  </Badge>
  </div>
- <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mt-1">
+ <p className="text-body-small text-[var(--color-text-muted)] mt-1">
  {section} ({record.subject || code}) •{" "}
  {formatDateTime(record.checkInTime)}
  </p>

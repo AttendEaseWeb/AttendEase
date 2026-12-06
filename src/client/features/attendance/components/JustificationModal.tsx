@@ -82,11 +82,11 @@ export const JustificationModal: React.FC<Props> = ({
  maxWidth="md"
  >
  <div className="space-y-4">
- <div className="p-3 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-xl">
+ <div className="p-3 bg-[var(--color-surface-2)] rounded-[var(--radius-sm)]">
  <p className="text-body-medium font-bold">{record.subject} ({record.sectionName})</p>
  <p className="text-body-small opacity-70">{new Date(record.checkInTime).toLocaleString()}</p>
  {!isStudent && (
- <p className="text-body-small font-bold mt-2 text-m3-sys-light-primary dark:text-m3-sys-dark-primary">
+ <p className="text-body-small font-bold mt-2 text-[var(--color-primary)]">
  Student: {record.studentName}
  </p>
  )}
@@ -112,7 +112,7 @@ export const JustificationModal: React.FC<Props> = ({
  <div className="space-y-4">
  <div>
  <p className="text-label-small uppercase tracking-wider opacity-70 mb-1">Submitted Reason</p>
- <div className="p-3 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-xl">
+ <div className="p-3 bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] rounded-[var(--radius-sm)]">
  {record.justification}
  </div>
  </div>
@@ -125,7 +125,7 @@ export const JustificationModal: React.FC<Props> = ({
  </div>
 
  {!isStudent && hasPending && (
- <div className="flex justify-end gap-2 pt-4 border-t border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30">
+ <div className="flex justify-end gap-2 pt-4 border-t border-[var(--color-border)]">
  <Button variant="outline" onClick={() => handleResolve("REJECTED")} disabled={isSubmitting} className="!text-[var(--color-status-absent)] hover:!bg-[var(--color-status-absent-bg)]">Reject</Button>
  <Button variant="primary" onClick={() => handleResolve("APPROVED")} disabled={isSubmitting}>Approve as Excused</Button>
  </div>

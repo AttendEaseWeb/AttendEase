@@ -79,7 +79,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  <Card
  variant="filled"
  hoverable
- className="relative group overflow-hidden flex flex-col justify-between border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-expressive-sm"
+ className="relative group overflow-hidden flex flex-col justify-between border border-[var(--color-border)] shadow-expressive-sm"
  >
  {/* Top Banner Accent */}
  <div
@@ -97,12 +97,12 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  : `Grade ${cls.gradeLevel} • Senior High`}
  </Badge>
  {cls.strand && (
- <span className="text-label-small font-bold px-2 py-0.5 rounded-md bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container">
+ <span className="text-label-small font-bold px-2 py-0.5 rounded-md bg-[var(--color-secondary-container)] text-[var(--color-on-secondary-container)]">
  {cls.strand} Strand
  </span>
  )}
  </div>
- <h3 className="text-title-large font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-1">
+ <h3 className="text-title-large font-bold text-[var(--color-on-surface)] mt-1">
  {cls.sectionName}
  </h3>
  </div>
@@ -115,7 +115,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  >
  <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
  </summary>
- <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
+ <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
  {onEditClass && (
  <button
  type="button"
@@ -141,8 +141,8 @@ export const ClassCard: React.FC<ClassCardProps> = ({
 
  {/* Subjects List Under Section */}
  <div className="space-y-1.5 pt-1">
- <div className="text-label-small font-semibold text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant flex items-center gap-1.5">
- <BookOpen className="w-3.5 h-3.5 text-m3-sys-light-primary" />
+ <div className="text-label-small font-semibold text-[var(--color-text-muted)] flex items-center gap-1.5">
+ <BookOpen className="w-3.5 h-3.5 text-[var(--color-primary)]" />
  Subjects ({subjectList.length}):
  </div>
  <div className="flex flex-wrap gap-1.5">
@@ -150,13 +150,13 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  subjectList.map((sub, idx) => (
  <span
  key={`${sub}-${idx}`}
- className="text-label-small font-medium px-2.5 py-1 rounded-full bg-m3-sys-light-surface-variant/60 dark:bg-m3-sys-dark-surface-variant/60 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40"
+ className="text-label-small font-medium px-2.5 py-1 rounded-full bg-[var(--color-surface-2)] text-[var(--color-on-surface)] border border-[var(--color-border)]"
  >
  {sub}
  </span>
  ))
  ) : (
- <span className="text-label-small italic text-m3-sys-light-on-surface-variant">
+ <span className="text-label-small italic text-[var(--color-text-muted)]">
  No subjects assigned
  </span>
  )}
@@ -164,9 +164,9 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </div>
 
  {/* Instructor Details */}
- <div className="space-y-2 text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant pt-2 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20">
+ <div className="space-y-2 text-body-small text-[var(--color-text-muted)] pt-2 border-t border-[var(--color-border)]">
  <div className="flex items-center gap-2">
- <GraduationCap className="w-4 h-4 text-m3-sys-light-primary shrink-0" />
+ <GraduationCap className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
  <span className="truncate">
  Adviser/Instructor: <strong>{cls.instructorName}</strong>
  </span>
@@ -175,20 +175,20 @@ export const ClassCard: React.FC<ClassCardProps> = ({
 
  {/* Description if present */}
  {cls.description && (
- <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant line-clamp-2">
+ <p className="text-body-small text-[var(--color-text-muted)] line-clamp-2">
  {cls.description}
  </p>
  )}
 
  {/* Student Enrolled Roster Accordion */}
- <div className="pt-2 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20">
+ <div className="pt-2 border-t border-[var(--color-border)]">
  <button
  type="button"
  onClick={loadRoster}
- className="w-full flex items-center justify-between text-label-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface hover:text-m3-sys-light-primary py-1 transition-colors cursor-pointer"
+ className="w-full flex items-center justify-between text-label-medium text-[var(--color-on-surface)] hover:text-[var(--color-primary)] py-1 transition-colors cursor-pointer"
  >
  <span className="flex items-center gap-2 font-semibold">
- <Users className="w-4 h-4 text-m3-sys-light-primary" />
+ <Users className="w-4 h-4 text-[var(--color-primary)]" />
  Enrolled Students ({cls.enrolledStudentIds?.length || 0})
  </span>
  {isRosterOpen ? (
@@ -206,23 +206,23 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  }`}
  >
  <div className="overflow-hidden">
- <div className="p-3 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 rounded-xl space-y-1.5 text-label-small">
+ <div className="p-3 bg-[var(--color-surface-2)] rounded-[var(--radius-sm)] space-y-1.5 text-label-small">
  {isLoadingRoster ? (
- <p className="text-m3-sys-light-on-surface-variant text-center py-1">
+ <p className="text-[var(--color-text-muted)] text-center py-1">
  Loading roster...
  </p>
  ) : enrolledStudentNames.length > 0 ? (
  enrolledStudentNames.map((s) => (
  <div
  key={s.id}
- className="flex items-center gap-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface"
+ className="flex items-center gap-2 text-[var(--color-on-surface)]"
  >
  <UserCheck className="w-3.5 h-3.5 text-[var(--color-status-present)]" />
  <span>{s.name}</span>
  </div>
  ))
  ) : (
- <p className="text-m3-sys-light-on-surface-variant italic">
+ <p className="text-[var(--color-text-muted)] italic">
  No students enrolled yet. Edit class to add students.
  </p>
  )}
@@ -233,7 +233,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </div>
 
  {/* Footer Actions */}
- <div className="p-4 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20 flex items-center justify-between gap-2">
+ <div className="p-4 bg-[var(--color-surface-2)] border-t border-[var(--color-border)] flex items-center justify-between gap-2">
  {onSelectClass && (
  <Button
  variant="ghost"

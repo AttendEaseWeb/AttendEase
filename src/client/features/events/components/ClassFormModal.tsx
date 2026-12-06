@@ -350,15 +350,15 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  >
  <form onSubmit={handleSubmit} className="space-y-5 pr-1">
  {/* Grade Level & Category Selector */}
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[var(--color-surface-2)] p-4 rounded-[var(--radius-md)] border border-[var(--color-border)]">
  <div className="flex flex-col gap-1.5">
  <div className="flex items-center justify-between">
- <label className="text-label-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface font-semibold flex items-center gap-1.5">
- <GraduationCap className="w-4 h-4 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+ <label className="text-label-medium text-[var(--color-on-surface)] font-semibold flex items-center gap-1.5">
+ <GraduationCap className="w-4 h-4 text-[var(--color-primary)]" />
  Grade Level
  </label>
  {autoDetectedMessage && (
- <span className="text-[0.8125rem] font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary bg-m3-sys-light-primary-container/60 dark:bg-m3-sys-dark-primary-container/60 px-2 py-0.5 rounded-full animate-fade-in">
+ <span className="text-[0.8125rem] font-medium text-[var(--color-primary)] bg-[var(--color-primary-container)] px-2 py-0.5 rounded-full animate-fade-in">
  ✨ {autoDetectedMessage}
  </span>
  )}
@@ -368,7 +368,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  onChange={(e) =>
  setGradeLevel(Number(e.target.value) as GradeLevel)
  }
- className="w-full rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-3 text-body-medium font-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
+ className="w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-3 text-body-medium font-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
  >
  <optgroup label="Junior High School (Grades 7-10)">
  <option value={7}>Grade 7 (Junior High)</option>
@@ -385,13 +385,13 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
 
  {category === "SENIOR_HIGH" ? (
  <div className="flex flex-col gap-1.5">
- <label className="text-label-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface font-semibold">
+ <label className="text-label-medium text-[var(--color-on-surface)] font-semibold">
  Senior High Track / Strand
  </label>
  <select
  value={strand}
  onChange={(e) => setStrand(e.target.value as SeniorHighStrand)}
- className="w-full rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-3 text-body-medium font-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
+ className="w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-3 text-body-medium font-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
  >
  <option value="STEM">
  STEM (Science, Tech, Engineering, Math)
@@ -410,7 +410,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
  ) : (
  <div className="flex flex-col justify-center">
- <div className="px-4 py-3 rounded-2xl bg-m3-sys-light-primary-container/40 dark:bg-m3-sys-dark-primary-container/40 border border-m3-sys-light-primary/20 text-label-medium font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary">
+ <div className="px-4 py-3 rounded-[var(--radius-md)] bg-[var(--color-primary-container)] border border-[var(--color-primary)] text-label-medium font-medium text-[var(--color-primary)]">
  Category: <strong>Junior High School</strong>
  </div>
  </div>
@@ -435,13 +435,13 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  {/* Section Subjects Management (Individually added subjects under section) */}
- <div className="space-y-3 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30">
+ <div className="space-y-3 bg-[var(--color-surface-2)] p-4 rounded-[var(--radius-md)] border border-[var(--color-border)]">
  <div className="flex items-center justify-between">
- <h4 className="text-title-medium font-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
- <BookOpen className="w-4 h-4 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+ <h4 className="text-title-medium font-medium text-[var(--color-on-surface)] flex items-center gap-2">
+ <BookOpen className="w-4 h-4 text-[var(--color-primary)]" />
  Subjects under this Section ({subjects.length})
  </h4>
- <span className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <span className="text-body-small text-[var(--color-text-muted)]">
  Add individual subjects taught to {sectionName || "this section"}
  </span>
  </div>
@@ -460,12 +460,12 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  handleAddSubject();
  }
  }}
- className="flex-1 rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface px-4 py-2.5 text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
+ className="flex-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] px-4 py-2.5 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
  /> </label>
  <button
  type="button"
  onClick={() => handleAddSubject()}
- className="px-4 py-2.5 rounded-2xl bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary text-label-medium font-medium flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
+ className="px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[var(--color-on-primary)] text-label-medium font-medium flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shadow-[var(--elevation-1)]"
  >
  <Plus className="w-4 h-4" />
  Add
@@ -475,7 +475,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  {/* Quick Suggestions */}
  {suggestedSubjectsList.length > 0 && (
  <div className="flex flex-wrap items-center gap-1.5 pt-1">
- <span className="text-label-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant mr-1 font-medium">
+ <span className="text-label-small text-[var(--color-text-muted)] mr-1 font-medium">
  Quick Add:
  </span>
  {suggestedSubjectsList.map((s) => (
@@ -483,9 +483,9 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  key={s}
  type="button"
  onClick={() => handleAddSubject(s)}
- className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-small bg-m3-sys-light-surface/80 dark:bg-m3-sys-dark-surface/80 border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface hover:bg-m3-sys-light-primary-container dark:hover:bg-m3-sys-dark-primary-container transition-colors cursor-pointer"
+ className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-small bg-[var(--glass-bg)] backdrop-blur-[12px] border border-[var(--glass-border)] text-[var(--color-on-surface)] hover:bg-[var(--color-primary-container)] dark:hover:bg-[var(--color-primary-container)] transition-colors cursor-pointer"
  >
- <Plus className="w-3 h-3 text-m3-sys-light-primary" />
+ <Plus className="w-3 h-3 text-[var(--color-primary)]" />
  {s}
  </button>
  ))}
@@ -495,7 +495,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  {/* Current Subjects List */}
  <div className="pt-2">
  {subjects.length === 0 ? (
- <p className="text-body-small text-[var(--color-status-late)] bg-[var(--color-status-late-bg)] p-3 rounded-xl border border-[var(--color-status-late)]/25">
+ <p className="text-body-small text-[var(--color-status-late)] bg-[var(--color-status-late-bg)] p-3 rounded-[var(--radius-sm)] border border-[var(--color-status-late)]/25">
  ⚠️ No subjects added yet. Add at least one subject for this
  class section.
  </p>
@@ -504,14 +504,14 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  {subjects.map((subj, index) => (
  <span
  key={`${subj}-${index}`}
- className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-medium font-medium bg-m3-sys-light-primary-container dark:bg-m3-sys-dark-primary-container text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container border border-m3-sys-light-primary/20 dark:border-m3-sys-dark-primary/20 shadow-xs animate-fade-in"
+ className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-medium font-medium bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] border border-[var(--color-primary)] shadow-[var(--elevation-1)] animate-fade-in"
  >
- <BookOpen className="w-3.5 h-3.5 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+ <BookOpen className="w-3.5 h-3.5 text-[var(--color-primary)]" />
  {subj}
  <button
  type="button"
  onClick={() => handleRemoveSubject(index)}
- className="p-0.5 rounded-full hover:bg-[var(--color-surface-2)] transition-colors text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container hover:text-[var(--color-status-absent)] cursor-pointer"
+ className="p-0.5 rounded-full hover:bg-[var(--color-surface-2)] transition-colors text-[var(--color-on-primary-container)] hover:text-[var(--color-status-absent)] cursor-pointer"
  title={`Remove ${subj}`}
  >
  <X className="w-3.5 h-3.5" />
@@ -524,14 +524,14 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  {/* Student Enrollment Section */}
- <div className="space-y-3 bg-m3-sys-light-surface-variant/20 dark:bg-m3-sys-dark-surface-variant/20 p-4 rounded-2xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30">
+ <div className="space-y-3 bg-[var(--color-surface-2)] p-4 rounded-[var(--radius-md)] border border-[var(--color-border)]">
  <div className="flex items-center justify-between">
  <div>
- <h4 className="text-title-medium font-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2">
- <Users className="w-4 h-4 text-m3-sys-light-primary dark:text-m3-sys-dark-primary" />
+ <h4 className="text-title-medium font-medium text-[var(--color-on-surface)] flex items-center gap-2">
+ <Users className="w-4 h-4 text-[var(--color-primary)]" />
  Enroll Students ({selectedStudentIds.length} Selected)
  </h4>
- <p className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <p className="text-body-small text-[var(--color-text-muted)]">
  Select students to assign to this class section for tracking
  attendance tracking.
  </p>
@@ -540,14 +540,14 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  <button
  type="button"
  onClick={() => setIsAddStudentOpen(true)}
- className="px-2.5 py-1 rounded-full bg-m3-sys-light-primary/10 hover:bg-m3-sys-light-primary/20 text-m3-sys-light-primary text-label-small font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+ className="px-2.5 py-1 rounded-full bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-[var(--color-primary)] text-label-small font-semibold flex items-center gap-1 transition-colors cursor-pointer"
  >
  <UserPlus className="w-3.5 h-3.5" />+ New Student
  </button>
  <button
  type="button"
  onClick={handleSelectAllStudents}
- className="text-label-small font-medium text-m3-sys-light-primary dark:text-m3-sys-dark-primary hover:underline cursor-pointer"
+ className="text-label-small font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
  >
  {selectedStudentIds.length === filteredStudents.length &&
  filteredStudents.length > 0
@@ -558,7 +558,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  </div>
 
  <div className="relative">
- <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant" />
+ <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
  <input
  id="classform-student-search"
  aria-label="Search students"
@@ -566,13 +566,13 @@ type="text"
  placeholder="Search students by name, email, or ID..."
  value={studentSearchQuery}
  onChange={(e) => setStudentSearchQuery(e.target.value)}
- className="w-full pl-10 pr-4 py-2 rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
+ className="w-full pl-10 pr-4 py-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
  />
  </div>
 
- <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-2xl p-2 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface">
+ <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 border border-[var(--color-border)] rounded-[var(--radius-md)] p-2 bg-[var(--color-surface)]">
  {filteredStudents.length === 0 ? (
- <p className="text-center py-4 text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <p className="text-center py-4 text-body-small text-[var(--color-text-muted)]">
  No students found matching search.
  </p>
  ) : (
@@ -582,21 +582,21 @@ type="text"
  <div
  key={student.id}
  onClick={() => handleToggleStudent(student.id)}
- className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors ${
+ className={`flex items-center justify-between p-2.5 rounded-[var(--radius-sm)] cursor-pointer transition-colors ${
  isSelected
- ? "bg-m3-sys-light-primary-container/50 dark:bg-m3-sys-dark-primary-container/50 border border-m3-sys-light-primary/30"
- : "hover:bg-m3-sys-light-surface-variant/40 dark:hover:bg-m3-sys-dark-surface-variant/40"
+ ? "bg-[var(--color-primary-container)] border border-[var(--color-primary)]"
+ : "hover:bg-[var(--color-surface-2)] dark:hover:bg-[var(--color-surface-2)]"
  }`}
  >
  <div className="flex items-center gap-3">
- <div className="w-8 h-8 rounded-full bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container flex items-center justify-center font-medium text-label-medium text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container">
+ <div className="w-8 h-8 rounded-full bg-[var(--color-secondary-container)] flex items-center justify-center font-medium text-label-medium text-[var(--color-on-secondary-container)]">
  {student.name.charAt(0)}
  </div>
  <div>
- <div className="text-body-medium font-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <div className="text-body-medium font-medium text-[var(--color-on-surface)]">
  {student.name}
  </div>
- <div className="text-body-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <div className="text-body-small text-[var(--color-text-muted)]">
  {student.email}{" "}
  {student.studentId && `• ${student.studentId}`}
  </div>
@@ -605,8 +605,8 @@ type="text"
  <div
  className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
  isSelected
- ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary border-m3-sys-light-primary text-[var(--color-on-primary)]"
- : "border-m3-sys-light-outline-variant dark:border-m3-sys-dark-outline-variant"
+ ? "bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--color-on-primary)]"
+ : "border-[var(--color-border)]"
  }`}
  >
  {isSelected && (
@@ -622,7 +622,7 @@ type="text"
 
  {/* Section Description */}
  <div className="flex flex-col gap-1.5">
- <label className="text-label-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface font-semibold">
+ <label className="text-label-medium text-[var(--color-on-surface)] font-semibold">
  Class Description & Syllabus Notes
  </label>
  <textarea
@@ -630,12 +630,12 @@ type="text"
  value={description}
  onChange={(e) => setDescription(e.target.value)}
  rows={2}
- className="w-full rounded-2xl border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface p-3 text-body-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-sm"
+ className="w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
  />
  </div>
 
  {/* Action buttons */}
- <div className="pt-4 flex items-center justify-between gap-3 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20">
+ <div className="pt-4 flex items-center justify-between gap-3 border-t border-[var(--color-border)]">
  <div>
  {initialClass && (
  <Button
@@ -644,7 +644,7 @@ type="text"
  onClick={handleDelete}
  isLoading={isSubmitting}
  icon={<Trash2 className="w-4 h-4" />}
- className="bg-[var(--color-error)] text-[var(--color-on-error)] rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+ className="bg-[var(--color-error)] text-[var(--color-on-error)] rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-[var(--elevation-1)]"
  >
  Delete Section
  </Button>

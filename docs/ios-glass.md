@@ -42,6 +42,28 @@ Attendance mapping: Present = success, Late = warning, Excused/Other = info, Abs
 | Navbar | glass-strong top bar, rounded bottom 36, safe-area top padding, no divider |
 | FloatingDock | floating glass pill (16px sides, 12px + safe area bottom, max 480), spring indicator, 60% inactive opacity |
 | AppLoading | glass backdrop, accent-gradient mark |
+| PageHeader | H1 collapses 24px → 18px on scroll, description fades out (iOS large title) |
+| Modal | drag-to-dismiss from the grabber (offset > 120px or velocity > 800) |
+
+## Feature screens restyled
+
+All `m3-sys-*` utility classes were removed from `src/client/features` and `src/client/components/schedule` (18 files) and replaced with token classes: translucent inputs/selects (`--glass-bg` + 12px blur + `--glass-border`), glass card containers, 12/20/28px radii, and token shadows. This covers AuthPage, DashboardPage + DashboardStats/RecentActivityList, ClassesPage + ClassCard/ClassFormModal/SectionDetailModal/TakeAttendanceModal/ViewExcuseModal, AttendancePage + AttendanceTable/ExcuseRequestModal/JustificationModal/ManualCheckInModal, UsersPage + UserTable/AddUserModal, ScheduleModal and ScheduleNotice.
+
+## Contrast (dark)
+
+| Pair | Ratio |
+| --- | --- |
+| `#F4F6FB` on `#121624` | 16.66 |
+| `#A3ABC2` on `#0B0E17` | 8.41 |
+| `#A3ABC2` on `#121624` | 7.86 |
+| `#0B0E17` on `#818CF8` | 6.46 |
+| `#0B0E17` on `#A78BFA` | 7.08 |
+| present `#34D399` on `#102A22` | 7.94 |
+| late `#FBBF24` on `#2E2413` | 9.13 |
+| absent `#FB7185` on `#2E1418` | 6.35 |
+| excused `#60A5FA` on `#14202E` | 6.47 |
+
+`#6B7390` (3.84 on `#121624`) is reserved for non-text decoration; body text uses `#A3ABC2` or `#F4F6FB`.
 
 ## Screens covered (audit)
 
@@ -63,6 +85,7 @@ States covered: loading skeletons, empty states, error states, toasts, sheets, m
 - Restyled all shared components, the shell (top bar + floating dock) and the modal system into glass sheets.
 - Deterministic two-tone gradient avatars (directory, attendance).
 - Route transitions are slide + fade on the iOS curve; stat rings animate from zero; list stagger is 40ms.
+- Large titles collapse in place on scroll and modal sheets can be dragged down to dismiss.
 
 ## Verification
 

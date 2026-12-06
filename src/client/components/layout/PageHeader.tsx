@@ -1,5 +1,6 @@
 import React from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useScrollCollapsed } from "../../hooks/useScrollCollapsed";
 
 export interface PageMenuItem {
   label: string;
@@ -16,12 +17,14 @@ export const PageHeader: React.FC<{
   description?: string;
   action?: React.ReactNode;
   menu?: PageMenuItem[];
-}> = ({ title, description, action, menu }) => (
+}> = ({ title, description, action, menu }) => {
+  const isCollapsed = useScrollCollapsed();
+  return (
   <div className="flex items-start justify-between gap-3">
     <div className="min-w-0">
-      <h1 className="text-[1.5rem] leading-8 font-bold tracking-tight text-[var(--color-on-surface)] break-words">{title}</h1>
+      <h1 className={`font-bold tracking-tight text-[var(--color-on-surface)] break-words transition-[font-size,line-height] duration-[250ms] ease-[var(--ease-ios)] ${isCollapsed ? "text-[1.125rem] leading-6" : "text-[1.5rem] leading-8"}`}>{title}</h1>
       {description && (
-        <p className="mt-1 text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate">{description}</p>
+        <p className={`text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate transition-opacity duration-[250ms] ease-[var(--ease-ios)] ${isCollapsed ? "opacity-0 h-0 mt-0" : "opacity-100 mt-1"}`}>{description}</p>
       )}
     </div>
     {(action || (menu && menu.length > 0)) && (
@@ -56,4 +59,5 @@ export const PageHeader: React.FC<{
       </div>
     )}
   </div>
-);
+  );
+};
