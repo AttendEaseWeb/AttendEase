@@ -5,6 +5,7 @@ import { useSchedule } from "../../context/ScheduleContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 import { SyncStatus } from "../common/SyncStatus";
+import { MenuSheet, MenuSheetItem } from "../common/MenuSheet";
 import {
   CalendarClock,
   CheckCircle2,
@@ -39,6 +40,67 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
   const ThemeIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
   const cycleTheme = () => setMode(mode === "system" ? "light" : mode === "light" ? "dark" : "system");
 
+  const close = () => setIsProfileOpen(false);
+
+  const accountHeader = (
+    <div className="flex items-center gap-3 pb-3 border-b border-[var(--glass-border)]">
+      <div className="w-11 h-11 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] flex items-center justify-center font-bold shrink-0">
+        {(user?.name || "U").slice(0, 1).toUpperCase()}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">{user?.name}</div>
+        <div className="text-[0.8125rem] text-[var(--color-text-muted)] truncate">{user?.email}</div>
+        <div className="text-[0.8125rem] text-[var(--color-primary)] font-semibold mt-0.5 capitalize truncate">Role: {user?.role?.toLowerCase()}</div>
+      </div>
+    </div>
+  );
+
+  const themeRow = (
+    <button
+      type="button"
+      onClick={cycleTheme}
+      className="w-full flex items-center justify-between min-h-12 px-3 rounded-[var(--radius-md)] text-[0.875rem] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
+    >
+      <span className="flex items-center gap-2"><ThemeIcon className="w-4 h-4 text-[var(--color-primary)]" /> Theme</span>
+      <span className="font-semibold capitalize">{mode}</span>
+    </button>
+  );
+
+  const studentIdRow = user?.studentId && (
+    <div className="flex items-center justify-between text-[0.875rem] px-3 min-h-10">
+      <span className="text-[var(--color-text-muted)]">Student ID</span>
+      <span className="font-semibold text-[var(--color-on-surface)]">{user.studentId}</span>
+    </div>
+  );
+
+  const profileActions = (
+    <>
+      {user?.role === "INSTRUCTOR" && (
+        <MenuSheetItem
+          icon={<CalendarClock className="w-4 h-4 text-[var(--color-primary)]" />}
+          onClick={() => { close(); setIsScheduleModalOpen(true); }}
+        >
+          Configure schedule
+        </MenuSheetItem>
+      )}
+      {canInstall && (
+        <MenuSheetItem
+          icon={<Download className="w-4 h-4 text-[var(--color-primary)]" />}
+          onClick={() => { close(); void promptInstall(); }}
+        >
+          Install app
+        </MenuSheetItem>
+      )}
+      <MenuSheetItem
+        tone="danger"
+        icon={<LogOut className="w-4 h-4" />}
+        onClick={() => { close(); logout(); }}
+      >
+        Sign out
+      </MenuSheetItem>
+    </>
+  );
+
   return (
     <div className="fixed top-0 inset-x-0 z-40 w-full pointer-events-none">
       <AnimatePresence>
@@ -47,16 +109,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#0e1116]/40 pointer-events-auto"
+            className="hidden sm:block fixed inset-0 bg-[#060810]/40 pointer-events-auto"
             style={{ zIndex: -1 }}
-            onClick={() => setIsProfileOpen(false)}
+            onClick={close}
           />
         )}
       </AnimatePresence>
-      <header className={`pointer-events-auto w-full h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-strong rounded-b-[var(--radius-xl)] shadow-[var(--shadow-float)] flex items-center transition-shadow duration-200`}>
+      <header className="pointer-events-auto w-full h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-strong rounded-b-[var(--radius-xl)] shadow-[var(--shadow-float)] flex items-center transition-shadow duration-200">
         <div className="flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1 rounded-lg text-[var(--color-on-primary)] gradient-primary">
+            <div className="p-1 rounded-lg text-[var(--color-on-primary)] accent-gradient">
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <span className="font-bold text-body-large tracking-tight text-[var(--color-on-surface)] truncate">AttendEase</span>
@@ -74,11 +136,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                 aria-expanded={isProfileOpen}
                 aria-haspopup="menu"
               >
-                <div className="w-8 h-8 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] ring-1 ring-[var(--color-primary)]/30 flex items-center justify-center font-bold text-label-medium">
+                <div className="w-8 h-8 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] ring-1 ring-[var(--color-primary)]/30 flex items-center justify-center font-bold text-[0.8125rem]">
                   {(user?.name || "U").slice(0, 1).toUpperCase()}
                 </div>
               </button>
 
+              {/* Desktop popover */}
               <AnimatePresence>
                 {isProfileOpen && (
                   <motion.div
@@ -86,65 +149,25 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: -8 }}
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 mt-2 w-72 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-md)] p-4 shadow-[var(--card-highlight),var(--elevation-3)] z-50"
+                    className="hidden sm:block absolute right-0 mt-2 w-72 glass-strong rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-float)] z-50"
                     role="menu"
                   >
-                    <div className="flex items-center gap-3 pb-3 border-b border-[var(--color-outline-variant)]">
-                      <div className="w-11 h-11 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] flex items-center justify-center font-bold shrink-0">
-                        {(user?.name || "U").slice(0, 1).toUpperCase()}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-title-small text-[var(--color-on-surface)] truncate">{user?.name}</div>
-                        <div className="text-body-small text-[var(--color-on-surface-variant)] truncate">{user?.email}</div>
-                        <div className="text-label-small text-[var(--color-primary)] font-semibold mt-0.5 capitalize truncate">Role: {user?.role?.toLowerCase()}</div>
-                      </div>
+                    {accountHeader}
+                    <div className="py-2 border-b border-[var(--glass-border)] space-y-1">
+                      {themeRow}
+                      {studentIdRow}
                     </div>
-
-                    <div className="py-3 border-b border-[var(--color-outline-variant)] space-y-1">
-                      <button
-                        type="button"
-                        onClick={cycleTheme}
-                        className="w-full flex items-center justify-between min-h-11 px-3 rounded-xl text-body-small text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
-                      >
-                        <span className="flex items-center gap-2"><ThemeIcon className="w-4 h-4 text-[var(--color-primary)]" /> Theme</span>
-                        <span className="font-semibold capitalize">{mode}</span>
-                      </button>
-                      {user?.studentId && (
-                        <div className="flex items-center justify-between text-body-small px-3 min-h-9">
-                          <span className="text-[var(--color-on-surface-variant)]">Student ID</span>
-                          <span className="font-semibold text-[var(--color-on-surface)]">{user.studentId}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {user?.role === "INSTRUCTOR" && (
-                      <button
-                        onClick={() => { setIsProfileOpen(false); setIsScheduleModalOpen(true); }}
-                        className="w-full mt-3 flex items-center gap-3 min-h-12 py-2.5 px-4 rounded-2xl bg-[var(--color-surface-2)] text-[var(--color-on-surface)] font-medium text-label-large hover:bg-[var(--color-primary-container)]"
-                      >
-                        <CalendarClock className="w-4 h-4 shrink-0 text-[var(--color-primary)]" />
-                        <span>Configure schedule</span>
-                      </button>
-                    )}
-                    {canInstall && (
-                      <button
-                        onClick={() => { setIsProfileOpen(false); void promptInstall(); }}
-                        className="w-full mt-2 flex items-center gap-3 min-h-12 py-2.5 px-4 rounded-2xl bg-[var(--color-surface-2)] text-[var(--color-on-surface)] font-medium text-label-large hover:bg-[var(--color-primary-container)]"
-                      >
-                        <Download className="w-4 h-4 shrink-0 text-[var(--color-primary)]" />
-                        <span>Install app</span>
-                      </button>
-                    )}
-                    <button
-                      onClick={() => { setIsProfileOpen(false); logout(); }}
-                      className="w-full mt-2 flex items-center justify-center gap-2 min-h-12 py-2.5 px-4 rounded-2xl bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold text-label-large hover:brightness-105"
-                    >
-                      <LogOut className="w-4 h-4 shrink-0" />
-                      <span>Sign out</span>
-                    </button>
+                    <div className="pt-2">{profileActions}</div>
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {/* Mobile bottom sheet */}
+              <MenuSheet open={isProfileOpen} onClose={close} title="Account">
+                {accountHeader}
+                <div className="pt-1">{themeRow}{studentIdRow}</div>
+                {profileActions}
+              </MenuSheet>
             </div>
           </div>
         </div>

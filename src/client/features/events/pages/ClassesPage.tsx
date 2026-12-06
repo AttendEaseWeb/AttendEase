@@ -10,6 +10,7 @@ import {
 } from "../../../../shared/types/class";
 import { ClassCard } from "../components/ClassCard";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { MenuSheet, MenuSheetItem } from "../../../components/common/MenuSheet";
 import { ClassFormModal } from "../components/ClassFormModal";
 import { SectionDetailModal } from "../components/SectionDetailModal";
 import { TakeAttendanceModal } from "../components/TakeAttendanceModal";
@@ -154,6 +155,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  );
  const [selectedGradeFilter, setSelectedGradeFilter] = useState<number>(0); // 0 = all grades
  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+ const [sectionMenu, setSectionMenu] = useState<ClassSection | null>(null);
  useEffect(() => {
  if (!selectedGradeFilter) return;
  document
@@ -659,30 +661,15 @@ ref={searchInputRef}
  Launch attendance
  </Button>
  {canManage && (
- <details className="relative ml-auto">
- <summary
+ <button
+ type="button"
+ onClick={() => setSectionMenu(cls)}
  aria-label={`Actions for ${cls.sectionName}`}
- className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ aria-haspopup="dialog"
+ className="ml-auto min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)]"
  >
  <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
- </summary>
- <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
- <button
- type="button"
- onClick={() => handleOpenEdit(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
- >
- <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
  </button>
- <button
- type="button"
- onClick={() => handleDeleteClass(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
- >
- <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
- </button>
- </div>
- </details>
  )}
  </div>
  </li>
@@ -695,6 +682,16 @@ ref={searchInputRef}
 })}
  </div>
  )}
+
+
+ <MenuSheet open={!!sectionMenu} onClose={() => setSectionMenu(null)} title={sectionMenu?.sectionName}>
+ <MenuSheetItem icon={<Edit className="w-4 h-4" />} onClick={() => { const c = sectionMenu; setSectionMenu(null); if (c) handleOpenEdit(c); }}>
+ Edit section
+ </MenuSheetItem>
+ <MenuSheetItem tone="danger" icon={<Trash2 className="w-4 h-4" />} onClick={() => { const c = sectionMenu; setSectionMenu(null); if (c) handleDeleteClass(c); }}>
+ Delete section
+ </MenuSheetItem>
+ </MenuSheet>
 
  {/* Class Section Create/Edit Modal */}
  <ClassFormModal

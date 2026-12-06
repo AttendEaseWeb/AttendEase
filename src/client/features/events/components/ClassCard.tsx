@@ -17,6 +17,7 @@ import {
  BookOpen,
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
+import { MenuSheet, MenuSheetItem } from "../../../components/common/MenuSheet";
 
 interface ClassCardProps {
  cls: ClassSection;
@@ -35,6 +36,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
 }) => {
  const { user } = useAuth();
  const [isRosterOpen, setIsRosterOpen] = useState(false);
+ const [isMenuOpen, setIsMenuOpen] = useState(false);
  const [enrolledStudentNames, setEnrolledStudentNames] = useState<
  { id: string; name: string }[]
  >([]);
@@ -108,34 +110,30 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </div>
 
  {canManage && (onEditClass || onDeleteClass) && (
- <details className="relative shrink-0">
- <summary
+ <>
+ <button
+ type="button"
+ onClick={() => setIsMenuOpen(true)}
  aria-label="Section actions"
- className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ aria-haspopup="dialog"
+ aria-expanded={isMenuOpen}
+ className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)]"
  >
  <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
- </summary>
- <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
- {onEditClass && (
- <button
- type="button"
- onClick={() => onEditClass(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
- >
- <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
  </button>
+ <MenuSheet open={isMenuOpen} onClose={() => setIsMenuOpen(false)} title={cls.sectionName}>
+ {onEditClass && (
+ <MenuSheetItem icon={<Edit className="w-4 h-4" />} onClick={() => { setIsMenuOpen(false); onEditClass(cls); }}>
+ Edit section
+ </MenuSheetItem>
  )}
  {onDeleteClass && (
- <button
- type="button"
- onClick={() => onDeleteClass(cls)}
- className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
- >
- <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
- </button>
+ <MenuSheetItem tone="danger" icon={<Trash2 className="w-4 h-4" />} onClick={() => { setIsMenuOpen(false); onDeleteClass(cls); }}>
+ Delete section
+ </MenuSheetItem>
  )}
- </div>
- </details>
+ </MenuSheet>
+ </>
  )}
  </div>
 

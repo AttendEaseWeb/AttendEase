@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CloudOff, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
 import { getSyncState, subscribeSyncState, type SyncState, retryFailed } from "../../localfirst/sync";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
+import { MenuSheet } from "./MenuSheet";
 
 const phaseMeta = (state: SyncState) =>
   ({
@@ -20,6 +21,34 @@ export const SyncStatus: React.FC = () => {
   const meta = phaseMeta(state);
   const Icon = meta.icon;
 
+  const details = (
+    <>
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 rounded-[var(--radius-sm)] inline-flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--color-surface-2)", color: meta.tone }}>
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <div className="font-bold text-[1rem] text-[var(--color-on-surface)]">{meta.label}</div>
+          <div className="text-[0.8125rem] text-[var(--color-text-muted)]">
+            {state.lastSyncedAt ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}` : "No sync yet"}
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 text-[0.8125rem] text-[var(--color-text-muted)]">
+        Attendance changes are kept on this device and sent when a connection is available.
+      </p>
+      {state.phase === "failed" && (
+        <button
+          type="button"
+          onClick={() => void retryFailed()}
+          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold press"
+        >
+          Retry sync
+        </button>
+      )}
+    </>
+  );
+
   return (
     <div className="relative shrink-0">
       <button
@@ -36,40 +65,24 @@ export const SyncStatus: React.FC = () => {
         {state.phase === "failed" && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--color-status-absent)]" aria-hidden="true" />}
       </button>
 
+      {/* Desktop popover */}
       {isOpen && (
-        <>
+        <div className="hidden sm:block">
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} aria-hidden="true" />
           <div
             role="dialog"
             aria-label="Sync status"
             className="absolute right-0 mt-2 w-72 z-50 rounded-[var(--radius-lg)] glass-strong p-4 shadow-[var(--shadow-float)]"
           >
-            <div className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--color-surface-2)", color: meta.tone }}>
-                <Icon className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <div className="font-bold text-title-small text-[var(--color-on-surface)]">{meta.label}</div>
-                <div className="text-body-small text-[var(--color-text-muted)]">
-                  {state.lastSyncedAt ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}` : "No sync yet"}
-                </div>
-              </div>
-            </div>
-            <p className="mt-3 text-body-small text-[var(--color-text-muted)]">
-              Attendance changes are kept on this device and sent when a connection is available.
-            </p>
-            {state.phase === "failed" && (
-              <button
-                type="button"
-                onClick={() => void retryFailed()}
-                className="mt-3 w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform"
-              >
-                Retry sync
-              </button>
-            )}
+            {details}
           </div>
-        </>
+        </div>
       )}
+
+      {/* Mobile bottom sheet */}
+      <MenuSheet open={isOpen} onClose={() => setIsOpen(false)} title="Sync status">
+        {details}
+      </MenuSheet>
     </div>
   );
 };

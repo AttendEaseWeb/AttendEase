@@ -42,8 +42,8 @@ Attendance mapping: Present = success, Late = warning, Excused/Other = info, Abs
 | Navbar | glass-strong top bar, rounded bottom 36, safe-area top padding, no divider |
 | FloatingDock | floating glass pill (16px sides, 12px + safe area bottom, max 480), spring indicator, 60% inactive opacity |
 | AppLoading | glass backdrop, accent-gradient mark |
-| PageHeader | H1 collapses 24px → 18px on scroll, description fades out (iOS large title) |
-| Modal | drag-to-dismiss from the grabber (offset > 120px or velocity > 800) |
+| PageHeader | H1 collapses on scroll with `transform: scale(.75)` only, description fades (no font-size animation) |
+| Modal / MenuSheet | drag-to-dismiss from the grabber (offset > 100–120px or velocity > 700–800) |
 
 ## Feature screens restyled
 
@@ -85,7 +85,8 @@ States covered: loading skeletons, empty states, error states, toasts, sheets, m
 - Restyled all shared components, the shell (top bar + floating dock) and the modal system into glass sheets.
 - Deterministic two-tone gradient avatars (directory, attendance).
 - Route transitions are slide + fade on the iOS curve; stat rings animate from zero; list stagger is 40ms.
-- Large titles collapse in place on scroll and modal sheets can be dragged down to dismiss.
+- Large titles collapse in place on scroll (transform/opacity only) and modal sheets can be dragged down to dismiss.
+- Menus are glass bottom sheets on mobile and popovers at `sm+`: the page-header actions, account/profile menu, sync status and section overflow menus.
 
 ## Verification
 
