@@ -45,33 +45,21 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
             scale: 1.05, 
             transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
           }}
-          className="fixed inset-0 z-[9999] bg-m3-sys-light-surface/95 dark:bg-m3-sys-dark-surface/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 transform-gpu"
+          className="fixed inset-0 z-[9999] bg-m3-sys-light-surface/95 dark:bg-m3-sys-dark-surface/95  flex flex-col items-center justify-center p-6 transform-gpu"
         >
-          {/* Ambient Glowing Orbs */}
-          <motion.div 
-            animate={{ opacity: [0.3, 0.5, 0.3] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 left-1/4 w-64 h-64 bg-indigo-500/20 rounded-full blur-[80px] pointer-events-none transform-gpu"
-          />
-          <motion.div 
-            animate={{ opacity: [0.2, 0.4, 0.2] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-emerald-500/20 rounded-full blur-[100px] pointer-events-none transform-gpu"
-          />
-
           <div className="relative flex flex-col items-center max-w-sm w-full text-center z-10">
             {/* Logo Animation */}
             <motion.div
               initial={{ scale: 0.8, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-28 h-28 mb-10 flex items-center justify-center rounded-[32px] bg-gradient-to-br from-indigo-500 to-emerald-500 text-white shadow-2xl shadow-indigo-500/30"
+              className="relative w-28 h-28 mb-10 flex items-center justify-center rounded-[32px] bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--elevation-3)]"
             >
               <div className="absolute inset-[2px] rounded-[30px] bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface flex items-center justify-center">
                 {isOffline ? (
                   <WifiOff className="w-12 h-12 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface" />
                 ) : (
-                  <Hexagon className="w-14 h-14 text-indigo-500 dark:text-indigo-400" />
+                  <Hexagon className="w-14 h-14 text-[var(--color-primary)]" />
                 )}
               </div>
               
@@ -91,7 +79,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
               transition={{ delay: 0.2, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-4"
             >
-              <h1 className="text-display-small font-bold tracking-tight text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-emerald-600 dark:from-indigo-400 dark:to-emerald-400">
+              <h1 className="text-display-small font-bold tracking-tight text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
                 AttendEase
               </h1>
               

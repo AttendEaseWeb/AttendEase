@@ -55,23 +55,17 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className={`flex items-center justify-between p-4 rounded-xl shadow-lg border text-sm font-medium ${
-                toast.type === "success"
-                  ? "bg-emerald-900/90 text-emerald-100 border-emerald-700/50 backdrop-blur-md"
-                  : toast.type === "error"
-                    ? "bg-rose-900/90 text-rose-100 border-rose-700/50 backdrop-blur-md"
-                    : "bg-slate-900/90 text-slate-100 border-slate-700/50 backdrop-blur-md"
-              }`}
+              className="flex items-center justify-between p-4 rounded-xl shadow-[var(--elevation-2)] border border-[var(--color-outline)] bg-[var(--color-surface)] text-[var(--color-on-surface)] text-sm font-medium"
             >
               <div className="flex items-center gap-3">
                 {toast.type === "success" && (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-[var(--color-status-present)] shrink-0" />
                 )}
                 {toast.type === "error" && (
-                  <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                  <AlertCircle className="w-5 h-5 text-[var(--color-status-absent)] shrink-0" />
                 )}
                 {toast.type === "info" && (
-                  <Info className="w-5 h-5 text-indigo-400 shrink-0" />
+                  <Info className="w-5 h-5 text-[var(--color-primary)] shrink-0" />
                 )}
                 <span>{toast.message}</span>
               </div>
@@ -79,7 +73,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="ml-3 text-slate-400 hover:text-white transition-colors"
+                className="ml-3 text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>

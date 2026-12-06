@@ -2,50 +2,26 @@ import React from "react";
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?:
-    | "emerald"
-    | "amber"
-    | "rose"
-    | "indigo"
-    | "slate"
-    | "purple"
-    | "success"
-    | "primary";
+  variant?: "emerald" | "amber" | "rose" | "indigo" | "slate" | "purple" | "success" | "primary";
   size?: "sm" | "md";
   className?: string;
 }
 
-export const Badge: React.FC<BadgeProps> = ({
-  children,
-  variant = "indigo",
-  size = "sm",
-  className = "",
-}) => {
-  const variantStyles = {
-    emerald:
-      "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
-    amber:
-      "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-    rose: "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800",
-    indigo:
-      "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800",
-    slate:
-      "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700",
-    purple:
-      "bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800",
-    success: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
-    primary: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800",
+export const Badge: React.FC<BadgeProps> = ({ children, variant = "indigo", size = "sm", className = "" }) => {
+  const tones: Record<string, { fg: string; bg: string; border: string }> = {
+    emerald: { fg: "var(--color-status-present)", bg: "var(--color-status-present-bg)", border: "transparent" },
+    success: { fg: "var(--color-status-present)", bg: "var(--color-status-present-bg)", border: "transparent" },
+    amber: { fg: "var(--color-status-late)", bg: "var(--color-status-late-bg)", border: "transparent" },
+    rose: { fg: "var(--color-status-absent)", bg: "var(--color-status-absent-bg)", border: "transparent" },
+    indigo: { fg: "var(--color-on-primary-container)", bg: "var(--color-primary-container)", border: "transparent" },
+    primary: { fg: "var(--color-on-primary-container)", bg: "var(--color-primary-container)", border: "transparent" },
+    purple: { fg: "var(--color-on-secondary-container)", bg: "var(--color-secondary-container)", border: "transparent" },
+    slate: { fg: "var(--color-on-surface-variant)", bg: "var(--color-surface-variant)", border: "transparent" },
   };
-
-  const sizeStyles = {
-    sm: "px-2.5 py-0.5 text-xs font-medium",
-    md: "px-3 py-1 text-sm font-medium",
-  };
-
+  const t = tones[variant] || tones.indigo;
+  const sizeStyles = { sm: "px-2.5 py-0.5 text-xs font-medium", md: "px-3 py-1 text-sm font-medium" };
   return (
-    <span
-      className={`inline-flex items-center rounded-full border whitespace-nowrap ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
-    >
+    <span className={`inline-flex items-center rounded-full border whitespace-nowrap ${sizeStyles[size]} ${className}`} style={{ color: t.fg, backgroundColor: t.bg, borderColor: t.border }}>
       {children}
     </span>
   );

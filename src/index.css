@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap");
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 html, body, #root {
   width: 100%;
@@ -7,177 +7,131 @@ html, body, #root {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: var(--color-m3-sys-light-surface, #fffbfe);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
 }
-@media (prefers-color-scheme: dark) {
-  html, body, #root {
-    background-color: var(--color-m3-sys-dark-surface, #1c1b1f);
-  }
-}
-
 
 @theme {
-  --font-sans: "Roboto", "Inter", system-ui, sans-serif;
+  --font-sans: "Roboto", "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  --color-m3-sys-light-primary: #6750a4;
-  --color-m3-sys-light-on-primary: #ffffff;
-  --color-m3-sys-light-primary-container: #eaddff;
-  --color-m3-sys-light-on-primary-container: #21005d;
+  --color-m3-sys-light-primary: var(--color-primary);
+  --color-m3-sys-light-on-primary: var(--color-on-primary);
+  --color-m3-sys-light-primary-container: var(--color-primary-container);
+  --color-m3-sys-light-on-primary-container: var(--color-on-primary-container);
 
   --color-m3-sys-light-secondary: #625b71;
   --color-m3-sys-light-on-secondary: #ffffff;
-  --color-m3-sys-light-secondary-container: #e8def8;
-  --color-m3-sys-light-on-secondary-container: #1d192b;
+  --color-m3-sys-light-secondary-container: var(--color-secondary-container);
+  --color-m3-sys-light-on-secondary-container: var(--color-on-secondary-container);
 
   --color-m3-sys-light-tertiary: #7d5260;
   --color-m3-sys-light-on-tertiary: #ffffff;
   --color-m3-sys-light-tertiary-container: #ffd8e4;
   --color-m3-sys-light-on-tertiary-container: #31111d;
 
-  --color-m3-sys-light-error: #b3261e;
-  --color-m3-sys-light-on-error: #ffffff;
-  --color-m3-sys-light-error-container: #f9dedc;
-  --color-m3-sys-light-on-error-container: #410e0b;
+  --color-m3-sys-light-error: var(--color-error);
+  --color-m3-sys-light-on-error: var(--color-on-error);
+  --color-m3-sys-light-error-container: var(--color-error-container);
+  --color-m3-sys-light-on-error-container: var(--color-on-error-container);
 
-  --color-m3-sys-light-background: #fffbfe;
-  --color-m3-sys-light-on-background: #1c1b1f;
+  --color-m3-sys-light-background: var(--color-surface);
+  --color-m3-sys-light-on-background: var(--color-on-surface);
 
-  --color-m3-sys-light-surface: #fffbfe;
-  --color-m3-sys-light-on-surface: #1c1b1f;
-  --color-m3-sys-light-surface-variant: #e7e0ec;
-  --color-m3-sys-light-on-surface-variant: #49454f;
-  --color-m3-sys-light-outline: #79747e;
-  --color-m3-sys-light-outline-variant: #cac4d0;
+  --color-m3-sys-light-surface: var(--color-surface);
+  --color-m3-sys-light-on-surface: var(--color-on-surface);
+  --color-m3-sys-light-surface-variant: var(--color-surface-variant);
+  --color-m3-sys-light-on-surface-variant: var(--color-on-surface-variant);
+  --color-m3-sys-light-outline: var(--color-outline);
+  --color-m3-sys-light-outline-variant: var(--color-outline-variant);
 
-  /* Dark mode */
-  --color-m3-sys-dark-primary: #d0bcff;
-  --color-m3-sys-dark-on-primary: #381e72;
-  --color-m3-sys-dark-primary-container: #4f378b;
-  --color-m3-sys-dark-on-primary-container: #eaddff;
-
+  /* Dark mode aliases resolve through .dark token overrides */
+  --color-m3-sys-dark-primary: var(--color-primary);
+  --color-m3-sys-dark-on-primary: var(--color-on-primary);
+  --color-m3-sys-dark-primary-container: var(--color-primary-container);
+  --color-m3-sys-dark-on-primary-container: var(--color-on-primary-container);
   --color-m3-sys-dark-secondary: #ccc2dc;
   --color-m3-sys-dark-on-secondary: #332d41;
-  --color-m3-sys-dark-secondary-container: #4a4458;
-  --color-m3-sys-dark-on-secondary-container: #e8def8;
-
+  --color-m3-sys-dark-secondary-container: var(--color-secondary-container);
+  --color-m3-sys-dark-on-secondary-container: var(--color-on-secondary-container);
   --color-m3-sys-dark-tertiary: #efb8c8;
   --color-m3-sys-dark-on-tertiary: #492532;
   --color-m3-sys-dark-tertiary-container: #633b48;
   --color-m3-sys-dark-on-tertiary-container: #ffd8e4;
-
-  --color-m3-sys-dark-error: #f2b8b5;
-  --color-m3-sys-dark-on-error: #601410;
-  --color-m3-sys-dark-error-container: #8c1d18;
-  --color-m3-sys-dark-on-error-container: #f9dedc;
-
-  --color-m3-sys-dark-background: #1c1b1f;
-  --color-m3-sys-dark-on-background: #e6e1e5;
-
-  --color-m3-sys-dark-surface: #1c1b1f;
-  --color-m3-sys-dark-on-surface: #e6e1e5;
-  --color-m3-sys-dark-surface-variant: #49454f;
-  --color-m3-sys-dark-on-surface-variant: #cac4d0;
-  --color-m3-sys-dark-outline: #938f99;
-  --color-m3-sys-dark-outline-variant: #49454f;
+  --color-m3-sys-dark-error: var(--color-error);
+  --color-m3-sys-dark-on-error: var(--color-on-error);
+  --color-m3-sys-dark-error-container: var(--color-error-container);
+  --color-m3-sys-dark-on-error-container: var(--color-on-error-container);
+  --color-m3-sys-dark-background: var(--color-surface);
+  --color-m3-sys-dark-on-background: var(--color-on-surface);
+  --color-m3-sys-dark-surface: var(--color-surface);
+  --color-m3-sys-dark-on-surface: var(--color-on-surface);
+  --color-m3-sys-dark-surface-variant: var(--color-surface-variant);
+  --color-m3-sys-dark-on-surface-variant: var(--color-on-surface-variant);
+  --color-m3-sys-dark-outline: var(--color-outline);
+  --color-m3-sys-dark-outline-variant: var(--color-outline-variant);
 }
 
 @layer utilities {
-  .text-display-large {
-    @apply text-[57px] leading-[64px] tracking-[-0.25px];
-  }
-  .text-display-medium {
-    @apply text-[45px] leading-[52px];
-  }
-  .text-display-small {
-    @apply text-[36px] leading-[44px];
-  }
-  .text-headline-large {
-    @apply text-[32px] leading-[40px];
-  }
-  .text-headline-medium {
-    @apply text-[28px] leading-[36px];
-  }
-  .text-headline-small {
-    @apply text-[24px] leading-[32px];
-  }
-  .text-title-large {
-    @apply text-[22px] leading-[28px];
-  }
-  .text-title-medium {
-    @apply text-[16px] leading-[24px] font-medium tracking-[0.15px];
-  }
-  .text-title-small {
-    @apply text-[14px] leading-[20px] font-medium tracking-[0.1px];
-  }
-  .text-body-large {
-    @apply text-[16px] leading-[24px] tracking-[0.5px];
-  }
-  .text-body-medium {
-    @apply text-[14px] leading-[20px] tracking-[0.25px];
-  }
-  .text-body-small {
-    @apply text-[12px] leading-[16px] tracking-[0.4px];
-  }
-  .text-label-large {
-    @apply text-[14px] leading-[20px] font-medium tracking-[0.1px];
-  }
-  .text-label-medium {
-    @apply text-[12px] leading-[16px] font-medium tracking-[0.5px];
-  }
-  .text-label-small {
-    @apply text-[11px] leading-[16px] font-medium tracking-[0.5px];
-  }
+  .text-display-large { font-size: var(--type-display); line-height: 1.15; letter-spacing: -0.25px; }
+  .text-display-medium { font-size: 2rem; line-height: 1.2; }
+  .text-display-small { font-size: 1.75rem; line-height: 1.25; }
+  .text-headline-large { font-size: 2rem; line-height: 1.25; }
+  .text-headline-medium { font-size: 1.75rem; line-height: 1.25; }
+  .text-headline-small { font-size: 1.5rem; line-height: 1.3; }
+  .text-title-large { font-size: var(--type-title); line-height: 1.3; }
+  .text-title-medium { font-size: var(--type-subtitle); line-height: 1.5; font-weight: 500; letter-spacing: 0.15px; }
+  .text-title-small { font-size: var(--type-body); line-height: 1.4; font-weight: 500; letter-spacing: 0.1px; }
+  .text-body-large { font-size: 1rem; line-height: 1.5; letter-spacing: 0.2px; }
+  .text-body-medium { font-size: var(--type-body); line-height: 1.45; letter-spacing: 0.2px; }
+  .text-body-small { font-size: var(--type-caption); line-height: 1.4; letter-spacing: 0.3px; }
+  .text-label-large { font-size: var(--type-body); line-height: 1.4; font-weight: 500; letter-spacing: 0.1px; }
+  .text-label-medium { font-size: var(--type-caption); line-height: 1.35; font-weight: 500; letter-spacing: 0.4px; }
+  .text-label-small { font-size: 0.6875rem; line-height: 1.4; font-weight: 500; letter-spacing: 0.4px; }
 
-  .bg-expressive-gradient-primary {
-    @apply bg-gradient-to-br from-m3-sys-light-primary-container via-m3-sys-light-surface to-m3-sys-light-tertiary-container dark:from-m3-sys-dark-primary-container dark:via-m3-sys-dark-surface dark:to-m3-sys-dark-tertiary-container;
-  }
-  .bg-expressive-gradient-secondary {
-    @apply bg-gradient-to-br from-m3-sys-light-secondary-container via-m3-sys-light-surface to-m3-sys-light-primary-container dark:from-m3-sys-dark-secondary-container dark:via-m3-sys-dark-surface dark:to-m3-sys-dark-primary-container;
-  }
+  /* Flat tonal surfaces (no heavy gradients/glass) */
+  .bg-expressive-gradient-primary { background-color: var(--color-surface); }
+  .bg-expressive-gradient-secondary { background-color: var(--color-surface); }
   .bg-expressive-surface {
-    @apply bg-white dark:bg-zinc-900 border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-[0_8px_32px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)];
+    background-color: color-mix(in srgb, var(--color-surface) 96%, var(--color-primary) 4%);
+    border: 1px solid var(--color-outline-variant);
+    box-shadow: var(--elevation-1);
   }
-  .shadow-expressive {
-    @apply shadow-[0_12px_36px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35)];
-  }
-  .shadow-expressive-sm {
-    @apply shadow-[0_4px_20px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.2)];
-  }
-  .shadow-expressive-lg {
-    @apply shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)];
-  }
+  .shadow-expressive { box-shadow: var(--elevation-2); }
+  .shadow-expressive-sm { box-shadow: var(--elevation-1); }
+  .shadow-expressive-lg { box-shadow: var(--elevation-3); }
 
   .m3-card {
-    @apply bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl rounded-[28px] border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 transition-[border-color,box-shadow,transform] duration-300;
+    background-color: color-mix(in srgb, var(--color-surface) 94%, var(--color-primary) 6%);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-outline-variant);
+    transition: border-color var(--motion-base) ease, box-shadow var(--motion-base) ease;
   }
-  .m3-card-hover {
-    @apply hover:border-m3-sys-light-primary/40 dark:hover:border-m3-sys-dark-primary/40 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)];
+  .m3-card-hover:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-outline-variant));
+    box-shadow: var(--elevation-2);
   }
   .m3-pill-active {
-    @apply bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary shadow-sm font-semibold;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
   }
   .m3-pill-inactive {
-    @apply bg-m3-sys-light-surface-variant/40 dark:bg-m3-sys-dark-surface-variant/40 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/70 dark:hover:bg-m3-sys-dark-surface-variant/70;
+    background-color: var(--color-surface-variant);
+    color: var(--color-on-surface-variant);
   }
-
-  /* Hide scrollbar */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
 body {
-  @apply bg-m3-sys-light-surface text-m3-sys-light-on-background dark:bg-m3-sys-dark-surface dark:text-m3-sys-dark-on-background font-sans antialiased;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -185,16 +139,7 @@ body {
   }
 }
 
-/* Touch ergonomics */
-button,
-[role="button"],
-a {
-  touch-action: manipulation;
-}
-.snap-x-scroll {
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-.snap-x-scroll > * {
-  scroll-snap-align: start;
-}
+button, [role="button"], a { touch-action: manipulation; min-height: 48px; }
+input, select, textarea { font: inherit; }
+.snap-x-scroll { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.snap-x-scroll > * { scroll-snap-align: start; }

@@ -1,0 +1,32 @@
+name: UI screenshots + a11y
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/**"
+      - ".github/workflows/ui-screenshots.yml"
+      - "tests/ui-screenshots.spec.ts"
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save @playwright/test@1.53.0 @axe-core/playwright@4.10.2
+      - run: npx playwright install --with-deps chromium
+      - name: Capture screens (light/dark x 360/768/1280) + axe
+        run: npx playwright test tests/ui-screenshots.spec.ts --reporter=line
+        env:
+          CI: true
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: test-results/screenshots

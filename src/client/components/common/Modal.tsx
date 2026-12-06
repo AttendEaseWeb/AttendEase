@@ -115,7 +115,7 @@ export const Modal: React.FC<ModalProps> = ({
             transition={{ duration: 0.15 }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40"
           />
           <motion.div
             ref={dialogRef}
