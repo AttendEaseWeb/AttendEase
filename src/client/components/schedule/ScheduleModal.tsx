@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { useSchedule, ScheduleEntry } from "../../context/ScheduleContext";
+import { useSchedule } from "../../context/ScheduleContext";
 import { offlineCapableFetch } from "../../utils/sync";
 import { useAuth } from "../../context/AuthContext";
 import { Modal } from "../common/Modal";
@@ -38,15 +38,13 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
       : new Date().getDay() > 5
         ? 1
         : new Date().getDay(),
-  ); // Default to current day, skip weekends mostly
+  );
 
   useEffect(() => {
     if (isOpen && user) {
-      // Fetch sections assigned to the instructor
       const fetchSections = async () => {
         setIsLoading(true);
         try {
-          // Just fetching all sections from our mock backend API
           const response = await offlineCapableFetch("/api/classes");
           const data = await response.json();
           const mySections = data.filter(
@@ -91,22 +89,23 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
       }
       maxWidth="lg"
     >
-      <div className="flex flex-col space-y-6">
+      <div className="flex flex-col space-y-5">
         <p className="text-body-medium text-[var(--color-text-muted)]">
           Configure your weekly schedule here. Classes matching the current time
           will be automatically highlighted on your Dashboard and Classes tabs.
         </p>
 
         {/* Days of Week Tabs */}
-        <div className="flex overflow-x-auto pb-2 gap-2 hide-scrollbar">
+        <div className="flex overflow-x-auto pb-1 gap-2 no-scrollbar snap-x-scroll">
           {[1, 2, 3, 4, 5].map((day) => (
             <button
               key={day}
+              type="button"
               onClick={() => setActiveTab(day)}
-              className={`px-4 py-2 rounded-full whitespace-nowrap font-medium text-label-large transition-[transform,opacity] shrink-0 ${
+              className={`press px-4 min-h-11 rounded-[var(--radius-pill)] whitespace-nowrap font-semibold text-label-large transition-[transform,opacity] shrink-0 cursor-pointer ${
                 activeTab === day
-                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] dark:bg-[var(--color-primary)] dark:text-[var(--color-on-primary)]"
-                  : "bg-[var(--color-surface-2)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] dark:text-[var(--color-text-muted)] dark:hover:bg-[var(--color-surface-2)]"
+                  ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
+                  : "glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
               }`}
             >
               {DAYS_OF_WEEK[day]}
@@ -115,14 +114,15 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
         </div>
 
         {/* Entries List */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-title-small font-semibold">
+            <h4 className="text-title-small font-semibold text-[var(--color-on-surface)]">
               {DAYS_OF_WEEK[activeTab]}'s Schedule
             </h4>
             <Button
               variant="tonal"
               size="sm"
+              className="rounded-[var(--radius-pill)]"
               icon={<Plus className="w-4 h-4" />}
               onClick={handleAddEntry}
               disabled={sections.length === 0}
@@ -138,11 +138,11 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
               ))}
             </div>
           ) : sections.length === 0 ? (
-            <div className="py-8 text-center bg-[var(--color-surface-2)] rounded-[var(--radius-md)] text-[var(--color-text-muted)]">
+            <div className="py-8 text-center glass-card rounded-[var(--radius-lg)] text-[var(--color-text-muted)]">
               You don't have any sections assigned to you yet.
             </div>
           ) : currentDayEntries.length === 0 ? (
-            <div className="py-8 text-center bg-[var(--color-surface-2)] rounded-[var(--radius-md)] text-[var(--color-text-muted)]">
+            <div className="py-8 text-center glass-card rounded-[var(--radius-lg)] text-[var(--color-text-muted)]">
               No classes scheduled for {DAYS_OF_WEEK[activeTab]}.
             </div>
           ) : (
@@ -153,8 +153,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     key={entry.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col sm:flex-row gap-3 p-3 min-h-14 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-[var(--radius-md)] items-start sm:items-center"
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+                    className="flex flex-col sm:flex-row gap-3 p-4 glass-card rounded-[var(--radius-lg)] items-start sm:items-center"
                   >
                     <div className="flex items-end gap-2 w-full sm:w-auto shrink-0">
                       <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">
@@ -168,7 +169,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                               startTime: e.target.value,
                             })
                           }
-                          className="min-h-11 px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium text-[var(--color-on-surface)] focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                          className="glass-input min-h-11 px-3 py-1.5 text-body-medium tabular-nums"
                           required
                         />
                       </label>
@@ -184,7 +185,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                               endTime: e.target.value,
                             })
                           }
-                          className="min-h-11 px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium text-[var(--color-on-surface)] focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                          className="glass-input min-h-11 px-3 py-1.5 text-body-medium tabular-nums"
                           required
                         />
                       </label>
@@ -192,6 +193,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
                     <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <select
+                        aria-label="Class section"
                         value={entry.sectionId}
                         onChange={(e) => {
                           const newSection = sections.find(
@@ -203,7 +205,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: newSection?.subjects[0] || entry.subject,
                           });
                         }}
-                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                        className="glass-input px-3 py-2 text-body-medium"
                       >
                         {sections.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -213,6 +215,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                       </select>
 
                       <select
+                        aria-label="Subject"
                         value={entry.subject}
                         onChange={(e) =>
                           updateEntry(entry.id, {
@@ -220,7 +223,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: e.target.value,
                           })
                         }
-                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-[var(--color-primary)] focus:outline-none"
+                        className="glass-input px-3 py-2 text-body-medium"
                       >
                         {sections
                           .find((s) => s.id === entry.sectionId)
@@ -235,8 +238,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => removeEntry(entry.id)}
-                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-[transform,opacity] ml-auto shrink-0"
+                      className="press p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-[var(--color-danger-border)] bg-[var(--color-danger-tint)] text-[var(--color-status-absent)] transition-[transform,opacity] ml-auto shrink-0 cursor-pointer"
                       title="Remove slot"
                       aria-label="Remove slot"
                     >
@@ -249,8 +253,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           )}
         </div>
 
-        <div className="sticky bottom-0 z-10 bg-[var(--color-surface)] flex justify-end pt-3 pb-1 border-t border-[var(--color-border)] mt-6">
-          <Button onClick={onClose} className="rounded-full min-w-32">Done</Button>
+        <div className="pt-4 relative flex justify-end">
+          <hr className="divider-fade absolute top-0 inset-x-0" aria-hidden="true" />
+          <Button onClick={onClose} className="rounded-[var(--radius-pill)] min-w-32">Done</Button>
         </div>
       </div>
     </Modal>

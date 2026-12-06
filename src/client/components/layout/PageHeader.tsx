@@ -10,9 +10,9 @@ export interface PageMenuItem {
 }
 
 /**
- * Title row: H1 24px/700 on the left, one primary action on the right.
- * Secondary actions live in the "..." menu (bottom sheet on mobile).
- * On scroll the title scales down with transform only, and the description fades.
+ * Large iOS title row: H1 24px/700 on the left, one primary action on the right.
+ * Secondary actions live in the "..." bottom sheet.
+ * Collapses smoothly via transform/opacity only on scroll.
  */
 export const PageHeader: React.FC<{
   title: string;
@@ -27,15 +27,18 @@ export const PageHeader: React.FC<{
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h1
-          className="origin-left text-[1.5rem] leading-8 font-bold tracking-tight text-[var(--color-on-surface)] break-words transform-gpu transition-transform duration-[250ms] ease-[var(--ease-ios)]"
-          style={{ transform: isCollapsed ? "scale(0.75)" : "scale(1)" }}
+          className="origin-left text-[1.5rem] leading-8 font-bold tracking-tight text-gradient break-words transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
+          style={{
+            transform: isCollapsed ? "scale(0.84) translate3d(0, -2px, 0)" : "scale(1) translate3d(0, 0, 0)",
+            opacity: isCollapsed ? 0.55 : 1,
+          }}
         >
           {title}
         </h1>
         {description && (
           <p
-            className={`text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate transition-opacity duration-[250ms] ease-[var(--ease-ios)] ${
-              isCollapsed ? "opacity-0" : "opacity-100 mt-1"
+            className={`text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate mt-0.5 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+              isCollapsed ? "opacity-0 -translate-y-1" : "opacity-100 translate-y-0"
             }`}
           >
             {description}
@@ -52,7 +55,7 @@ export const PageHeader: React.FC<{
                 aria-label="More actions"
                 aria-haspopup="dialog"
                 aria-expanded={isMenuOpen}
-                className="min-h-12 min-w-12 inline-flex items-center justify-center rounded-full glass text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
               >
                 <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
               </button>

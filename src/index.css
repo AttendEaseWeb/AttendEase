@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./styles/tokens.css";
 
 @font-face {
@@ -30,6 +31,7 @@ body::before {
     radial-gradient(circle at 15% 10%, var(--bg-glow-1), transparent 45%),
     radial-gradient(circle at 85% 90%, var(--bg-glow-2), transparent 50%);
   animation: glow-drift 30s ease-in-out infinite alternate;
+  will-change: transform;
 }
 body::after {
   content: "";
@@ -46,8 +48,8 @@ body::after {
 }
 
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes glow-drift {
@@ -55,75 +57,29 @@ body::after {
   to { transform: translate3d(2%, -2%, 0) scale(1.06); }
 }
 
+@keyframes shimmer-sweep {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes pulse-opacity {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  --color-m3-sys-light-primary: var(--color-primary);
-  --color-m3-sys-light-on-primary: var(--color-on-primary);
-  --color-m3-sys-light-primary-container: var(--color-primary-container);
-  --color-m3-sys-light-on-primary-container: var(--color-on-primary-container);
-
-  --color-m3-sys-light-secondary: var(--color-secondary);
-  --color-m3-sys-light-on-secondary: var(--color-on-secondary);
-  --color-m3-sys-light-secondary-container: var(--color-secondary-container);
-  --color-m3-sys-light-on-secondary-container: var(--color-on-secondary-container);
-
-  --color-m3-sys-light-tertiary: var(--color-secondary);
-  --color-m3-sys-light-on-tertiary: var(--color-on-secondary);
-  --color-m3-sys-light-tertiary-container: var(--color-secondary-container);
-  --color-m3-sys-light-on-tertiary-container: var(--color-on-secondary-container);
-
-  --color-m3-sys-light-error: var(--color-error);
-  --color-m3-sys-light-on-error: var(--color-on-error);
-  --color-m3-sys-light-error-container: var(--color-error-container);
-  --color-m3-sys-light-on-error-container: var(--color-on-error-container);
-
-  --color-m3-sys-light-background: var(--color-background);
-  --color-m3-sys-light-on-background: var(--color-text);
-
-  --color-m3-sys-light-surface: var(--color-surface);
-  --color-m3-sys-light-on-surface: var(--color-text);
-  --color-m3-sys-light-surface-variant: var(--color-surface-2);
-  --color-m3-sys-light-on-surface-variant: var(--color-text-muted);
-  --color-m3-sys-light-outline: var(--color-border);
-  --color-m3-sys-light-outline-variant: var(--color-border);
-
-  /* Dark aliases resolve through .dark token overrides */
-  --color-m3-sys-dark-primary: var(--color-primary);
-  --color-m3-sys-dark-on-primary: var(--color-on-primary);
-  --color-m3-sys-dark-primary-container: var(--color-primary-container);
-  --color-m3-sys-dark-on-primary-container: var(--color-on-primary-container);
-  --color-m3-sys-dark-secondary: var(--color-secondary);
-  --color-m3-sys-dark-on-secondary: var(--color-on-secondary);
-  --color-m3-sys-dark-secondary-container: var(--color-secondary-container);
-  --color-m3-sys-dark-on-secondary-container: var(--color-on-secondary-container);
-  --color-m3-sys-dark-tertiary: var(--color-secondary);
-  --color-m3-sys-dark-on-tertiary: var(--color-on-secondary);
-  --color-m3-sys-dark-tertiary-container: var(--color-secondary-container);
-  --color-m3-sys-dark-on-tertiary-container: var(--color-on-secondary-container);
-  --color-m3-sys-dark-error: var(--color-error);
-  --color-m3-sys-dark-on-error: var(--color-on-error);
-  --color-m3-sys-dark-error-container: var(--color-error-container);
-  --color-m3-sys-dark-on-error-container: var(--color-on-error-container);
-  --color-m3-sys-dark-background: var(--color-background);
-  --color-m3-sys-dark-on-background: var(--color-text);
-  --color-m3-sys-dark-surface: var(--color-surface);
-  --color-m3-sys-dark-on-surface: var(--color-text);
-  --color-m3-sys-dark-surface-variant: var(--color-surface-2);
-  --color-m3-sys-dark-on-surface-variant: var(--color-text-muted);
-  --color-m3-sys-dark-outline: var(--color-border);
-  --color-m3-sys-dark-outline-variant: var(--color-border);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer utilities {
-  /* Six-step type scale: 12 / 14 / 16 / 20 / 24 / 32 */
+  /* Six-step type scale: 13 / 14 / 16 / 20 / 24 / 32 */
   .text-display-large,
   .text-display-medium,
   .text-display-small {
     font-size: var(--type-display);
     line-height: 1.15;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
   .text-headline-large,
   .text-headline-medium,
@@ -131,7 +87,7 @@ body::after {
     font-size: var(--type-title);
     line-height: 1.2;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
   .text-title-large {
     font-size: var(--type-title);
@@ -166,12 +122,7 @@ body::after {
     line-height: 1.4;
     font-weight: 600;
   }
-  .text-label-medium {
-    font-size: var(--type-caption);
-    line-height: 1.35;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
+  .text-label-medium,
   .text-label-small {
     font-size: var(--type-caption);
     line-height: 1.35;
@@ -179,80 +130,84 @@ body::after {
     letter-spacing: 0.01em;
   }
 
-  /* Tonal surfaces: 1px border + faint top highlight */
-  .bg-expressive-surface {
-    background-color: var(--color-surface);
-    background-image: var(--gradient-card);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--elevation-1);
-  }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
   .surface-card {
-    background-color: var(--color-surface);
+    background-color: var(--glass-bg);
     background-image: var(--gradient-card);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--elevation-1);
+    box-shadow: var(--card-highlight), var(--elevation-1);
   }
   .surface-card-2 {
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border);
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
+    box-shadow: var(--card-highlight);
   }
-  .glow {
-    box-shadow: var(--card-highlight), var(--shadow-glow);
-  }
-  .gradient-primary {
-    background-image: var(--gradient-primary);
-  }
+  .glow { box-shadow: var(--card-highlight), var(--shadow-glow); }
+  .gradient-primary { background-image: var(--gradient-primary); }
   .shadow-expressive { box-shadow: var(--card-highlight), var(--elevation-2); }
   .shadow-expressive-sm { box-shadow: var(--card-highlight), var(--elevation-1); }
   .shadow-expressive-lg { box-shadow: var(--card-highlight), var(--elevation-3); }
 
-  .m3-card {
-    background-color: var(--color-surface);
-    background-image: var(--gradient-card);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--elevation-1);
-    transition: transform var(--motion-base) var(--ease-ios), opacity var(--motion-base) var(--ease-ios);
-  }
-  .m3-card-hover:hover {
-    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
-    box-shadow: var(--card-highlight), var(--shadow-glow);
-  }
-  .m3-pill-active {
-    background-image: var(--gradient-primary);
-    color: var(--color-on-primary);
-    font-weight: 700;
-  }
-  .m3-pill-inactive {
-    background-color: transparent;
-    color: var(--color-text-muted);
-  }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar,
+  .hide-scrollbar::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .no-scrollbar, .hide-scrollbar, .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* iOS glass */
+  /* iOS glass primitives */
   .glass {
     background-color: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: var(--card-highlight);
   }
   .glass-strong {
     background-color: var(--glass-strong);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: var(--card-highlight);
+  }
+  .glass-bar {
+    background-color: var(--glass-strong);
+    background-image: var(--gradient-bar);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--bar-highlight), var(--shadow-float);
   }
   .glass-card {
-    background-color: var(--color-surface);
+    background-color: var(--glass-bg);
     background-image: var(--gradient-card);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--elevation-1);
+    box-shadow: var(--card-highlight), var(--elevation-1);
   }
+  .glass-input {
+    min-height: 48px;
+    border-radius: var(--radius-md);
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--card-highlight);
+    color: var(--color-on-surface);
+    transition: transform var(--motion-fast) var(--ease-ios), opacity var(--motion-fast) var(--ease-ios);
+  }
+  .glass-input::placeholder { color: var(--color-text-muted); }
+  .glass-input:focus-visible,
+  .glass-input:focus {
+    outline: none;
+    box-shadow: var(--card-highlight), 0 0 0 2px var(--color-primary);
+    border-color: var(--color-accent-border);
+  }
+
   .shadow-float { box-shadow: var(--shadow-float); }
   .accent-gradient { background-image: var(--color-accent-gradient); }
   .text-gradient {
@@ -261,38 +216,68 @@ body::after {
     background-clip: text;
     color: transparent;
   }
+
+  /* Fading hairline dividers */
   .divider-fade {
-    border-image: linear-gradient(90deg, transparent, var(--color-border), transparent) 1;
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, transparent, var(--glass-border) 18%, var(--glass-border) 82%, transparent);
   }
-  .divide-y > :not([hidden]) ~ :not([hidden]) {
-    border-image: linear-gradient(90deg, transparent, var(--color-border), transparent) 1;
+  .divide-fade > :not([hidden]) ~ :not([hidden]) {
+    position: relative;
   }
-  .press { transition: transform var(--motion-fast) var(--ease-ios); }
+  .divide-fade > :not([hidden]) ~ :not([hidden])::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border) 18%, var(--glass-border) 82%, transparent);
+    pointer-events: none;
+  }
+
+  .press { transition: transform var(--motion-fast) var(--ease-ios), opacity var(--motion-fast) var(--ease-ios); }
   .press:active { transform: scale(0.97); }
   .sheet-grabber {
     width: 36px;
     height: 5px;
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+    background: color-mix(in srgb, var(--color-text-muted) 42%, transparent);
     margin: 0 auto;
   }
   .safe-top { padding-top: env(safe-area-inset-top); }
-  /* 40ms stagger, capped at 8 items. Set --stagger to the item index. */
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* 40ms stagger, capped at 8 items (0..7). Compositor-only (transform + opacity). */
   .stagger-item {
     animation: rise-in 300ms var(--ease-ios) both;
     animation-delay: calc(var(--stagger, 0) * 40ms);
   }
 
+  /* Compositor-only skeleton shimmer */
   .skeleton-shimmer {
-    background: linear-gradient(100deg, var(--color-surface-2) 30%, color-mix(in srgb, var(--color-surface-2) 60%, var(--color-primary)) 50%, var(--color-surface-2) 70%);
-    background-size: 200% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-surface-2);
   }
-}
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      rgba(255, 255, 255, 0.08) 50%,
+      transparent 90%
+    );
+    animation: shimmer-sweep 1.4s var(--ease-ios) infinite;
+    will-change: transform;
+  }
 
-@keyframes shimmer {
-  0% { background-position: 150% 0; }
-  100% { background-position: -50% 0; }
+  .pulse-dot {
+    animation: pulse-opacity 1.8s ease-in-out infinite;
+  }
 }
 
 body {
@@ -302,19 +287,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Opaque fallback when backdrop-filter is unsupported */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-strong { background-color: var(--color-surface); }
+  .glass, .glass-strong, .glass-bar, .glass-card, .glass-input, .surface-card {
+    background-color: var(--color-surface);
+  }
 }
 
+/* Reduced motion -> fades only */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 180ms !important;
+    transition-property: opacity !important;
     scroll-behavior: auto !important;
   }
   body::before { animation: none; }
   .stagger-item { animation-delay: 0ms !important; }
+  .press:active { transform: none; }
 }
 
 button, [role="button"], a { touch-action: manipulation; min-height: 44px; -webkit-tap-highlight-color: transparent; }
