@@ -90,7 +90,7 @@ export const AttendancePage: React.FC = () => {
  className="space-y-6"
  initial={{ opacity: 0, y: 15 }}
  animate={{ opacity: 1, y: 0 }}
- transition={{ duration: 0.4 }}
+ transition={{ duration: 0.2 }}
  {...ptr.handlers}
  >
  {ptr.pulling && (

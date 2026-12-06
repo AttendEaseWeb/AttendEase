@@ -198,7 +198,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
  </button>
 
  <div
- className={`grid transition-all duration-300 ease-out transform-gpu ${
+ className={`grid transition-all duration-200 ease-out transform-gpu ${
  isRosterOpen
  ? "grid-rows-[1fr] opacity-100 mt-2"
  : "grid-rows-[0fr] opacity-0 mt-0"

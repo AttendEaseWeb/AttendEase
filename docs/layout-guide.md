@@ -66,12 +66,13 @@ Single column, label above, 48px inputs, 2px primary focus ring, sticky bottom a
 
 ## Polish
 
-Dark theme with indigo primary, tinted light theme, system font stack (no remote fonts), radii 12/16/24, motion 150–220ms with `prefers-reduced-motion`, status always color + icon + text.
+Dark theme with indigo primary, tinted light theme, self-hosted "AttendEase Sans" (`public/fonts/Roboto-Regular.ttf`, system fallback, no remote fonts), radii 12/16/24, motion 150–220ms (`--motion-fast/base/slow`) with `prefers-reduced-motion`, status always color + icon + text.
 
 ## Verification
 
 - `node node_modules/typescript/bin/tsc --noEmit`
 - `npm test`
 - `npm audit`
+- Muted text check: `#9AA6BA` on `#0E1116` = 7.69:1, on `#151A22` = 7.10:1.
 - `node scripts/shots.mjs` (public/student/instructor/admin at 360/768/1280, light/dark) writes `screenshots/*.png` and `screenshots/axe.json`; the script also flags horizontal overflow.
 - `.github/workflows/ui-screenshots.yml` (`workflow_dispatch`) builds with `VITE_ENABLE_DEMO_LOGINS=true`, serves with `vite preview`, and uploads artifacts. That build is never deployed.

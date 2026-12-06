@@ -38,9 +38,9 @@ Status is always **color + icon + text label**. The vivid hex is the accent; the
 
 ## Type, spacing, shape, motion
 
-- **Type:** system stack (`system-ui, -apple-system, "Segoe UI", Roboto, …`), no remote fonts. Scale 12 / 14 / 16 / 20 / 24 / 32 (nothing below 12px); weights 400 / 600 / 700.
+- **Type:** self-hosted "AttendEase Sans" (`public/fonts/Roboto-Regular.ttf`, Roboto, Apache-2.0) with a system fallback, no remote fonts. Scale 12 / 14 / 16 / 20 / 24 / 32 (nothing below 12px); weights 400 / 600 / 700.
 - **Spacing:** 4px grid (`--space-1…8`).
-- **Radii:** 12 / 20 / 28 (`--radius-sm/md/lg`).
+- **Radii:** 12 / 16 / 24 (`--radius-sm/md/lg`).
 - **Elevation:** 3 tonal shadows plus one primary-glow shadow. Cards use a 1px border + faint top highlight (`--card-highlight`).
 - **Motion:** 150–220ms ease, pressed buttons scale to 0.98, screen changes fade/slide. `prefers-reduced-motion` collapses animation and transition durations.
 

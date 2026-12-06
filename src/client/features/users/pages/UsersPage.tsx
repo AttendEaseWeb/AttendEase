@@ -33,7 +33,7 @@ export const UsersPage: React.FC = () => {
  };
 
  return (
- <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+ <motion.div className="space-y-6" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
  <PageHeader
         title="Directory"
         description="Students, instructors and admin accounts."

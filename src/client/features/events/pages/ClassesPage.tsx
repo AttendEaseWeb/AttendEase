@@ -375,7 +375,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  );
 
  return (
- <motion.div className="space-y-8" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+ <motion.div className="space-y-8" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
  {/* Page title row */}
       <PageHeader
         title="Classes"
@@ -731,7 +731,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
  initial={{ height: 0, opacity: 0 }}
  animate={{ height: "auto", opacity: 1 }}
  exit={{ height: 0, opacity: 0 }}
- transition={{ duration: 0.3, ease: "easeInOut" }}
+ transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
  <div className="p-5 pt-2 border-t border-m3-sys-light-outline-variant/20 dark:border-m3-sys-dark-outline-variant/20 bg-m3-sys-light-surface-variant/10 dark:bg-m3-sys-dark-surface-variant/10">
