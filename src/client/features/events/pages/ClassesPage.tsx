@@ -1,6 +1,6 @@
 import { offlineCapableFetch } from "../../../utils/sync";
 import React, { useEffect, useMemo, useState, useRef } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import {
   ClassSection,
@@ -30,7 +30,6 @@ import {
   School,
   Users,
   ChevronDown,
-  ChevronUp,
   ChevronRight,
   MoreHorizontal,
   Edit,
@@ -338,7 +337,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
     setCategoryFilter(id);
     setSelectedGradeFilter(0);
   };
-  const categoryTabs = (
+  const renderCategoryTabs = (layoutPrefix: string) => (
     <>
       {([
         { id: "ALL", label: `All (${classes.length})` },
@@ -351,13 +350,21 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
             key={option.id}
             type="button"
             onClick={() => applyCategory(option.id)}
-            className={`press px-4 py-2 min-h-11 rounded-[var(--radius-pill)] text-label-large font-semibold transition-[transform,opacity] shrink-0 cursor-pointer ${
+            className={`press relative px-4 py-2 min-h-11 rounded-[var(--radius-pill)] text-label-large font-semibold transition-colors shrink-0 cursor-pointer ${
               isSelected
-                ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
-                : "glass text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]"
+                ? "text-[var(--color-on-primary)]"
+                : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
             }`}
           >
-            {option.label}
+            {isSelected && (
+              <motion.span
+                layoutId={`${layoutPrefix}-category-pill`}
+                aria-hidden="true"
+                transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_16px_var(--color-primary-glow)]"
+              />
+            )}
+            <span className="relative z-10">{option.label}</span>
           </button>
         );
       })}
@@ -375,7 +382,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
       className="space-y-6"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+      transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
     >
       <PageHeader
         title="Classes"
@@ -413,7 +420,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
             Ongoing Class Right Now
           </h3>
           <div
-            className="glass-card border border-[var(--color-warning-border)] rounded-[var(--radius-lg)] relative overflow-hidden p-3 sm:p-4"
+            className="surface-card border border-[var(--color-warning-border)] rounded-[var(--radius-lg)] relative overflow-hidden p-3 sm:p-4"
             style={{
               backgroundImage: "linear-gradient(135deg, var(--color-warning-wash) 0%, transparent 60%)",
             }}
@@ -470,7 +477,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="hidden sm:flex items-center gap-2">
-            {categoryTabs}
+            {renderCategoryTabs("desktop")}
           </div>
 
           <div className="flex items-center gap-2 flex-1 sm:max-w-xs">
@@ -492,7 +499,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
               onClick={() => setIsFilterSheetOpen(true)}
               aria-label="Open filters"
               aria-expanded={isFilterSheetOpen}
-              className="press sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)] shrink-0 cursor-pointer"
+              className="press sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shrink-0 cursor-pointer"
             >
               <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -505,7 +512,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
           title="Filter classes"
         >
           <div className="space-y-3 pt-1">
-            <div className="flex flex-wrap gap-2">{categoryTabs}</div>
+            <div className="flex flex-wrap gap-2">{renderCategoryTabs("sheet")}</div>
             <Button
               type="button"
               onClick={() => setIsFilterSheetOpen(false)}
@@ -543,10 +550,10 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                       }));
                     }
                   }}
-                  className={`press snap-start shrink-0 px-3.5 py-1.5 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold transition-[transform,opacity] flex items-center gap-1.5 cursor-pointer ${
+                  className={`press snap-start shrink-0 px-3.5 py-1.5 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     isSelected
                       ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
-                      : "glass text-[var(--color-on-surface)]"
+                      : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
                   }`}
                 >
                   <span>{g.title}</span>
@@ -554,7 +561,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                     className={`px-1.5 py-0.5 rounded-[var(--radius-pill)] text-[0.75rem] font-bold tabular-nums ${
                       isSelected
                         ? "bg-white/20 text-[var(--color-on-primary)]"
-                        : "bg-[var(--glass-bg)] text-[var(--color-text-muted)]"
+                        : "bg-[var(--color-surface-3)] text-[var(--color-text-muted)]"
                     }`}
                   >
                     {count}
@@ -637,82 +644,99 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                       {gradeClasses.length} {gradeClasses.length === 1 ? "section" : "sections"}
                     </span>
                   </span>
-                  {hasClasses &&
-                    (isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-[var(--color-primary)] shrink-0" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-[var(--color-text-muted)] shrink-0" aria-hidden="true" />
-                    ))}
+                  {hasClasses && (
+                    <motion.span
+                      animate={{ rotate: isExpanded ? 180 : 0 }}
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="inline-flex shrink-0"
+                      aria-hidden="true"
+                    >
+                      <ChevronDown
+                        className={`w-5 h-5 ${
+                          isExpanded ? "text-[var(--color-primary)]" : "text-[var(--color-text-muted)]"
+                        }`}
+                      />
+                    </motion.span>
+                  )}
                 </button>
 
-                {hasClasses && isExpanded && (
-                  <ul className="divide-fade pb-2 pt-1">
-                    {gradeClasses.map((cls, index) => {
-                      const subjects = (
-                        cls.subjects?.length
-                          ? cls.subjects
-                          : cls.subject
-                            ? [cls.subject]
-                            : []
-                      )
-                        .slice(0, 2)
-                        .join(", ");
-                      return (
-                        <li
-                          key={cls.id}
-                          className="stagger-item py-3 space-y-2.5"
-                          style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <button
-                              type="button"
-                              onClick={() => handleViewSection(cls)}
-                              className="min-w-0 min-h-11 flex-1 text-left cursor-pointer"
-                            >
-                              <span className="block font-semibold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
-                                {cls.sectionName}
-                              </span>
-                              <span className="block text-[0.8125rem] text-[var(--color-text-muted)] truncate mt-0.5 tabular-nums">
-                                {subjects || "No subjects"} · {cls.enrolledStudentIds?.length || 0} students
-                              </span>
-                            </button>
-                            <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
-                          </div>
-
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              className="rounded-[var(--radius-pill)]"
-                              onClick={() => handleViewSection(cls)}
-                            >
-                              View section
-                            </Button>
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              className="rounded-[var(--radius-pill)]"
-                              onClick={() => handleCreateQuickSession(cls)}
-                            >
-                              Launch attendance
-                            </Button>
-                            {canManage && (
+                <AnimatePresence initial={false}>
+                  {hasClasses && isExpanded && (
+                    <motion.ul
+                      key={`grade-list-${group.level}`}
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+                      className="divide-fade pb-2 pt-1"
+                    >
+                      {gradeClasses.map((cls, index) => {
+                        const subjects = (
+                          cls.subjects?.length
+                            ? cls.subjects
+                            : cls.subject
+                              ? [cls.subject]
+                              : []
+                        )
+                          .slice(0, 2)
+                          .join(", ");
+                        return (
+                          <li
+                            key={cls.id}
+                            className="stagger-item py-3 px-2 -mx-2 rounded-[var(--radius-sm)] hover:bg-[var(--color-surface-2)]/45 transition-colors space-y-2.5"
+                            style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
+                          >
+                            <div className="flex items-center justify-between gap-3">
                               <button
                                 type="button"
-                                onClick={() => setSectionMenu(cls)}
-                                aria-label={`Actions for ${cls.sectionName}`}
-                                aria-haspopup="dialog"
-                                className="press ml-auto min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface-variant)] cursor-pointer"
+                                onClick={() => handleViewSection(cls)}
+                                className="min-w-0 min-h-11 flex-1 text-left cursor-pointer"
                               >
-                                <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+                                <span className="block font-semibold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
+                                  {cls.sectionName}
+                                </span>
+                                <span className="block text-[0.8125rem] text-[var(--color-text-muted)] truncate mt-0.5 tabular-nums">
+                                  {subjects || "No subjects"} · {cls.enrolledStudentIds?.length || 0} students
+                                </span>
                               </button>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                              <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                className="rounded-[var(--radius-pill)]"
+                                onClick={() => handleViewSection(cls)}
+                              >
+                                View section
+                              </Button>
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                className="rounded-[var(--radius-pill)]"
+                                onClick={() => handleCreateQuickSession(cls)}
+                              >
+                                Launch attendance
+                              </Button>
+                              {canManage && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSectionMenu(cls)}
+                                  aria-label={`Actions for ${cls.sectionName}`}
+                                  aria-haspopup="dialog"
+                                  className="press ml-auto min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] hover:bg-[var(--color-surface-3)] text-[var(--color-on-surface-variant)] cursor-pointer transition-colors"
+                                >
+                                  <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

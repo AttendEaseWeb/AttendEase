@@ -35,8 +35,8 @@ export const MenuSheet: React.FC<{
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-            className="absolute inset-0 bg-[#060810]/65 backdrop-blur-md"
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+            className="absolute inset-0 bg-[#060810]/65 backdrop-blur-sm"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -47,7 +47,7 @@ export const MenuSheet: React.FC<{
             initial={{ y: 260, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 260, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
             drag="y"
             dragControls={dragControls}
             dragListener={false}
@@ -88,10 +88,10 @@ export const MenuSheetItem: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`press w-full flex items-center gap-3 min-h-12 px-3.5 rounded-[var(--radius-md)] text-[0.9375rem] font-medium text-left transition-[transform,opacity] cursor-pointer ${
+    className={`press w-full flex items-center gap-3 min-h-12 px-3.5 rounded-[var(--radius-md)] text-[0.9375rem] font-medium text-left transition-[transform,opacity,background-color] cursor-pointer ${
       tone === "danger"
         ? "text-[var(--color-status-absent)] bg-[var(--color-danger-tint)] border border-[var(--color-danger-border)]"
-        : "text-[var(--color-on-surface)] hover:bg-[var(--glass-bg)]"
+        : "text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
     }`}
   >
     {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}

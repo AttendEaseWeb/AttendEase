@@ -1,5 +1,6 @@
 import { offlineCapableFetch } from "../../../utils/sync";
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { ClassSection } from "../../../../shared/types/class";
 import { Card } from "../../../components/common/Card";
 import { Badge } from "../../../components/common/Badge";
@@ -12,7 +13,6 @@ import {
   Edit,
   Trash2,
   ChevronDown,
-  ChevronUp,
   BookOpen,
 } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
@@ -121,7 +121,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
                 aria-label="Section actions"
                 aria-haspopup="dialog"
                 aria-expanded={isMenuOpen}
-                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface-variant)] cursor-pointer shrink-0"
+                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] hover:bg-[var(--color-surface-3)] text-[var(--color-on-surface-variant)] transition-colors cursor-pointer shrink-0"
               >
                 <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -165,7 +165,7 @@ export const ClassCard: React.FC<ClassCardProps> = ({
               subjectList.map((sub, idx) => (
                 <span
                   key={`${sub}-${idx}`}
-                  className="text-label-small font-medium px-2.5 py-1 rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)]"
+                  className="text-label-small font-medium px-2.5 py-1 rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)]"
                 >
                   {sub}
                 </span>
@@ -207,36 +207,47 @@ export const ClassCard: React.FC<ClassCardProps> = ({
               <Users className="w-4 h-4 text-[var(--color-primary)]" />
               Enrolled Students ({cls.enrolledStudentIds?.length || 0})
             </span>
-            {isRosterOpen ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
+            <motion.span
+              animate={{ rotate: isRosterOpen ? 180 : 0 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              className="inline-flex shrink-0"
+              aria-hidden="true"
+            >
               <ChevronDown className="w-4 h-4" />
-            )}
+            </motion.span>
           </button>
 
-          {isRosterOpen && (
-            <div className="mt-2 p-3 glass rounded-[var(--radius-md)] space-y-2 text-label-small">
-              {isLoadingRoster ? (
-                <p className="text-[var(--color-text-muted)] text-center py-1">
-                  Loading roster...
-                </p>
-              ) : enrolledStudentNames.length > 0 ? (
-                enrolledStudentNames.map((s) => (
-                  <div
-                    key={s.id}
-                    className="flex items-center gap-2.5 text-[var(--color-on-surface)]"
-                  >
-                    <Avatar name={s.name} size="sm" />
-                    <span className="truncate">{s.name}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-[var(--color-text-muted)] italic">
-                  No students enrolled yet. Edit class to add students.
-                </p>
-              )}
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {isRosterOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+                className="mt-2 p-3 bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] rounded-[var(--radius-md)] space-y-2 text-label-small"
+              >
+                {isLoadingRoster ? (
+                  <p className="text-[var(--color-text-muted)] text-center py-1">
+                    Loading roster...
+                  </p>
+                ) : enrolledStudentNames.length > 0 ? (
+                  enrolledStudentNames.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-2.5 text-[var(--color-on-surface)]"
+                    >
+                      <Avatar name={s.name} size="sm" />
+                      <span className="truncate">{s.name}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-[var(--color-text-muted)] italic">
+                    No students enrolled yet. Edit class to add students.
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

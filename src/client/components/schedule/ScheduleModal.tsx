@@ -97,20 +97,31 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
         {/* Days of Week Tabs */}
         <div className="flex overflow-x-auto pb-1 gap-2 no-scrollbar snap-x-scroll">
-          {[1, 2, 3, 4, 5].map((day) => (
-            <button
-              key={day}
-              type="button"
-              onClick={() => setActiveTab(day)}
-              className={`press px-4 min-h-11 rounded-[var(--radius-pill)] whitespace-nowrap font-semibold text-label-large transition-[transform,opacity] shrink-0 cursor-pointer ${
-                activeTab === day
-                  ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
-                  : "glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
-              }`}
-            >
-              {DAYS_OF_WEEK[day]}
-            </button>
-          ))}
+          {[1, 2, 3, 4, 5].map((day) => {
+            const isSelected = activeTab === day;
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => setActiveTab(day)}
+                className={`press relative px-4 min-h-11 rounded-[var(--radius-pill)] whitespace-nowrap font-semibold text-label-large transition-colors shrink-0 cursor-pointer ${
+                  isSelected
+                    ? "text-[var(--color-on-primary)]"
+                    : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="schedule-day-pill"
+                    aria-hidden="true"
+                    transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_16px_var(--color-primary-glow)]"
+                  />
+                )}
+                <span className="relative z-10">{DAYS_OF_WEEK[day]}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Entries List */}
@@ -154,8 +165,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                    className="flex flex-col sm:flex-row gap-3 p-4 glass-card rounded-[var(--radius-lg)] items-start sm:items-center"
+                    transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+                    className="flex flex-col sm:flex-row gap-3 p-4 surface-card rounded-[var(--radius-lg)] items-start sm:items-center"
                   >
                     <div className="flex items-end gap-2 w-full sm:w-auto shrink-0">
                       <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">

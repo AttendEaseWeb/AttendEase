@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 
 export interface CardProps {
   children: React.ReactNode;
@@ -22,14 +23,16 @@ export const Card: React.FC<CardProps> = ({
   hoverable = false,
 }) => {
   return (
-    <div
+    <motion.div
       id={id}
+      whileHover={hoverable ? { y: -3 } : undefined}
+      transition={{ type: "spring", stiffness: 360, damping: 28 }}
       className={`${
         variant === "outlined"
-          ? "bg-transparent border border-[var(--glass-border)] shadow-[var(--card-highlight)]"
-          : "glass-card"
-      } rounded-[var(--radius-lg)] p-4 sm:p-5 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
-        hoverable ? "hover:-translate-y-0.5 hover:shadow-[var(--card-highlight),var(--shadow-float)]" : ""
+          ? "bg-[var(--color-surface)] border border-[var(--color-outline)]"
+          : "surface-card"
+      } rounded-[var(--radius-lg)] p-4 sm:p-5 transition-[box-shadow] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+        hoverable ? "hover:shadow-[var(--card-highlight),var(--elevation-2)]" : ""
       } ${className}`}
     >
       {(title || action) && (
@@ -45,6 +48,6 @@ export const Card: React.FC<CardProps> = ({
         </div>
       )}
       <div className="text-body-medium text-[var(--color-on-surface)]">{children}</div>
-    </div>
+    </motion.div>
   );
 };

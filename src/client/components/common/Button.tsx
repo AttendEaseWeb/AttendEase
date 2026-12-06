@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "press inline-flex min-h-11 items-center justify-center font-semibold transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] active:scale-[0.97] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] rounded-[var(--radius-md)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
+    "press inline-flex min-h-11 items-center justify-center font-semibold transition-[transform,opacity,background-color,box-shadow] duration-[var(--motion-base)] ease-[var(--ease-ios)] active:scale-[0.96] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] rounded-[var(--radius-md)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none";
 
   const sizeStyles = {
     sm: "px-4 py-2 text-[0.875rem] gap-1.5",
@@ -28,17 +28,18 @@ export const Button: React.FC<ButtonProps> = ({
     lg: "px-7 py-3.5 text-[1rem] gap-2.5",
   };
 
+  /* Material 3 Expressive Filled / Elevated / Tonal / Outlined / Danger / Text variants */
   const variantStyles = {
     primary:
-      "accent-gradient text-[var(--color-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_22px_var(--color-primary-glow)] hover:opacity-95",
+      "accent-gradient text-[var(--color-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_18px_var(--color-primary-glow)] hover:-translate-y-0.5 hover:brightness-105",
     secondary:
-      "glass text-[var(--color-on-surface)] hover:opacity-90",
+      "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shadow-[var(--card-highlight),var(--elevation-1)] hover:bg-[var(--color-surface-3)]",
     tonal:
-      "border border-[var(--color-accent-border)] bg-[var(--color-accent-tint)] text-[var(--color-role-instructor)] shadow-[var(--card-highlight)] hover:opacity-90",
+      "bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] text-[var(--color-on-primary-container)] shadow-[var(--card-highlight)] hover:brightness-105",
     outline:
-      "glass text-[var(--color-on-surface)] hover:opacity-90",
+      "bg-transparent border border-[var(--color-outline)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
     danger:
-      "border border-[var(--color-danger-border)] bg-[var(--color-danger-tint)] text-[var(--color-status-absent)] shadow-[var(--card-highlight)] hover:opacity-90",
+      "bg-[var(--color-danger-tint)] border border-[var(--color-danger-border)] text-[var(--color-status-absent)] shadow-[var(--card-highlight)] hover:brightness-105",
     ghost:
       "text-[var(--color-primary)] hover:bg-[var(--color-accent-tint)]",
   };

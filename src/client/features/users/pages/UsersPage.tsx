@@ -10,7 +10,7 @@ import { Button } from "../../../components/common/Button";
 import { Skeleton } from "../../../components/common/Skeleton";
 import { PageHeader } from "../../../components/layout/PageHeader";
 
-const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+const IOS_EASE = [0.2, 0, 0, 1] as const;
 
 export const UsersPage: React.FC = () => {
   const { showToast } = useNotification();

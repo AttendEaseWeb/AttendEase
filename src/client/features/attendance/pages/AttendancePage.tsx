@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { usePullToRefresh } from "../../../hooks/usePullToRefresh";
 import { offlineCapableFetch } from "../../../utils/sync";
@@ -23,7 +23,7 @@ import {
 import { ExcuseRequestModal } from "../components/ExcuseRequestModal";
 import { exportToExcel, exportToPDF } from "../../../utils/exportUtils";
 
-const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+const IOS_EASE = [0.2, 0, 0, 1] as const;
 
 export const AttendancePage: React.FC = () => {
   const { user } = useAuth();
@@ -96,17 +96,30 @@ export const AttendancePage: React.FC = () => {
       transition={{ duration: 0.28, ease: IOS_EASE }}
       {...ptr.handlers}
     >
-      {ptr.pulling && (
-        <div className="flex justify-center">
-          <p
-            role="status"
-            className="glass inline-flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-pill)] text-body-small text-[var(--color-text-muted)]"
+      <AnimatePresence>
+        {ptr.pulling && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 420, damping: 28 }}
+            className="flex justify-center"
           >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-            {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
-          </p>
-        </div>
-      )}
+            <p
+              role="status"
+              className="bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-2)] inline-flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-pill)] text-body-small text-[var(--color-on-surface)] font-medium"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-[var(--color-primary)] transition-transform duration-200 ${
+                  ptr.distance >= 70 ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+              {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Page title row */}
       <PageHeader

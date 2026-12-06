@@ -1,22 +1,23 @@
-/* iOS-glass design tokens - single source of truth. Dark first, tinted light alternate. */
+/* Material 3 Expressive + restrained frosted-chrome tokens. Dark first, tinted light alternate. */
 :root {
   color-scheme: light;
 
-  /* Base canvas + fixed glow colors */
-  --bg: #f5f6ff;
-  --bg-glow-1: rgba(129, 140, 248, 0.16);
-  --bg-glow-2: rgba(167, 139, 250, 0.12);
-  --noise-opacity: 0.02;
+  /* Base canvas + subtle ambient glow */
+  --bg: #f4f5fc;
+  --bg-glow-1: rgba(79, 91, 232, 0.08);
+  --bg-glow-2: rgba(124, 58, 237, 0.06);
+  --noise-opacity: 0.01;
 
-  /* Surfaces */
+  /* Material 3 Surface Hierarchy (tonal containers, solid legibility) */
   --color-background: var(--bg);
   --color-surface: #ffffff;
-  --color-surface-2: #ecefff;
-  --color-surface-3: #e3e7fb;
-  --color-surface-variant: #ecefff;
+  --color-surface-card: #ffffff;
+  --color-surface-2: #eceffd;
+  --color-surface-3: #e0e5fa;
+  --color-surface-variant: #eceffd;
   --color-border: rgba(21, 26, 46, 0.12);
-  --color-outline: var(--color-border);
-  --color-outline-variant: var(--color-border);
+  --color-outline: rgba(21, 26, 46, 0.16);
+  --color-outline-variant: rgba(21, 26, 46, 0.09);
 
   /* Text */
   --color-text: #151a2e;
@@ -25,14 +26,14 @@
   --color-on-surface: #151a2e;
   --color-on-surface-variant: #4b566f;
 
-  /* Accent */
+  /* Material 3 Primary & Secondary Tonal Roles */
   --color-primary: #4f5be8;
   --color-primary-strong: #3f4bd6;
   --color-primary-gradient-end: #6a5ae0;
   --color-accent-gradient: linear-gradient(135deg, #4f5be8, #6a5ae0);
-  --color-primary-glow: rgba(79, 91, 232, 0.24);
+  --color-primary-glow: rgba(79, 91, 232, 0.22);
   --color-on-primary: #ffffff;
-  --color-primary-container: #e7e9ff;
+  --color-primary-container: #e3e6ff;
   --color-on-primary-container: #1b2170;
 
   --color-secondary: #0e9f7e;
@@ -46,7 +47,7 @@
   --color-error-container: #ffe7ea;
   --color-on-error-container: #5a0a18;
 
-  /* Semantic solid-bg fallbacks (WCAG AA checked in tokens.contrast.test.ts) */
+  /* Semantic solid-bg pairs (WCAG AA checked in tokens.contrast.test.ts) */
   --color-success: #0b7a52;
   --color-success-accent: #34d399;
   --color-success-bg: #e2faef;
@@ -60,24 +61,24 @@
   --color-info-accent: #60a5fa;
   --color-info-bg: #e7f1ff;
 
-  /* Semantic translucent tints (.14 bg / .28 border / .12 wash) */
+  /* Semantic tonal tints (.14 bg / .28 border / .10 wash) */
   --color-success-tint: rgba(11, 122, 82, 0.14);
   --color-success-border: rgba(11, 122, 82, 0.28);
-  --color-success-wash: rgba(11, 122, 82, 0.12);
+  --color-success-wash: rgba(11, 122, 82, 0.10);
   --color-warning-tint: rgba(138, 82, 0, 0.14);
   --color-warning-border: rgba(138, 82, 0, 0.28);
-  --color-warning-wash: rgba(138, 82, 0, 0.12);
+  --color-warning-wash: rgba(138, 82, 0, 0.10);
   --color-danger-tint: rgba(179, 18, 46, 0.14);
   --color-danger-border: rgba(179, 18, 46, 0.28);
-  --color-danger-wash: rgba(179, 18, 46, 0.12);
+  --color-danger-wash: rgba(179, 18, 46, 0.10);
   --color-info-tint: rgba(30, 95, 168, 0.14);
   --color-info-border: rgba(30, 95, 168, 0.28);
-  --color-info-wash: rgba(30, 95, 168, 0.12);
+  --color-info-wash: rgba(30, 95, 168, 0.10);
   --color-accent-tint: rgba(79, 91, 232, 0.14);
   --color-accent-border: rgba(79, 91, 232, 0.28);
-  --color-accent-wash: rgba(79, 91, 232, 0.12);
+  --color-accent-wash: rgba(79, 91, 232, 0.10);
 
-  /* Attendance status: Present=success, Late=warning, Excused=info, Absent=danger */
+  /* Attendance status */
   --color-status-present: #0b7a52;
   --color-status-present-accent: var(--color-success-accent);
   --color-status-present-bg: #e2faef;
@@ -99,7 +100,7 @@
   --color-status-excused-tint: var(--color-info-tint);
   --color-status-excused-border: var(--color-info-border);
 
-  /* Role tokens: Student=success, Instructor=accent, Admin=danger */
+  /* Role tokens */
   --color-role-student: var(--color-success);
   --color-role-student-tint: var(--color-success-tint);
   --color-role-student-border: var(--color-success-border);
@@ -110,7 +111,7 @@
   --color-role-admin-tint: var(--color-danger-tint);
   --color-role-admin-border: var(--color-danger-border);
 
-  /* Type: 13 / 14 / 16 / 20 / 24 / 32 */
+  /* Typography */
   --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --type-display: 2rem;
   --type-title: 1.5rem;
@@ -128,39 +129,39 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* Radii */
+  /* Radii (M3 Expressive shape scale) */
   --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 28px;
-  --radius-xl: 36px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Glass */
-  --glass-bg: rgba(255, 255, 255, 0.62);
-  --glass-strong: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(21, 26, 46, 0.08);
-  --glass-blur: saturate(180%) blur(24px);
+  /* Restrained Frosted Chrome (bars & overlays ONLY) */
+  --glass-bg: rgba(236, 239, 253, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(21, 26, 46, 0.09);
+  --glass-blur: saturate(150%) blur(16px);
 
-  /* Elevation */
-  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  /* Elevation & Tonal Highlights */
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --elevation-1: 0 1px 2px rgba(21, 26, 46, 0.06);
-  --elevation-2: 0 8px 24px rgba(79, 91, 232, 0.12);
-  --elevation-3: 0 16px 40px rgba(79, 91, 232, 0.18);
-  --shadow-float: 0 10px 30px rgba(21, 26, 46, 0.16), 0 2px 8px rgba(21, 26, 46, 0.1);
-  --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.16), 0 8px 28px var(--color-primary-glow);
+  --elevation-1: 0 2px 6px rgba(21, 26, 46, 0.05), 0 1px 2px rgba(21, 26, 46, 0.04);
+  --elevation-2: 0 8px 22px rgba(21, 26, 46, 0.08), 0 2px 6px rgba(21, 26, 46, 0.04);
+  --elevation-3: 0 16px 36px rgba(21, 26, 46, 0.14);
+  --shadow-float: 0 10px 28px rgba(21, 26, 46, 0.14), 0 2px 8px rgba(21, 26, 46, 0.08);
+  --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.16), 0 8px 24px var(--color-primary-glow);
 
-  /* Card + bar gradients */
-  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.25));
-  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent);
+  /* Subtle Surface Gradients */
+  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
   --gradient-primary: var(--color-accent-gradient);
-  --gradient-text: linear-gradient(180deg, #151a2e, #4b566f);
+  --gradient-text: linear-gradient(180deg, #151a2e, #3f4863);
 
-  /* Motion */
-  --motion-fast: 150ms;
+  /* Motion (M3 Emphasized Decelerate + snappy spring timings) */
+  --motion-fast: 160ms;
   --motion-base: 280ms;
-  --motion-slow: 360ms;
-  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --motion-slow: 380ms;
+  --ease-ios: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
@@ -168,30 +169,32 @@
 
   --bg: #0b0e17;
   --color-background: #0b0e17;
-  --bg-glow-1: rgba(129, 140, 248, 0.18);
-  --bg-glow-2: rgba(167, 139, 250, 0.12);
+  --bg-glow-1: rgba(129, 140, 248, 0.10);
+  --bg-glow-2: rgba(167, 139, 250, 0.07);
 
+  /* Material 3 Dark Surface Container Ramp */
   --color-surface: #121624;
-  --color-surface-2: #1a1f31;
-  --color-surface-3: #232940;
-  --color-surface-variant: #1a1f31;
+  --color-surface-card: #151a2a;
+  --color-surface-2: #1c2235;
+  --color-surface-3: #242b42;
+  --color-surface-variant: #1c2235;
   --color-border: rgba(255, 255, 255, 0.08);
-  --color-outline: var(--color-border);
-  --color-outline-variant: var(--color-border);
+  --color-outline: rgba(255, 255, 255, 0.14);
+  --color-outline-variant: rgba(255, 255, 255, 0.08);
 
   --color-text: #f4f6fb;
   --color-text-muted: #a3abc2;
-  --color-text-subtle: #6b7390;
+  --color-text-subtle: #78819e;
   --color-on-surface: #f4f6fb;
   --color-on-surface-variant: #a3abc2;
 
   --color-primary: #818cf8;
   --color-primary-strong: #6d78ee;
   --color-primary-gradient-end: #a78bfa;
-  --color-accent-gradient: linear-gradient(135deg, #818cf8, #a78bfa);
-  --color-primary-glow: rgba(129, 140, 248, 0.34);
+  --color-accent-gradient: linear-gradient(135deg, #818cf8, #9b8cf8);
+  --color-primary-glow: rgba(129, 140, 248, 0.28);
   --color-on-primary: #0b0e17;
-  --color-primary-container: #232847;
+  --color-primary-container: #262c4d;
   --color-on-primary-container: #e0e3ff;
 
   --color-secondary: #34d399;
@@ -216,19 +219,19 @@
 
   --color-success-tint: rgba(52, 211, 153, 0.14);
   --color-success-border: rgba(52, 211, 153, 0.28);
-  --color-success-wash: rgba(52, 211, 153, 0.12);
+  --color-success-wash: rgba(52, 211, 153, 0.10);
   --color-warning-tint: rgba(251, 191, 36, 0.14);
   --color-warning-border: rgba(251, 191, 36, 0.28);
-  --color-warning-wash: rgba(251, 191, 36, 0.12);
+  --color-warning-wash: rgba(251, 191, 36, 0.10);
   --color-danger-tint: rgba(251, 113, 133, 0.14);
   --color-danger-border: rgba(251, 113, 133, 0.28);
-  --color-danger-wash: rgba(251, 113, 133, 0.12);
+  --color-danger-wash: rgba(251, 113, 133, 0.10);
   --color-info-tint: rgba(96, 165, 250, 0.14);
   --color-info-border: rgba(96, 165, 250, 0.28);
-  --color-info-wash: rgba(96, 165, 250, 0.12);
+  --color-info-wash: rgba(96, 165, 250, 0.10);
   --color-accent-tint: rgba(129, 140, 248, 0.14);
   --color-accent-border: rgba(129, 140, 248, 0.28);
-  --color-accent-wash: rgba(129, 140, 248, 0.12);
+  --color-accent-wash: rgba(129, 140, 248, 0.10);
 
   --color-status-present: #34d399;
   --color-status-present-accent: #34d399;
@@ -261,19 +264,20 @@
   --color-role-admin-tint: var(--color-danger-tint);
   --color-role-admin-border: var(--color-danger-border);
 
-  --glass-bg: rgba(28, 32, 48, 0.55);
-  --glass-strong: rgba(28, 32, 48, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  /* Restrained Frosted Chrome (bars & overlays ONLY) */
+  --glass-bg: rgba(24, 29, 46, 0.82);
+  --glass-strong: rgba(22, 27, 43, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.09);
 
-  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --elevation-3: 0 16px 48px rgba(0, 0, 0, 0.55);
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-glow: 0 0 0 1px rgba(129, 140, 248, 0.25), 0 8px 30px var(--color-primary-glow);
+  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.30);
+  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --elevation-3: 0 16px 40px rgba(0, 0, 0, 0.50);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-glow: 0 0 0 1px rgba(129, 140, 248, 0.22), 0 8px 28px var(--color-primary-glow);
 
-  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
-  --gradient-text: linear-gradient(180deg, #f4f6fb, #c7cce0);
+  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
+  --gradient-text: linear-gradient(180deg, #f4f6fb, #cbd1e6);
 }

@@ -10,7 +10,7 @@ interface RecentActivityListProps {
   records: AttendanceRecord[];
 }
 
-const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+const IOS_EASE = [0.2, 0, 0, 1] as const;
 
 const container = {
   hidden: { opacity: 0 },
@@ -33,7 +33,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
       variants={container}
       initial="hidden"
       animate="show"
-      className="glass-card rounded-[var(--radius-lg)] divide-fade overflow-hidden"
+      className="surface-card rounded-[var(--radius-lg)] divide-fade overflow-hidden"
     >
       {records.length === 0 ? (
         <div className="p-8 text-center text-[var(--color-text-muted)] text-body-small">
@@ -49,8 +49,9 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
           return (
             <motion.div
               variants={item}
+              whileHover={{ x: 2 }}
               key={record.id}
-              className="flex items-center justify-between gap-3 p-4 min-h-14 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
+              className="flex items-center justify-between gap-3 p-4 min-h-14 hover:bg-[var(--color-surface-2)]/50 transition-colors duration-[var(--motion-base)] ease-[var(--ease-ios)]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar name={record.studentName} size="md" />

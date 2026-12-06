@@ -132,7 +132,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
           onClick={() => setIsFilterSheetOpen(true)}
           aria-label="Open filters"
           aria-expanded={isFilterSheetOpen}
-          className="sm:hidden press min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)]"
+          className="sm:hidden press min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)]"
         >
           <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -188,7 +188,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
               <div
                 key={record.id}
                 style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
-                className="stagger-item glass-card rounded-[var(--radius-lg)] p-4 sm:p-5 space-y-3.5"
+                className="stagger-item surface-card rounded-[var(--radius-lg)] p-4 sm:p-5 space-y-3.5 hover:border-[var(--color-outline)] transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -255,7 +255,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                     <span className="text-[var(--color-text-subtle)] block mb-1">
                       Method
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-pill)] text-[0.8125rem] glass text-[var(--color-text-muted)] font-medium whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-pill)] text-[0.8125rem] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-text-muted)] font-medium whitespace-nowrap">
                       <UserCheck
                         className="w-3.5 h-3.5 text-[var(--color-primary)]"
                         aria-hidden="true"
