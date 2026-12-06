@@ -34,7 +34,11 @@ import {
  ChevronDown,
  ChevronUp,
  ChevronsUpDown,
+ ChevronRight,
  Layers,
+ MoreHorizontal,
+ Edit,
+ Trash2,
  Star,
  SlidersHorizontal,
  X,
@@ -612,18 +616,79 @@ ref={searchInputRef}
  </button>
 
  {hasClasses && isExpanded && (
- <div className="pb-4 space-y-3">
- {gradeClasses.map((cls) => (
- <ClassCard
+ <ul className="pb-2">
+ {gradeClasses.map((cls) => {
+ const subjects = (cls.subjects?.length ? cls.subjects : cls.subject ? [cls.subject] : [])
+ .slice(0, 2)
+ .join(", ");
+ return (
+ <li
  key={cls.id}
- cls={cls}
- onSelectClass={handleViewSection}
- onCreateSession={handleCreateQuickSession}
- onEditClass={canManage ? handleOpenEdit : undefined}
- onDeleteClass={canManage ? handleDeleteClass : undefined}
- />
- ))}
+ className="py-3 border-b border-[var(--color-border)] last:border-b-0 space-y-2"
+ >
+ <div className="flex items-start justify-between gap-3">
+ <button
+ type="button"
+ onClick={() => handleViewSection(cls)}
+ className="min-w-0 flex-1 text-left"
+ >
+ <span className="block font-semibold text-[0.875rem] text-[var(--color-on-surface)] truncate">
+ {cls.sectionName}
+ </span>
+ <span className="block text-[0.8125rem] text-[var(--color-text-muted)] truncate mt-0.5">
+ {subjects || "No subjects"} · {cls.enrolledStudentIds?.length || 0} students
+ </span>
+ </button>
+ <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)] mt-1" aria-hidden="true" />
  </div>
+
+ <div className="flex items-center gap-2">
+ <Button
+ variant="ghost"
+ size="sm"
+ onClick={() => handleViewSection(cls)}
+ >
+ View section
+ </Button>
+ <Button
+ variant="primary"
+ size="sm"
+ className="rounded-full"
+ onClick={() => handleCreateQuickSession(cls)}
+ >
+ Launch attendance
+ </Button>
+ {canManage && (
+ <details className="relative ml-auto">
+ <summary
+ aria-label={`Actions for ${cls.sectionName}`}
+ className="list-none min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] cursor-pointer [&::-webkit-details-marker]:hidden"
+ >
+ <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
+ </summary>
+ <div className="absolute right-0 z-20 mt-1 w-44 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--card-highlight),var(--elevation-3)]">
+ <button
+ type="button"
+ onClick={() => handleOpenEdit(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] text-left"
+ >
+ <Edit className="w-4 h-4" aria-hidden="true" /> Edit section
+ </button>
+ <button
+ type="button"
+ onClick={() => handleDeleteClass(cls)}
+ className="w-full flex items-center gap-2 min-h-11 px-3 rounded-lg text-[0.8125rem] font-medium text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] text-left"
+ >
+ <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete section
+ </button>
+ </div>
+ </details>
+ )}
+ </div>
+ </li>
+ );
+ })}
+ </ul>
  )}
  </div>
  );
