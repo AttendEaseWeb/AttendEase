@@ -87,45 +87,35 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
 
   return (
     <motion.div className="space-y-6" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}>
-      {/* Compact greeting */}
-      <section className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7 shadow-[var(--card-highlight),var(--shadow-glow)]">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary-container)] px-3 py-1 text-label-medium font-semibold text-[var(--color-on-primary-container)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
-              <span className="capitalize">{user?.role?.toLowerCase()}</span>
-              <span aria-hidden="true">·</span>
-              <span>{new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
-            </div>
-            <h1 className="text-display-small font-bold tracking-tight text-[var(--color-on-surface)] break-words">
-              {greetingFor(new Date().getHours())}, {user?.name?.split(" ")[0] || "there"}
-            </h1>
-            <p className="text-body-medium text-[var(--color-text-muted)] max-w-xl">
-              {user?.role === "STUDENT"
-                ? "Your attendance at a glance, plus anything that needs a follow-up."
-                : "Here is what needs your attention today."}
-            </p>
-          </div>
-
-          {stats && (
-            <div className="flex items-center gap-4 shrink-0 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] border border-[var(--color-border)] p-4">
-              <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90" role="img" aria-label={`Attendance rate ${rate}%`}>
-                <circle cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-border)" strokeWidth="6" />
-                <motion.circle
-                  cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-primary)" strokeWidth="6" strokeLinecap="round"
-                  strokeDasharray={ringLength}
-                  initial={{ strokeDashoffset: ringLength }}
-                  animate={{ strokeDashoffset: ringLength - (Math.min(100, Math.max(0, rate)) / 100) * ringLength }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
-                />
-              </svg>
-              <div>
-                <div className="text-label-medium font-semibold text-[var(--color-text-muted)]">Attendance rate</div>
-                <div className="text-title-large font-bold text-[var(--color-on-surface)]">{rate}%</div>
-              </div>
-            </div>
-          )}
+      {/* Greeting line (no hero card) */}
+      <section className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[1.5rem] leading-8 font-bold tracking-tight text-[var(--color-on-surface)] truncate">
+            {greetingFor(new Date().getHours())}, {user?.name?.split(" ")[0] || "there"}
+          </h1>
+          <p className="mt-1 text-[0.875rem] leading-5 text-[var(--color-text-muted)] capitalize">
+            {user?.role?.toLowerCase()} · {new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
+          </p>
         </div>
+
+        {stats && (
+          <div className="flex items-center gap-3 shrink-0">
+            <svg viewBox="0 0 64 64" className="w-14 h-14 -rotate-90" role="img" aria-label={`Attendance rate ${rate}%`}>
+              <circle cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-border)" strokeWidth="6" />
+              <motion.circle
+                cx="32" cy="32" r={ringRadius} fill="none" stroke="var(--color-primary)" strokeWidth="6" strokeLinecap="round"
+                strokeDasharray={ringLength}
+                initial={{ strokeDashoffset: ringLength }}
+                animate={{ strokeDashoffset: ringLength - (Math.min(100, Math.max(0, rate)) / 100) * ringLength }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+              />
+            </svg>
+            <div>
+              <div className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">Attendance</div>
+              <div className="text-[1.25rem] leading-7 font-bold text-[var(--color-on-surface)]">{rate}%</div>
+            </div>
+          </div>
+        )}
       </section>
 
       {dashboardError && (
@@ -149,8 +139,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
 
       {/* Student quick stats */}
-      {user?.role === "STUDENT" && stats && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalLate, stats.totalAbsent, stats.totalExcused].some(Boolean) && (
+        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
+      )}
+      {user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalLate, stats.totalAbsent, stats.totalExcused].some(Boolean) && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { label: "Present", value: stats.totalPresent, tone: "present" },
             { label: "Late", value: stats.totalLate, tone: "late" },
@@ -162,8 +155,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
               className="rounded-[var(--radius-md)] border border-[var(--color-border)] border-l-4 bg-[var(--color-surface)] p-4 shadow-[var(--card-highlight),var(--elevation-1)]"
               style={{ borderLeftColor: `var(--color-status-${item.tone}-accent)` }}
             >
-              <div className="text-label-medium font-semibold text-[var(--color-text-muted)]">{item.label}</div>
-              <div className="text-title-large font-bold mt-1" style={{ color: `var(--color-status-${item.tone})` }}>{item.value}</div>
+              <div className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">{item.label}</div>
+              <div className="text-[1.25rem] leading-7 font-bold mt-1" style={{ color: `var(--color-status-${item.tone})` }}>{item.value}</div>
             </div>
           ))}
         </div>
@@ -174,18 +167,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
         {activeSessions.length === 0 ? (
           <EmptyState title="Nothing scheduled" description="Active and upcoming sessions will appear here." />
         ) : (
-          <ul className="space-y-3" aria-live="polite">
+          <ul className="divide-y divide-[var(--color-border)]" aria-live="polite">
             {activeSessions.map((session) => (
-              <li key={session.id} className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <h3 className="text-title-small font-bold break-words text-[var(--color-on-surface)]">{session.title}</h3>
-                    <p className="text-body-small text-[var(--color-text-muted)] break-words flex items-center gap-1.5 mt-1">
-                      <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      {session.sectionName} · {session.subject} · {session.date} at {session.startTime}
-                    </p>
-                  </div>
+              <li key={session.id} className="min-w-0 min-h-14 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-[0.875rem] font-bold text-[var(--color-on-surface)] truncate">{session.title}</h3>
+                  <p className="text-[0.75rem] leading-4 text-[var(--color-text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
+                    <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{session.sectionName} · {session.startTime}</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
                   <Badge variant={session.status === "ACTIVE" ? "success" : "primary"}>{session.status}</Badge>
+                  <Button
+                    size="sm"
+                    variant="tonal"
+                    className="rounded-full"
+                    onClick={() => onNavigateToTab(user?.role === "STUDENT" ? "attendance" : "events")}
+                  >
+                    {user?.role === "STUDENT" ? "View" : "Take attendance"}
+                  </Button>
                 </div>
               </li>
             ))}
@@ -199,9 +200,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
           {recentAbsences.length === 0 ? (
             <EmptyState title="No absences" description="Nice — you have no recent absences." />
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-[var(--color-border)]">
               {recentAbsences.map((record) => (
-                <li key={record.id} className="flex items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 min-h-14">
+                <li key={record.id} className="flex items-center gap-3 py-3 min-h-14">
                   <span className="w-9 h-9 rounded-xl bg-[var(--color-status-absent-bg)] text-[var(--color-status-absent)] inline-flex items-center justify-center shrink-0">
                     <XCircle className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -223,9 +224,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       {/* Pending excuse inbox */}
       {(user?.role === "INSTRUCTOR" || user?.role === "ADMIN") && pendingExcuses.length > 0 && (
         <Card title="Pending excuse requests" subtitle="Review student-submitted absences">
-          <div className="space-y-3">
+          <div className="divide-y divide-[var(--color-border)]">
             {pendingExcuses.map((excuse) => (
-              <div key={excuse.id} className="p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div key={excuse.id} className="py-3 min-h-14 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h4 className="font-bold text-[var(--color-on-surface)]">{excuse.studentName}</h4>
                   <p className="text-body-small text-[var(--color-text-muted)] flex items-center gap-1.5 mt-1">

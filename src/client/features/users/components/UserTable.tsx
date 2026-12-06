@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { User } from "../../../../shared/types/auth";
 import { Badge } from "../../../components/common/Badge";
-import { Search, Trash2 } from "lucide-react";
+import { ChevronRight, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { useNotification } from "../../../context/NotificationContext";
 
 interface UserTableProps {
@@ -28,6 +28,8 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
   const [roleFilter, setRoleFilter] = useState("ALL");
+  const [detailUser, setDetailUser] = useState<User | null>(null);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   const handleDeleteUser = async (u: User) => {
     if (!window.confirm(`Delete account "${u.name}" (${u.email})?`)) return;
@@ -92,20 +94,58 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           aria-label="Filter by role"
-          className="min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+          className="hidden sm:block min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
         >
           <option value="ALL">All roles</option>
           <option value="ADMIN">Admin</option>
           <option value="INSTRUCTOR">Instructor</option>
           <option value="STUDENT">Student</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => setIsFilterSheetOpen(true)}
+          aria-label="Open role filter"
+          aria-expanded={isFilterSheetOpen}
+          className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)]"
+        >
+          <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+        </button>
       </div>
 
+      {isFilterSheetOpen && (
+        <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filter directory">
+          <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
+          <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filter directory</h2>
+              <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
+                <X className="w-5 h-5 mx-auto" aria-hidden="true" />
+              </button>
+            </div>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              aria-label="Filter by role"
+              className="w-full min-h-12 text-body-medium bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-2xl px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            >
+              <option value="ALL">All roles</option>
+              <option value="ADMIN">Admin</option>
+              <option value="INSTRUCTOR">Instructor</option>
+              <option value="STUDENT">Student</option>
+            </select>
+            <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="w-full min-h-12 rounded-2xl gradient-primary text-[var(--color-on-primary)] font-semibold active:scale-[0.98] transition-transform">
+              Show {filtered.length} result{filtered.length === 1 ? "" : "s"}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile cards */}
-      <div className="md:hidden space-y-3">
+      <div className="min-[640px]:hidden space-y-3">
         {filtered.map((u) => (
-          <div key={u.id} className="p-4 min-h-14 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
-            <div className="flex items-start gap-3">
+          <div key={u.id} className="min-h-14 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)] overflow-hidden">
+            <button type="button" onClick={() => setDetailUser(u)} className="w-full p-3 flex items-center gap-3 text-left">
               <Avatar name={u.name} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -121,17 +161,15 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
                   <span className="text-label-small text-[var(--color-on-surface-variant)] font-mono">{u.studentId || u.id}</span>
                 </div>
               </div>
-              <button type="button" onClick={() => handleDeleteUser(u)} className="p-2 min-h-11 min-w-11 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-error-container)] hover:text-[var(--color-on-error-container)] inline-flex items-center justify-center" aria-label={`Delete ${u.name}`}>
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+              <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+            </button>
           </div>
         ))}
         {filtered.length === 0 && <div className="p-6 text-center text-body-small text-[var(--color-on-surface-variant)]">No users found.</div>}
       </div>
 
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
+      <div className="hidden min-[640px]:block overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-1)]">
         <table className="w-full text-left text-body-medium border-collapse">
           <thead>
             <tr className="bg-[var(--color-surface-variant)]/50 text-[var(--color-on-surface-variant)] border-b border-[var(--color-outline-variant)]">
@@ -169,6 +207,43 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
           </tbody>
         </table>
       </div>
+
+      {detailUser && (
+        <div className="fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label={`Details for ${detailUser.name}`}>
+          <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setDetailUser(null)} aria-hidden="true" />
+          <div className="relative w-full max-w-lg mx-auto rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4">
+            <div className="flex items-center gap-3">
+              <Avatar name={detailUser.name} />
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-[var(--color-on-surface)] truncate">{detailUser.name}</div>
+                <div className="text-body-small text-[var(--color-text-muted)] truncate">{detailUser.email}</div>
+              </div>
+              <button type="button" onClick={() => setDetailUser(null)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close details">
+                <X className="w-5 h-5 mx-auto" aria-hidden="true" />
+              </button>
+            </div>
+            <dl className="divide-y divide-[var(--color-border)] text-body-small">
+              <div className="flex justify-between py-2"><dt className="text-[var(--color-text-muted)]">Role</dt><dd className="font-semibold text-[var(--color-on-surface)]">{detailUser.role}</dd></div>
+              {(detailUser.studentId || detailUser.id) && (
+                <div className="flex justify-between py-2"><dt className="text-[var(--color-text-muted)]">LRN / ID</dt><dd className="font-mono text-[var(--color-on-surface)]">{detailUser.studentId || detailUser.id}</dd></div>
+              )}
+              {detailUser.parentEmail && (
+                <div className="flex justify-between py-2 gap-4"><dt className="text-[var(--color-text-muted)]">Parent email</dt><dd className="text-[var(--color-on-surface)] truncate">{detailUser.parentEmail}</dd></div>
+              )}
+              {detailUser.parentPhone && (
+                <div className="flex justify-between py-2 gap-4"><dt className="text-[var(--color-text-muted)]">Parent phone</dt><dd className="text-[var(--color-on-surface)]">{detailUser.parentPhone}</dd></div>
+              )}
+            </dl>
+            <button
+              type="button"
+              onClick={() => { const u = detailUser; setDetailUser(null); void handleDeleteUser(u); }}
+              className="w-full min-h-12 rounded-2xl bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold inline-flex items-center justify-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" /> Delete account
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

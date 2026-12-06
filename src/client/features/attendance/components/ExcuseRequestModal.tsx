@@ -105,11 +105,12 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  <Modal isOpen={isOpen} onClose={onClose} title="Submit Excuse Request">
  <form onSubmit={handleSubmit} className="space-y-4">
  <div>
- <label className="block text-sm font-medium mb-1">Select Class</label>
+ <label htmlFor="excuse-class" className="block text-[0.875rem] font-semibold text-[var(--color-on-surface)] mb-1">Select Class</label>
  <select
+ id="excuse-class"
  value={selectedClassId}
  onChange={(e) => setSelectedClassId(e.target.value)}
- className="w-full rounded-md border p-2"
+ className="w-full min-h-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
  >
  {classes.map(c => (
  <option key={c.id} value={c.id}>{c.sectionName}</option>
@@ -126,9 +127,10 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  />
 
  <div>
- <label className="block text-sm font-medium mb-1">Reason</label>
+ <label htmlFor="excuse-reason" className="block text-[0.875rem] font-semibold text-[var(--color-on-surface)] mb-1">Reason</label>
  <textarea
- className="w-full rounded-md border p-2 h-24"
+ id="excuse-reason"
+ className="w-full min-h-24 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
  value={reason}
  onChange={(e) => setReason(e.target.value)}
  required
@@ -137,8 +139,9 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  </div>
 
  <div>
- <label className="block text-sm font-medium mb-1">Evidence Photo (Optional)</label>
+ <label htmlFor="excuse-photo" className="block text-[0.875rem] font-semibold text-[var(--color-on-surface)] mb-1">Evidence Photo (Optional)</label>
  <input
+ id="excuse-photo"
  type="file"
  accept="image/*"
  onChange={handlePhotoUpload}
@@ -154,7 +157,7 @@ export const ExcuseRequestModal: React.FC<ExcuseRequestModalProps> = ({
  )}
  </div>
 
- <div className="flex justify-end gap-2 pt-4">
+ <div className="sticky bottom-0 z-10 -mx-1 px-1 pt-3 pb-1 bg-[var(--color-surface)] flex justify-end gap-2">
  <Button variant="outline" onClick={onClose} type="button">Cancel</Button>
  <Button variant="primary" type="submit" isLoading={isSubmitting}>Submit Request</Button>
  </div>

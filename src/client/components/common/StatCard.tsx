@@ -29,20 +29,20 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon
   return (
     <div
       id={id}
-      className="bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 rounded-[var(--radius-md)] p-5 shadow-[var(--card-highlight),var(--elevation-1)]"
+      className="bg-[var(--color-surface)] border border-[var(--color-border)] border-l-4 rounded-[var(--radius-md)] p-4 shadow-[var(--card-highlight),var(--elevation-1)]"
       style={{ borderLeftColor: t.accent }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-label-medium font-semibold text-[var(--color-text-muted)] truncate">{title}</span>
-        <div className="p-2 rounded-xl shrink-0" style={{ backgroundColor: t.bg, color: t.fg }}>{icon}</div>
+        <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)] leading-tight">{title}</span>
+        <div className="p-1.5 rounded-lg shrink-0 hidden sm:block" style={{ backgroundColor: t.bg, color: t.fg }}>{icon}</div>
       </div>
       <div className="mt-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <span className="text-display-small font-bold tracking-tight text-[var(--color-on-surface)]">{value}</span>
+          <span className="text-[1.25rem] sm:text-[1.5rem] leading-tight font-bold tracking-tight text-[var(--color-on-surface)]">{value}</span>
           {trend && <span className="ml-2 text-label-small font-bold px-2 py-0.5 rounded-full align-middle" style={{ backgroundColor: trend.isPositive ? "var(--color-status-present-bg)" : "var(--color-status-absent-bg)", color: trend.isPositive ? "var(--color-status-present)" : "var(--color-status-absent)" }}>{trend.value}</span>}
         </div>
         {pct !== null && (
-          <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0 -rotate-90" role="img" aria-label={`${pct}%`}>
+          <svg viewBox="0 0 40 40" className="w-9 h-9 shrink-0 -rotate-90" role="img" aria-label={`${pct}%`}>
             <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--color-surface-2)" strokeWidth="4" />
             <motion.circle
               cx="20" cy="20" r={radius} fill="none" stroke={t.accent} strokeWidth="4" strokeLinecap="round"
@@ -54,7 +54,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon
           </svg>
         )}
       </div>
-      {subtitle && <p className="text-body-small text-[var(--color-text-muted)] mt-2 truncate">{subtitle}</p>}
+      {subtitle && <p className="text-[0.75rem] leading-4 text-[var(--color-text-muted)] mt-1.5 line-clamp-2">{subtitle}</p>}
     </div>
   );
 };

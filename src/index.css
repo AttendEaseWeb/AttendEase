@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
+@font-face {
+  font-family: "AttendEase Sans";
+  src: url("/fonts/Roboto-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 html, body, #root {
   width: 100%;
   height: 100%;
@@ -12,7 +20,7 @@ html, body, #root {
 }
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "AttendEase Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --color-m3-sys-light-primary: var(--color-primary);
   --color-m3-sys-light-on-primary: var(--color-on-primary);

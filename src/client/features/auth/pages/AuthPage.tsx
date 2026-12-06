@@ -122,7 +122,7 @@ export const AuthPage: React.FC = () => {
 
  return (
  <main className="h-full w-full bg-[var(--color-background)] text-[var(--color-on-surface)] flex flex-col p-4 sm:p-6 md:p-10 relative overflow-y-auto overflow-x-hidden font-sans">
- <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: "easeOut" }} className="w-full max-w-md mx-auto my-auto space-y-6 relative z-10 py-8 sm:py-12">
+ <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2, ease: "easeOut" }} className="w-full max-w-md mx-auto my-auto space-y-6 relative z-10 py-8 sm:py-12">
  {/* Brand Header */}
  <div className="text-center space-y-2">
  <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] text-label-medium font-semibold ring-1 ring-[var(--color-primary)]/25">
@@ -286,7 +286,7 @@ export const AuthPage: React.FC = () => {
  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
  animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
- transition={{ duration: 0.3, ease: "easeInOut" }}
+ transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
  <div className="space-y-6 pt-2">
@@ -339,7 +339,7 @@ export const AuthPage: React.FC = () => {
  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
  animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
- transition={{ duration: 0.3, ease: "easeInOut" }}
+ transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
  <div className="space-y-6 pt-2">
@@ -377,7 +377,7 @@ export const AuthPage: React.FC = () => {
  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
  animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
- transition={{ duration: 0.3, ease: "easeInOut" }}
+ transition={{ duration: 0.2, ease: "easeInOut" }}
  className="overflow-hidden"
  >
  <div className="space-y-6 pt-2">
@@ -410,10 +410,11 @@ export const AuthPage: React.FC = () => {
  )}
  </AnimatePresence>
 
+ <div className="sticky bottom-0 z-10 -mx-1 px-1 pt-3 pb-2 bg-[var(--color-surface)]">
  <Button
  type="submit"
  isLoading={isLoading}
- className="w-full py-4 text-label-large rounded-full mt-4"
+ className="w-full py-4 text-label-large rounded-full"
  >
  <span>
  {mode === "LOGIN"
@@ -422,6 +423,7 @@ export const AuthPage: React.FC = () => {
  </span>
  <ArrowRight className="w-5 h-5" aria-hidden="true" />
  </Button>
+ </div>
  </motion.form>
 
  {/* Footer info */}

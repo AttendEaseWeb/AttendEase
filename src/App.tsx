@@ -1,5 +1,5 @@
 import { AppLoading } from "./client/components/common/AppLoading";
-import { SyncStatus } from "./client/components/common/SyncStatus";
+import { SyncBanner } from "./client/components/common/SyncStatus";
 /**
  * ------------------------------------------------------------------
  * ATTENDEASE MAIN USER INTERFACE (APP COMPONENT)
@@ -98,9 +98,10 @@ function MainLayout() {
  {/* Main Content Area */}
  <div
  id="main-scroll-container"
- className="flex-1 overflow-y-auto min-w-0 flex flex-col"
+ className="flex-1 overflow-y-auto min-w-0 flex flex-col lg:pl-20"
  >
- <main tabIndex={0} className="flex-1 p-4 sm:p-6 pt-24 sm:pt-28 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-[calc(10rem+env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto min-w-0 overflow-x-hidden">
+ <main tabIndex={0} className="flex-1 p-4 sm:p-6 pt-16 sm:pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] max-w-[1100px] w-full mx-auto min-w-0 overflow-x-hidden space-y-4">
+ <SyncBanner />
  <ScheduleNotice />
  <AnimatePresence mode="wait">
  <motion.div
@@ -108,7 +109,7 @@ function MainLayout() {
  initial={{ opacity: 0, y: 4 }}
  animate={{ opacity: 1, y: 0 }}
  exit={{ opacity: 0, y: -4 }}
- transition={{ duration: 0.25, ease: "easeOut" }}
+ transition={{ duration: 0.2, ease: "easeOut" }}
  className="space-y-6"
  >
  <Suspense fallback={<div className="flex w-full h-48 items-center justify-center"><div className="w-8 h-8 border-4 border-m3-sys-light-primary/30 border-t-m3-sys-light-primary rounded-full animate-spin"></div></div>}>
@@ -137,7 +138,6 @@ function MainLayout() {
  onClose={() => setIsScheduleModalOpen(false)}
  />
  <FloatingDock activeTab={effectiveTab} setActiveTab={setActiveTab} />
- <SyncStatus />
  </div>
  );
 }

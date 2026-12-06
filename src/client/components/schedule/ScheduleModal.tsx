@@ -154,7 +154,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col sm:flex-row gap-3 p-4 bg-m3-sys-light-surface-variant/30 dark:bg-m3-sys-dark-surface-variant/30 border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 rounded-2xl items-start sm:items-center"
+                    className="flex flex-col sm:flex-row gap-3 p-3 min-h-14 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-2xl items-start sm:items-center"
                   >
                     <div className="flex items-end gap-2 w-full sm:w-auto shrink-0">
                       <label className="flex flex-col gap-1 text-label-small font-semibold text-[var(--color-text-muted)]">
@@ -249,8 +249,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           )}
         </div>
 
-        <div className="flex justify-end pt-4 border-t border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 mt-6">
-          <Button onClick={onClose}>Done</Button>
+        <div className="sticky bottom-0 z-10 bg-[var(--color-surface)] flex justify-end pt-3 pb-1 border-t border-[var(--color-border)] mt-6">
+          <Button onClick={onClose} className="rounded-full min-w-32">Done</Button>
         </div>
       </div>
     </Modal>
