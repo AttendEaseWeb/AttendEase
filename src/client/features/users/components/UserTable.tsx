@@ -65,16 +65,19 @@ export const UserTable: React.FC<UserTableProps> = ({ users, onUserDeleted }) =>
   }, [users, debouncedSearchTerm, roleFilter]);
 
   const avatarTones = [
-    { bg: "var(--color-primary-container)", fg: "var(--color-on-primary-container)" },
-    { bg: "var(--color-secondary-container)", fg: "var(--color-on-secondary-container)" },
-    { bg: "var(--color-status-present-bg)", fg: "var(--color-status-present)" },
-    { bg: "var(--color-status-late-bg)", fg: "var(--color-status-late)" },
-    { bg: "var(--color-status-excused-bg)", fg: "var(--color-status-excused)" },
+    { from: "var(--color-primary-container)", to: "color-mix(in srgb, var(--color-primary) 40%, var(--color-surface))", fg: "var(--color-on-primary-container)" },
+    { from: "var(--color-secondary-container)", to: "color-mix(in srgb, var(--color-secondary) 40%, var(--color-surface))", fg: "var(--color-on-secondary-container)" },
+    { from: "var(--color-status-present-bg)", to: "color-mix(in srgb, var(--color-status-present-accent) 40%, var(--color-surface))", fg: "var(--color-status-present)" },
+    { from: "var(--color-status-late-bg)", to: "color-mix(in srgb, var(--color-status-late-accent) 40%, var(--color-surface))", fg: "var(--color-status-late)" },
+    { from: "var(--color-status-excused-bg)", to: "color-mix(in srgb, var(--color-status-excused-accent) 40%, var(--color-surface))", fg: "var(--color-status-excused)" },
   ];
   const Avatar = ({ name }: { name: string }) => {
     const tone = avatarTones[[...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarTones.length];
     return (
-      <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0" style={{ backgroundColor: tone.bg, color: tone.fg }}>
+      <div
+        className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0"
+        style={{ backgroundImage: `linear-gradient(135deg, ${tone.from}, ${tone.to})`, color: tone.fg }}
+      >
         {name.slice(0, 1).toUpperCase()}
       </div>
     );

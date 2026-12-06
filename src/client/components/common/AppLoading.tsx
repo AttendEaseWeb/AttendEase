@@ -45,7 +45,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
             scale: 1.05, 
             transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } 
           }}
-          className="fixed inset-0 z-[9999] bg-m3-sys-light-surface/95 dark:bg-m3-sys-dark-surface/95  flex flex-col items-center justify-center p-6 transform-gpu"
+          className="fixed inset-0 z-[9999] bg-[var(--color-background)]/95 backdrop-blur-xl flex flex-col items-center justify-center p-6 transform-gpu"
         >
           <div className="relative flex flex-col items-center max-w-sm w-full text-center z-10">
             {/* Logo Animation */}
@@ -53,9 +53,9 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
               initial={{ scale: 0.8, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-28 h-28 mb-10 flex items-center justify-center rounded-[32px] bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--elevation-3)]"
+              className="relative w-28 h-28 mb-10 flex items-center justify-center rounded-[var(--radius-xl)] accent-gradient text-[var(--color-on-primary)] shadow-[0_16px_40px_var(--color-primary-glow)]"
             >
-              <div className="absolute inset-[2px] rounded-[30px] bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface flex items-center justify-center">
+              <div className="absolute inset-[2px] rounded-[calc(var(--radius-xl)-2px)] bg-[var(--color-surface)] flex items-center justify-center">
                 {isOffline ? (
                   <WifiOff className="w-12 h-12 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface" />
                 ) : (
@@ -67,7 +67,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                  className="absolute inset-0 border-[3px] border-transparent border-t-white/80 rounded-[32px]"
+                  className="absolute inset-0 border-[3px] border-transparent border-t-white/80 rounded-[var(--radius-xl)]"
                 />
               )}
             </motion.div>

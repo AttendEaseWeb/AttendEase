@@ -107,15 +107,15 @@ export const Modal: React.FC<ModalProps> = ({
   const modalContent = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#0e1116]/70"
+            className="fixed inset-0 bg-[#060810]/60 backdrop-blur-md"
           />
           <motion.div
             ref={dialogRef}
@@ -123,13 +123,14 @@ export const Modal: React.FC<ModalProps> = ({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col bg-[var(--color-surface)] rounded-[var(--radius-lg)] shadow-[var(--card-highlight),var(--shadow-glow)] border border-[var(--color-border)] p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.75rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
+            initial={{ opacity: 0, y: 40, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 32, scale: 0.98 }}
+            transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.75rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
           >
-            <div className="flex items-center justify-between pb-3 sm:pb-4 shrink-0 border-b border-[var(--color-border)]">
+            <div className="sheet-grabber sm:hidden mb-3 shrink-0" aria-hidden="true" />
+            <div className="flex items-center justify-between pb-3 sm:pb-4 shrink-0">
               <h2
                 id={titleId}
                 className="text-title-large font-bold text-[var(--color-on-surface)]"

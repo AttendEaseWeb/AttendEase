@@ -1,0 +1,72 @@
+# iOS-glass UI pass
+
+Visual and motion only; no logic, routes, data fetching or component APIs changed.
+
+## Tokens (`src/styles/tokens.css`)
+
+| Token | Value |
+| --- | --- |
+| `--radius-sm / md / lg / xl / pill` | 12 / 20 / 28 / 36 / 999px |
+| `--glass-bg / --glass-strong` | `rgba(28,32,48,.55)` / `rgba(28,32,48,.72)` (dark) |
+| `--glass-border` | `rgba(255,255,255,.08)` |
+| `--glass-blur` | `saturate(180%) blur(24px)` |
+| `--shadow-float` | `0 10px 30px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25)` |
+| `--bg` | `#0B0E17` + fixed indigo/violet radial glows |
+| Surfaces | `#121624`, `#1A1F31`, `#232940` |
+| Text | `#F4F6FB` / `#A3ABC2` / `#6B7390` |
+| Accent | gradient `#818CF8 → #A78BFA` |
+| Semantic | success `#34D399`, warning `#FBBF24`, danger `#FB7185`, info `#60A5FA` + 14% tints |
+| Motion | `--ease-ios: cubic-bezier(.32,.72,0,1)`, 150/250/320ms |
+
+Attendance mapping: Present = success, Late = warning, Excused/Other = info, Absent = danger. Role mapping: Student = success, Instructor = accent, Admin = danger.
+
+## System
+
+- Fixed dual radial glows with a 30s drift and a 2% noise overlay (`body::before/::after`), disabled under `prefers-reduced-motion`.
+- Glass utilities (`.glass`, `.glass-strong`, `.glass-card`), floating shadow, accent gradient, text gradient, faded dividers, sheet grabber, press scale `.97`.
+- `@supports` fallback to an opaque surface without `backdrop-filter`.
+- Global faded list dividers; tap highlight removed; 44px touch targets.
+
+## Components
+
+| Component | Change |
+| --- | --- |
+| Button | accent gradient + colored shadow (primary), glass (secondary), 20px radius, press .97 |
+| Card | glass gradient, 28px radius, inset highlight, lift on hover |
+| Input | translucent glass fill, 20px radius, accent focus ring |
+| Modal | bottom sheet on mobile (`items-end`, top radius 36, grabber, blurred dim backdrop), centered at `sm+`, iOS easing |
+| StatCard | no left border; tinted icon chip, diagonal semantic wash, gradient ring, text-gradient value |
+| Badge / StatusChip | pill, semantic tint, icon + text |
+| Toast | glass-strong, floating shadow, 300ms iOS easing, above the nav |
+| SyncStatus | glass sheet + visible state label and distinct icons |
+| Navbar | glass-strong top bar, rounded bottom 36, safe-area top padding, no divider |
+| FloatingDock | floating glass pill (16px sides, 12px + safe area bottom, max 480), spring indicator, 60% inactive opacity |
+| AppLoading | glass backdrop, accent-gradient mark |
+
+## Screens covered (audit)
+
+Common: AppLoading, Badge, Button, Card, EmptyState, ErrorState, Input, Modal, OfflineBanner, Skeleton, StatCard, StatusChip, SyncStatus, Toast.
+Layout: FloatingDock, Navbar, PageHeader.
+Schedule: ScheduleModal, ScheduleNotice.
+Attendance: AttendanceTable, ExcuseRequestModal, JustificationModal, ManualCheckInModal, AttendancePage.
+Auth: AuthPage.
+Dashboard: DashboardStats, RecentActivityList, DashboardPage.
+Events: ClassCard, ClassFormModal, SectionDetailModal, TakeAttendanceModal, ViewExcuseModal, ClassesPage.
+Users: AddUserModal, UserTable, UsersPage.
+
+States covered: loading skeletons, empty states, error states, toasts, sheets, menus, tabs, tables and their card-row variants, chips, forms, offline/sync banners.
+
+## Changelog
+
+- Replaced the Glow palette with the iOS-glass token set and added glass/gradient/shadow/motion tokens.
+- Rooted the canvas on fixed radial glows and a noise overlay.
+- Restyled all shared components, the shell (top bar + floating dock) and the modal system into glass sheets.
+- Deterministic two-tone gradient avatars (directory, attendance).
+- Route transitions are slide + fade on the iOS curve; stat rings animate from zero; list stagger is 40ms.
+
+## Verification
+
+- `tsc --noEmit`, `npm test` (31/31), `npm audit` (0 vulnerabilities).
+- `node scripts/shots.mjs` for public/student/instructor/admin at 360/768/1280 in light and dark; `axe.json` records the axe result and horizontal-overflow check for every capture.
+- `src/styles/tokens.contrast.test.ts` still passes unchanged.
+- No page-level horizontal scroll at 360px.

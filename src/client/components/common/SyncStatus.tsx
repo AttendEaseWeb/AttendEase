@@ -42,7 +42,7 @@ export const SyncStatus: React.FC = () => {
           <div
             role="dialog"
             aria-label="Sync status"
-            className="absolute right-0 mt-2 w-72 z-50 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--card-highlight),var(--elevation-3)]"
+            className="absolute right-0 mt-2 w-72 z-50 rounded-[var(--radius-lg)] glass-strong p-4 shadow-[var(--shadow-float)]"
           >
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--color-surface-2)", color: meta.tone }}>

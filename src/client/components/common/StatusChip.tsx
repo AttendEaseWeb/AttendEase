@@ -15,7 +15,7 @@ export const StatusChip: React.FC<{ status: AttendanceStatus; className?: string
   const Icon = c.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-small font-semibold ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-pill)] text-label-small font-semibold ${className}`}
       style={{ color: c.fg, backgroundColor: c.bg }}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

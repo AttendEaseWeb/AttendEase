@@ -53,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
           />
         )}
       </AnimatePresence>
-      <header className={`pointer-events-auto w-full h-12 px-4 border-b flex items-center transition-[background-color,border-color,box-shadow] duration-200 ${isProfileOpen ? "bg-transparent border-transparent shadow-none" : "bg-[var(--color-surface)] border-[var(--color-border)] shadow-[var(--card-highlight),var(--elevation-1)]"}`}>
+      <header className={`pointer-events-auto w-full h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-strong rounded-b-[var(--radius-xl)] shadow-[var(--shadow-float)] flex items-center transition-shadow duration-200`}>
         <div className="flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="p-1 rounded-lg text-[var(--color-on-primary)] gradient-primary">

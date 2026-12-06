@@ -265,11 +265,11 @@ ref={searchInputRef}
  record.sectionName || record.courseTitle || "Class Section";
  const code = record.classCode || record.courseCode || "CLS";
  const avatarTones = [
- { bg: "var(--color-primary-container)", fg: "var(--color-on-primary-container)" },
- { bg: "var(--color-secondary-container)", fg: "var(--color-on-secondary-container)" },
- { bg: "var(--color-status-present-bg)", fg: "var(--color-status-present)" },
- { bg: "var(--color-status-late-bg)", fg: "var(--color-status-late)" },
- { bg: "var(--color-status-excused-bg)", fg: "var(--color-status-excused)" },
+ { from: "var(--color-primary-container)", to: "color-mix(in srgb, var(--color-primary) 40%, var(--color-surface))", fg: "var(--color-on-primary-container)" },
+ { from: "var(--color-secondary-container)", to: "color-mix(in srgb, var(--color-secondary) 40%, var(--color-surface))", fg: "var(--color-on-secondary-container)" },
+ { from: "var(--color-status-present-bg)", to: "color-mix(in srgb, var(--color-status-present-accent) 40%, var(--color-surface))", fg: "var(--color-status-present)" },
+ { from: "var(--color-status-late-bg)", to: "color-mix(in srgb, var(--color-status-late-accent) 40%, var(--color-surface))", fg: "var(--color-status-late)" },
+ { from: "var(--color-status-excused-bg)", to: "color-mix(in srgb, var(--color-status-excused-accent) 40%, var(--color-surface))", fg: "var(--color-status-excused)" },
  ];
  const avatarTone = avatarTones[[...record.studentName].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarTones.length];
  const initials = record.studentName.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
@@ -283,7 +283,7 @@ ref={searchInputRef}
  <div className="flex items-start gap-3 min-w-0">
  <span
  className="w-10 h-10 rounded-full inline-flex items-center justify-center font-bold shrink-0"
- style={{ backgroundColor: avatarTone.bg, color: avatarTone.fg }}
+ style={{ backgroundImage: `linear-gradient(135deg, ${avatarTone.from}, ${avatarTone.to})`, color: avatarTone.fg }}
  aria-hidden="true"
  >
  {initials}

@@ -15,10 +15,10 @@ export const Card: React.FC<CardProps> = ({ children, className = "", title, sub
   return (
     <div
       id={id}
-      className={`${variant === "outlined" ? "bg-transparent border border-[var(--color-border)]" : "bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--card-highlight),var(--elevation-1)]"} rounded-[var(--radius-md)] p-5 sm:p-6 transition-[border-color,box-shadow,transform] duration-[var(--motion-base)] ${hoverable ? "hover:border-[var(--color-primary)] hover:shadow-[var(--card-highlight),var(--shadow-glow)]" : ""} ${className}`}
+      className={`${variant === "outlined" ? "bg-transparent border border-[var(--glass-border)]" : "glass-card"} rounded-[var(--radius-lg)] p-5 sm:p-6 transition-[border-color,box-shadow,transform] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${hoverable ? "hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),var(--shadow-float)]" : ""} ${className}`}
     >
       {(title || action) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-4 border-b border-[var(--color-border)] gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-4 border-b border-[var(--glass-border)] gap-3">
           <div>
             {title && <h2 className="text-title-large text-[var(--color-on-surface)]">{title}</h2>}
             {subtitle && <p className="text-body-medium text-[var(--color-text-muted)] mt-1">{subtitle}</p>}
