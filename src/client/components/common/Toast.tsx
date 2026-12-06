@@ -1,38 +1,23 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React from "react";
+import { CheckCircle2, Info, XCircle } from "lucide-react";
 
-type ToastKind = "info" | "success" | "error";
-type ToastItem = { id: string; message: string; kind: ToastKind };
-const ToastContext = createContext<{ push: (message: string, kind?: ToastKind) => void } | undefined>(undefined);
-
-export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<ToastItem[]>([]);
-  const push = useCallback((message: string, kind: ToastKind = "info") => {
-    const id = crypto.randomUUID();
-    setItems((prev) => [...prev, { id, message, kind }]);
-    setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), 3200);
-  }, []);
-  const value = useMemo(() => ({ push }), [push]);
+export const Toast: React.FC<{ message: string; kind?: "info" | "success" | "error" }> = ({ message, kind = "info" }) => {
+  const tone =
+    kind === "success"
+      ? { fg: "var(--color-status-present)", bg: "var(--color-status-present-bg)", Icon: CheckCircle2 }
+      : kind === "error"
+        ? { fg: "var(--color-status-absent)", bg: "var(--color-status-absent-bg)", Icon: XCircle }
+        : { fg: "var(--color-primary)", bg: "var(--color-primary-container)", Icon: Info };
+  const Icon = tone.Icon;
   return (
-    <ToastContext.Provider value={value}>
-      {children}
-      <div className="fixed top-4 right-4 z-[60] flex flex-col gap-2 w-[min(92vw,360px)]" aria-live="polite" aria-relevant="additions">
-        {items.map((t) => (
-          <div key={t.id} role="status" className="px-4 py-3 rounded-[var(--radius-md)] shadow-[var(--elevation-2)] border text-body-small"
-            style={{
-              background: "var(--color-surface)",
-              color: "var(--color-on-surface)",
-              borderColor: t.kind === "error" ? "var(--color-error)" : t.kind === "success" ? "var(--color-status-present)" : "var(--color-outline-variant)",
-            }}>
-            {t.message}
-          </div>
-        ))}
-      </div>
-    </ToastContext.Provider>
+    <div
+      role="status"
+      className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--card-highlight),var(--elevation-2)] text-body-small text-[var(--color-on-surface)]"
+    >
+      <span className="w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0" style={{ backgroundColor: tone.bg, color: tone.fg }}>
+        <Icon className="w-4 h-4" aria-hidden="true" />
+      </span>
+      <span>{message}</span>
+    </div>
   );
 };
-
-export function useToast() {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast must be used within ToastProvider");
-  return ctx;
-}

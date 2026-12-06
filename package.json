@@ -15,7 +15,8 @@
     "lint": "tsc --noEmit",
     "test": "node node_modules/tsx/dist/cli.mjs --test",
     "metrics:bundle": "node scripts/bundle-metrics.mjs",
-    "bench": "node node_modules/tsx/dist/cli.mjs scripts/bench.ts"
+    "bench": "node node_modules/tsx/dist/cli.mjs scripts/bench.ts",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "@emailjs/nodejs": "^5.0.2",

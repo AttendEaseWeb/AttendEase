@@ -12,10 +12,10 @@ export const Input: React.FC<InputProps> = ({ label, error, icon, className = ""
     <div className="flex flex-col gap-1.5 w-full">
       {label && <label htmlFor={inputId} className="text-label-medium text-[var(--color-on-surface)] ml-1">{label}</label>}
       <div className="relative flex items-center">
-        {icon && <div className="absolute left-4 text-[var(--color-on-surface-variant)] shrink-0 pointer-events-none" aria-hidden="true">{icon}</div>}
+        {icon && <div className="absolute left-4 text-[var(--color-text-muted)] shrink-0 pointer-events-none" aria-hidden="true">{icon}</div>}
         <input
           id={inputId}
-          className={`w-full min-h-12 rounded-[var(--radius-md)] border bg-[var(--color-surface)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] placeholder-[var(--color-on-surface-variant)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] transition-[border-color,box-shadow] duration-150 ${icon ? "pl-11" : ""} ${error ? "border-[var(--color-error)]" : "border-[var(--color-outline-variant)]"} ${className}`}
+          className={`w-full min-h-12 rounded-2xl border bg-[var(--color-surface-2)] px-4 py-3 text-body-medium text-[var(--color-on-surface)] placeholder-[var(--color-text-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:border-[var(--color-primary)] transition-[border-color,box-shadow] duration-[var(--motion-fast)] ${icon ? "pl-11" : ""} ${error ? "border-[var(--color-error)]" : "border-[var(--color-border)]"} ${className}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${inputId}-error` : undefined}
           {...props}

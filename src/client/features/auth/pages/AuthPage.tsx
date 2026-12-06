@@ -121,27 +121,27 @@ export const AuthPage: React.FC = () => {
  };
 
  return (
- <main className="h-full w-full bg-m3-sys-light-background dark:bg-m3-sys-dark-background text-m3-sys-light-on-background dark:text-m3-sys-dark-on-background flex flex-col p-4 sm:p-6 md:p-10 relative overflow-y-auto overflow-x-hidden font-sans">
+ <main className="h-full w-full bg-[var(--color-background)] text-[var(--color-on-surface)] flex flex-col p-4 sm:p-6 md:p-10 relative overflow-y-auto overflow-x-hidden font-sans">
  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: "easeOut" }} className="w-full max-w-md mx-auto my-auto space-y-6 relative z-10 py-8 sm:py-12">
  {/* Brand Header */}
  <div className="text-center space-y-2">
- <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-m3-sys-light-primary-container dark:bg-m3-sys-dark-primary-container text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container text-label-small shadow-sm">
+ <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] text-label-medium font-semibold ring-1 ring-[var(--color-primary)]/25">
  <CheckCircle2 className="w-4 h-4" />
  <span>AttendEase Portal v1.0</span>
  </div>
- <h1 className="text-display-small font-medium tracking-tight text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface mt-2">
+ <h1 className="text-display-small font-bold tracking-tight text-[var(--color-on-surface)] mt-2">
  {mode === "LOGIN"
  ? "Sign In to Your Account"
  : "Create New Account"}
  </h1>
- <p className="text-body-large text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant max-w-xs mx-auto leading-relaxed">
+ <p className="text-body-medium text-[var(--color-text-muted)] max-w-xs mx-auto leading-relaxed">
  Session attendance management and
  real-time student logs.
  </p>
  </div>
 
  {/* Auth Mode Tabs */}
- <motion.div variants={itemVariants} role="tablist" aria-label="Authentication mode" className="flex bg-expressive-surface p-1.5 rounded-full shadow-sm relative">
+ <motion.div variants={itemVariants} role="tablist" aria-label="Authentication mode" className="flex bg-[var(--color-surface-2)] border border-[var(--color-border)] p-1 rounded-full relative">
  {["LOGIN", "REGISTER"].map((m) => {
  const isActive = mode === m;
  return (
@@ -161,16 +161,16 @@ export const AuthPage: React.FC = () => {
  document.getElementById(nextMode === "LOGIN" ? "auth-mode-login" : "auth-mode-register")?.focus();
  }}
  id={m === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
- className={`relative min-h-11 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary ${
+ className={`relative min-h-12 flex-1 py-2.5 rounded-full text-label-large cursor-pointer z-10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
- ? "text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary font-medium"
- : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:text-m3-sys-light-on-surface dark:hover:text-m3-sys-dark-on-surface"
+ ? "text-[var(--color-on-primary)] font-semibold"
+ : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
  }`}
  >
  {isActive && (
  <motion.div
  layoutId="auth-mode-bg"
- className="absolute inset-0 bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary shadow-expressive-sm rounded-full -z-10"
+ className="absolute inset-0 gradient-primary shadow-[var(--elevation-2)] rounded-full -z-10"
  transition={{ type: "spring", stiffness: 400, damping: 30 }}
  />
  )}
@@ -184,9 +184,9 @@ export const AuthPage: React.FC = () => {
  {enableDemoLogins && (
  <motion.div
  variants={itemVariants}
- className="p-4 rounded-[28px] bg-expressive-surface border border-m3-sys-light-outline-variant/50 dark:border-m3-sys-dark-outline-variant/50 space-y-3 shadow-sm"
+ className="p-4 rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 shadow-[var(--card-highlight),var(--elevation-1)]"
  >
- <div className="flex items-center gap-1.5 text-label-small text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant uppercase tracking-wider">
+ <div className="flex items-center gap-1.5 text-label-small text-[var(--color-text-muted)] uppercase tracking-wider">
  <Key className="w-3.5 h-3.5" />
  <span>1-Click Test Login</span>
  </div>
@@ -196,7 +196,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("student.test@attendease.edu", "STUDENT")
  }
- className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-secondary-container dark:bg-m3-sys-dark-secondary-container text-label-medium text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
+ className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-primary-container)] text-label-medium text-[var(--color-on-primary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <GraduationCap className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Student</span>
@@ -206,7 +206,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("instructor.test@attendease.edu", "INSTRUCTOR")
  }
- className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-tertiary-container dark:bg-m3-sys-dark-tertiary-container text-label-medium text-m3-sys-light-on-tertiary-container dark:text-m3-sys-dark-on-tertiary-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
+ className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-secondary-container)] text-label-medium text-[var(--color-on-secondary-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <UserCheck className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Instructor</span>
@@ -216,7 +216,7 @@ export const AuthPage: React.FC = () => {
  onClick={() =>
  handleQuickLogin("admin.test@attendease.edu", "ADMIN")
  }
- className="min-h-11 px-2 py-3 rounded-[20px] bg-m3-sys-light-error-container dark:bg-m3-sys-dark-error-container text-label-medium text-m3-sys-light-on-error-container dark:text-m3-sys-dark-on-error-container transition-colors text-center truncate cursor-pointer flex flex-col items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
+ className="min-h-16 px-2 py-3 rounded-2xl bg-[var(--color-error-container)] text-label-medium text-[var(--color-on-error-container)] transition-transform active:scale-[0.98] text-center cursor-pointer flex flex-col items-center justify-center gap-2 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <Shield className="w-5 h-5" aria-hidden="true" />
  <span className="truncate">Admin</span>
@@ -230,12 +230,12 @@ export const AuthPage: React.FC = () => {
  id="auth-form"
  aria-labelledby={mode === "LOGIN" ? "auth-mode-login" : "auth-mode-register"}
  onSubmit={handleSubmit}
- className="p-6 sm:p-8 rounded-[36px] bg-expressive-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 shadow-expressive space-y-6"
+ className="p-5 sm:p-8 rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--card-highlight),var(--shadow-glow)] space-y-6"
  >
  {/* Account type picker is for selecting the login method only. */}
  {mode === "LOGIN" ? (
  <div className="space-y-2">
- <label className="text-label-medium text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <label className="text-label-medium text-[var(--color-on-surface)]">
  Account Type
  </label>
  <div className="grid grid-cols-3 gap-2 relative">
@@ -252,20 +252,20 @@ export const AuthPage: React.FC = () => {
  type="button"
  onClick={() => setRole(r.id as UserRole)}
  aria-pressed={isActive}
- className={`relative min-h-11 p-2 rounded-2xl text-label-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary ${
+ className={`relative min-h-16 p-2.5 rounded-2xl border text-label-medium flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
  isActive
- ? "text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container font-medium"
- : "text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/30 dark:hover:bg-m3-sys-dark-surface-variant/30"
+ ? "text-[var(--color-on-primary-container)] font-bold border-[var(--color-primary)]"
+ : "text-[var(--color-text-muted)] border-[var(--color-border)] bg-[var(--color-surface-2)] hover:border-[var(--color-primary)]"
  }`}
  >
  {isActive && (
  <motion.div
  layoutId="auth-role-bg"
- className="absolute inset-0 bg-m3-sys-light-primary-container dark:bg-m3-sys-dark-primary-container border border-m3-sys-light-primary/20 dark:border-m3-sys-dark-primary/20 rounded-2xl -z-10"
+ className="absolute inset-0 bg-[var(--color-primary-container)] rounded-2xl -z-10"
  transition={{ type: "spring", stiffness: 400, damping: 30 }}
  />
  )}
- <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+ <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
  <span>{r.label}</span>
  </button>
  );
@@ -273,7 +273,7 @@ export const AuthPage: React.FC = () => {
  </div>
  </div>
  ) : (
- <div className="p-3 rounded-2xl bg-m3-sys-light-secondary-container/50 dark:bg-m3-sys-dark-secondary-container/30 text-body-small text-m3-sys-light-on-secondary-container dark:text-m3-sys-dark-on-secondary-container">
+ <div className="p-3 rounded-2xl bg-[var(--color-secondary-container)] text-body-small text-[var(--color-on-secondary-container)]">
  Student accounts can self-register. Instructor and admin accounts must be
  provisioned through a trusted administrative workflow.
  </div>
@@ -297,12 +297,12 @@ export const AuthPage: React.FC = () => {
  placeholder="e.g. Alex Morgan"
  value={name}
  onChange={(e) => setName(e.target.value)}
- icon={<UserIcon className="w-4 h-4 text-slate-400" />}
+ icon={<UserIcon className="w-4 h-4 text-[var(--color-text-muted)]" />}
  required
  />
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="space-y-1.5 flex flex-col">
- <label htmlFor="gender" className="text-label-medium font-semibold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface">
+ <label htmlFor="gender" className="text-label-medium font-semibold text-[var(--color-on-surface)]">
  Gender
  </label>
  <select
@@ -311,7 +311,7 @@ export const AuthPage: React.FC = () => {
  autoComplete="sex"
  value={gender}
  onChange={(e) => setGender(e.target.value as "MALE" | "FEMALE")}
- className="min-h-11 w-full px-3 py-2 text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-m3-sys-light-primary"
+ className="min-h-12 w-full px-3 py-2 text-body-medium bg-[var(--color-surface-2)] text-[var(--color-on-surface)] border border-[var(--color-border)] rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
  >
  <option value="MALE">Male</option>
  <option value="FEMALE">Female</option>
@@ -352,7 +352,7 @@ export const AuthPage: React.FC = () => {
  placeholder="you@attendease.edu"
  value={email}
  onChange={(e) => setEmail(e.target.value)}
- icon={<Mail className="w-4 h-4 text-slate-400" />}
+ icon={<Mail className="w-4 h-4 text-[var(--color-text-muted)]" />}
  required
  />
  <Input
@@ -364,7 +364,7 @@ export const AuthPage: React.FC = () => {
  placeholder="••••••••"
  value={password}
  onChange={(e) => setPassword(e.target.value)}
- icon={<Lock className="w-4 h-4 text-slate-400" />}
+ icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
  required
  />
  </div>
@@ -390,7 +390,7 @@ export const AuthPage: React.FC = () => {
  placeholder="e.g. 123456789012…"
  value={studentId}
  onChange={(e) => setStudentId(e.target.value)}
- icon={<UserIcon className="w-4 h-4 text-slate-400" />}
+ icon={<UserIcon className="w-4 h-4 text-[var(--color-text-muted)]" />}
  required
  />
  <Input
@@ -402,7 +402,7 @@ export const AuthPage: React.FC = () => {
  placeholder="••••••••"
  value={password}
  onChange={(e) => setPassword(e.target.value)}
- icon={<Lock className="w-4 h-4 text-slate-400" />}
+ icon={<Lock className="w-4 h-4 text-[var(--color-text-muted)]" />}
  required
  />
  </div>
@@ -413,7 +413,7 @@ export const AuthPage: React.FC = () => {
  <Button
  type="submit"
  isLoading={isLoading}
- className="w-full py-4 text-label-large bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary hover:bg-m3-sys-light-primary/90 text-m3-sys-light-on-primary dark:text-m3-sys-dark-on-primary rounded-full shadow-sm flex items-center justify-center gap-2 mt-4"
+ className="w-full py-4 text-label-large rounded-full mt-4"
  >
  <span>
  {mode === "LOGIN"
@@ -425,7 +425,7 @@ export const AuthPage: React.FC = () => {
  </motion.form>
 
  {/* Footer info */}
- <motion.p variants={itemVariants} className="text-body-small text-center text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant">
+ <motion.p variants={itemVariants} className="text-body-small text-center text-[var(--color-text-muted)]">
  AttendEase &copy; 2026. Secure attendance management system.
  </motion.p>
  </motion.div>

@@ -494,7 +494,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  {/* Current Subjects List */}
  <div className="pt-2">
  {subjects.length === 0 ? (
- <p className="text-body-small text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-900/50">
+ <p className="text-body-small text-[var(--color-status-late)] bg-[var(--color-status-late-bg)] p-3 rounded-xl border border-[var(--color-status-late)]/25">
  ⚠️ No subjects added yet. Add at least one subject for this
  class section.
  </p>
@@ -510,7 +510,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  <button
  type="button"
  onClick={() => handleRemoveSubject(index)}
- className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-[var(--color-surface)]/20 transition-colors text-m3-sys-light-on-primary-container/80 dark:text-m3-sys-dark-on-primary-container/80 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+ className="p-0.5 rounded-full hover:bg-[var(--color-surface-2)] transition-colors text-m3-sys-light-on-primary-container dark:text-m3-sys-dark-on-primary-container hover:text-[var(--color-status-absent)] cursor-pointer"
  title={`Remove ${subj}`}
  >
  <X className="w-3.5 h-3.5" />
@@ -602,7 +602,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  <div
  className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
  isSelected
- ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary border-m3-sys-light-primary text-white"
+ ? "bg-m3-sys-light-primary dark:bg-m3-sys-dark-primary border-m3-sys-light-primary text-[var(--color-on-primary)]"
  : "border-m3-sys-light-outline-variant dark:border-m3-sys-dark-outline-variant"
  }`}
  >
@@ -641,7 +641,7 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
  onClick={handleDelete}
  isLoading={isSubmitting}
  icon={<Trash2 className="w-4 h-4" />}
- className="bg-red-600 hover:bg-red-700 text-white rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+ className="bg-[var(--color-error)] text-[var(--color-on-error)] rounded-full text-sm font-medium px-4 py-2 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
  >
  Delete Section
  </Button>

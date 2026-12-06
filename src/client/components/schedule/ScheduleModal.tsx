@@ -163,10 +163,10 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             startTime: e.target.value,
                           })
                         }
-                        className="px-2 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
                         required
                       />
-                      <span className="text-zinc-500">-</span>
+                      <span className="text-[var(--color-text-muted)]">-</span>
                       <input
                         type="time"
                         value={entry.endTime}
@@ -176,7 +176,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             endTime: e.target.value,
                           })
                         }
-                        className="px-2 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-2 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
                         required
                       />
                     </div>
@@ -194,7 +194,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: newSection?.subjects[0] || entry.subject,
                           });
                         }}
-                        className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
                       >
                         {sections.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -211,7 +211,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             subject: e.target.value,
                           })
                         }
-                        className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
+                        className="px-3 py-1.5 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-lg text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary focus:outline-none"
                       >
                         {sections
                           .find((s) => s.id === entry.sectionId)
@@ -227,7 +227,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
                     <button
                       onClick={() => removeEntry(entry.id)}
-                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-lg transition-colors ml-auto shrink-0"
+                      className="p-2 min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--color-status-absent)] hover:bg-[var(--color-status-absent-bg)] rounded-lg transition-colors ml-auto shrink-0"
                       title="Remove slot"
                       aria-label="Remove slot"
                     >

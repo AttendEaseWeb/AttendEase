@@ -7,14 +7,10 @@ import { useTheme } from "../../context/ThemeContext";
 import {
   CalendarClock,
   CheckCircle2,
-  CloudOff,
-  GraduationCap,
   LogOut,
   Monitor,
   Moon,
-  Shield,
   Sun,
-  UserCheck,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -50,16 +46,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/20 pointer-events-auto"
+            className="fixed inset-0 bg-[#0e1116]/40 pointer-events-auto"
             style={{ zIndex: -1 }}
             onClick={() => setIsProfileOpen(false)}
           />
         )}
       </AnimatePresence>
-      <header className={`pointer-events-auto w-full rounded-b-[2rem] px-4 sm:px-6 py-2.5 border-b transition-[background-color,border-color,box-shadow] duration-200 ${isProfileOpen ? "bg-transparent border-transparent shadow-none" : "bg-[var(--color-surface)]/95 border-[var(--color-outline-variant)] shadow-[var(--elevation-1)]"}`}>
+      <header className={`pointer-events-auto w-full rounded-b-[var(--radius-lg)] px-4 sm:px-6 py-2 border-b transition-[background-color,border-color,box-shadow] duration-200 ${isProfileOpen ? "bg-transparent border-transparent shadow-none" : "bg-[var(--color-surface)] border-[var(--color-border)] shadow-[var(--card-highlight),var(--elevation-1)]"}`}>
         <div className="flex items-center justify-between gap-2 sm:gap-4 max-w-7xl mx-auto w-full min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1.5 rounded-xl text-[var(--color-on-primary)] shadow-sm" style={{ background: "var(--color-primary)" }}>
+            <div className="p-1.5 rounded-xl text-[var(--color-on-primary)] shadow-[var(--elevation-1)] gradient-primary">
               <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <span className="font-bold text-title-medium sm:text-title-large tracking-tight text-[var(--color-on-surface)]">AttendEase</span>
@@ -76,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
             </button>
 
             <div
-              className={`flex items-center justify-center gap-1.5 p-1.5 sm:px-3 sm:py-1 rounded-full text-label-medium font-bold border shrink-0 ${isOnline ? "bg-[var(--color-status-present-bg)] border-transparent text-[var(--color-status-present)]" : "bg-[var(--color-status-late-bg)] border-transparent text-[var(--color-status-late)]"}`}
+              className={`flex items-center justify-center gap-1.5 min-h-9 px-2.5 rounded-full text-label-medium font-bold border shrink-0 ${isOnline ? "bg-[var(--color-status-present-bg)] border-[var(--color-status-present)]/20 text-[var(--color-status-present)]" : "bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/20 text-[var(--color-status-late)]"}`}
               title={isOnline ? "System online" : "System offline (sync paused)"}
             >
               {isOnline ? <Wifi className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" /> : <WifiOff className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />}
@@ -84,20 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
               <span className="sr-only">{isOnline ? "Online" : "Offline"}</span>
             </div>
 
-            {!isOnline && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] shrink-0" title="Offline mode. Data will sync when reconnected.">
-                <CloudOff className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-label-small font-bold hidden sm:inline-block tracking-wide uppercase">Offline</span>
-              </div>
-            )}
 
-            {user && (
-              <div className="flex items-center justify-center w-8 h-8 rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-variant)] text-[var(--color-on-surface-variant)] shrink-0" title={`Logged in as ${user.role.toLowerCase()}`}>
-                {user.role === "STUDENT" && <GraduationCap className="w-4 h-4 shrink-0" />}
-                {user.role === "INSTRUCTOR" && <UserCheck className="w-4 h-4 shrink-0" />}
-                {user.role === "ADMIN" && <Shield className="w-4 h-4 shrink-0" />}
-              </div>
-            )}
 
             <div className="relative shrink-0" ref={menuRef}>
               <div className="flex items-center pl-1.5 sm:pl-2 border-l border-[var(--color-outline-variant)] shrink-0">
@@ -108,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                   aria-expanded={isProfileOpen}
                   aria-haspopup="menu"
                 >
-                  <div className="w-9 h-9 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] ring-1 ring-[var(--color-primary)]/30 flex items-center justify-center font-bold">
                     {(user?.name || "U").slice(0, 1).toUpperCase()}
                   </div>
                 </button>
@@ -121,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: -8 }}
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 mt-2 w-72 bg-[var(--color-surface)] border border-[var(--color-outline-variant)] rounded-3xl p-4 shadow-[var(--elevation-3)] z-50"
+                    className="absolute right-0 mt-2 w-72 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-md)] p-4 shadow-[var(--card-highlight),var(--elevation-3)] z-50"
                     role="menu"
                   >
                     <div className="flex items-center gap-3 pb-3 border-b border-[var(--color-outline-variant)]">
@@ -151,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                     {user?.role === "INSTRUCTOR" && (
                       <button
                         onClick={() => { setIsProfileOpen(false); setIsScheduleModalOpen(true); }}
-                        className="w-full mt-3 flex items-center gap-3 py-2.5 px-4 rounded-full bg-[var(--color-surface-variant)] text-[var(--color-on-surface)] font-medium text-label-large"
+                        className="w-full mt-3 flex items-center gap-3 min-h-12 py-2.5 px-4 rounded-2xl bg-[var(--color-surface-2)] text-[var(--color-on-surface)] font-medium text-label-large hover:bg-[var(--color-primary-container)]"
                       >
                         <CalendarClock className="w-4 h-4 shrink-0 text-[var(--color-primary)]" />
                         <span>Configure schedule</span>
@@ -159,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
                     )}
                     <button
                       onClick={() => { setIsProfileOpen(false); logout(); }}
-                      className="w-full mt-3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold text-label-large"
+                      className="w-full mt-3 flex items-center justify-center gap-2 min-h-12 py-2.5 px-4 rounded-2xl bg-[var(--color-error-container)] text-[var(--color-on-error-container)] font-semibold text-label-large hover:brightness-105"
                     >
                       <LogOut className="w-4 h-4 shrink-0" />
                       <span>Sign out</span>

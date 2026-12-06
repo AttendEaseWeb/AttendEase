@@ -1,29 +1,41 @@
-# Local UI screenshots (Termux / Puppeteer)
+# Local UI screenshots and axe (Termux / Puppeteer)
 
-Playwright is unsupported on Android/Termux. Use Puppeteer + system Chromium.
+Playwright is unsupported on Android/Termux. This repo uses `scripts/shots.mjs` with Puppeteer + axe. The script stubs the API, so it works against a built preview and does not mutate data.
 
-## Prereqs
-- `chromium` installed (`pkg install chromium` / Termux).
-- `puppeteer-core` and `@axe-core/puppeteer` available (installed with `--no-save --no-bin-links`).
-- Run from the inner `AttendEase/` folder (contains `package.json`).
+## Option A: local build + preview
 
-## Commands (Termux)
+Needs a Node runtime that can run Vite (Termux/Android may not load the Rolldown native binding).
 
-Public page only (no login):
 ```sh
 cd /storage/emulated/0/AttendEase/AttendEase
-node ../scripts/shots.mjs
+VITE_ENABLE_DEMO_LOGINS=true npm run build
+npx vite preview --port 4173 --strictPort &
+BASE_URL=http://localhost:4173 ROLE=public node scripts/shots.mjs
 ```
 
-Demo role (one-click demo login button; no credentials typed/stored):
+## Option B: CI (recommended on Termux)
+
+Run the **UI screenshots + a11y** workflow manually. It builds with demo logins, serves with `vite preview`, captures public/student/instructor/admin at 360/768/1280 in light and dark, runs axe, and uploads `ui-screenshots` (`*.png` + `axe-*.json`).
+
+## Option C: live public page only
+
 ```sh
 cd /storage/emulated/0/AttendEase/AttendEase
-DEMO_ROLE=instructor BASE_URL=https://attendease-nusg.onrender.com PATHS=/ node ../scripts/shots.mjs
+CHROME_PATH=/data/data/com.termux/files/usr/bin/chromium-browser \
+  BASE_URL=https://attendease-nusg.onrender.com ROLE=public node scripts/shots.mjs
 ```
 
-Options (env):
-- `BASE_URL` (default `https://attendease-nusg.onrender.com`)
-- `DEMO_ROLE` = `student` | `instructor` | `admin` (unset = public only). When set, the script clicks demo login then captures Dashboard, Classes, Attendance, Directory tabs (and best-effort Take Attendance).
-- `SIZES` = `360x780,768x1024,1280x800` (drop `1280x800` if Chromium is killed for memory)
+## Env
 
-Output: `screenshots/*.png` and `screenshots/axe.json`. Read-only (never creates/edits/deletes app records).
+- `BASE_URL` default `http://localhost:4173`.
+- `ROLE` = `public` | `student` | `instructor` | `admin`.
+- `SIZES` = `360x780,768x1024,1280x800`.
+- `THEMES` = `light,dark`.
+- `OUT_DIR` default `screenshots/` (gitignored).
+- `CHROME_PATH` optional; common Termux/CI paths are auto-detected.
+
+## Output
+
+`screenshots/<role>-<screen>-<width>-<theme>.png` plus `screenshots/axe-<role>.json`. Axe runs on every capture; the script exits non-zero when any violation is found.
+
+For the full design contract see `docs/design-system.md`.

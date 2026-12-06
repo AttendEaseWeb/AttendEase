@@ -5,6 +5,7 @@ import {
  AttendanceStatus,
 } from "../../../../shared/types/attendance";
 import { Badge } from "../../../components/common/Badge";
+import { StatusChip } from "../../../components/common/StatusChip";
 import { JustificationModal } from "./JustificationModal";
 import { useAuth } from "../../../context/AuthContext";
 import { Button } from "../../../components/common/Button";
@@ -154,7 +155,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  {(record as any)._isOfflineSync && (
  <span
  title="Pending Offline Sync"
- className="inline-flex items-center justify-center p-1 bg-amber-100 text-amber-700 rounded-full dark:bg-amber-900/30 dark:text-amber-400"
+ className="inline-flex items-center justify-center p-1 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] rounded-full"
  >
  <WifiOff className="w-3 h-3" />
  </span>
@@ -191,19 +192,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  </span>
  </td>
  <td className="p-4">
- <Badge
- variant={
- record.status === "PRESENT"
- ? "emerald"
- : record.status === "LATE"
- ? "amber"
- : record.status === "EXCUSED"
- ? "purple"
- : "rose"
- }
- >
- {record.status}
- </Badge>
+ <StatusChip status={record.status} />
  </td>
  <td className="p-4">
  {record.status === "ABSENT" && !record.justificationStatus && (
@@ -239,42 +228,48 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  const section =
  record.sectionName || record.courseTitle || "Class Section";
  const code = record.classCode || record.courseCode || "CLS";
+ const avatarTones = [
+ { bg: "var(--color-primary-container)", fg: "var(--color-on-primary-container)" },
+ { bg: "var(--color-secondary-container)", fg: "var(--color-on-secondary-container)" },
+ { bg: "var(--color-status-present-bg)", fg: "var(--color-status-present)" },
+ { bg: "var(--color-status-late-bg)", fg: "var(--color-status-late)" },
+ { bg: "var(--color-status-excused-bg)", fg: "var(--color-status-excused)" },
+ ];
+ const avatarTone = avatarTones[[...record.studentName].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % avatarTones.length];
+ const initials = record.studentName.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
  return (
  <div
  key={record.id}
- className="p-4 rounded-xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface space-y-3 shadow-sm relative overflow-hidden"
+ className="p-4 min-h-14 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] space-y-3 shadow-[var(--card-highlight),var(--elevation-1)] relative overflow-hidden"
  >
- <div className="flex justify-between items-start gap-2">
- <div className="space-y-0.5">
- <span className="font-bold text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface flex items-center gap-2 text-label-large">
+ <div className="flex justify-between items-start gap-3">
+ <div className="flex items-start gap-3 min-w-0">
+ <span
+ className="w-10 h-10 rounded-full inline-flex items-center justify-center font-bold shrink-0"
+ style={{ backgroundColor: avatarTone.bg, color: avatarTone.fg }}
+ aria-hidden="true"
+ >
+ {initials}
+ </span>
+ <div className="space-y-0.5 min-w-0">
+ <span className="font-bold text-[var(--color-on-surface)] flex items-center gap-2 text-label-large">
  {record.studentName}
  {(record as any)._isOfflineSync && (
  <span
  title="Pending Offline Sync"
- className="inline-flex items-center justify-center p-0.5 bg-amber-100 text-amber-700 rounded-full dark:bg-amber-900/30 dark:text-amber-400"
+ className="inline-flex items-center justify-center p-0.5 bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] rounded-full"
  >
  <WifiOff className="w-3 h-3" />
  </span>
  )}
  </span>
- <span className="text-label-small text-m3-sys-light-on-surface-variant truncate block w-[200px] sm:w-[300px]">
+ <span className="text-label-small text-[var(--color-text-muted)] truncate block max-w-[200px] sm:max-w-[300px]">
  {record.studentEmail}
  </span>
  </div>
- <Badge
- variant={
- record.status === "PRESENT"
- ? "emerald"
- : record.status === "LATE"
- ? "amber"
- : record.status === "EXCUSED"
- ? "purple"
- : "rose"
- }
- >
- {record.status}
- </Badge>
+ </div>
+ <StatusChip status={record.status} />
  </div>
  {(record.status === "ABSENT" || record.justificationStatus) && (
  <div className="pt-2 border-t border-m3-sys-light-outline-variant/30">

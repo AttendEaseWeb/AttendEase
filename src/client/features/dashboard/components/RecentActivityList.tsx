@@ -47,7 +47,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
  >
  <div className="flex items-center gap-3">
  <div
- className={`p-2.5 rounded-xl text-white shrink-0 shadow-sm ${isJHS ? "bg-emerald-600" : "bg-indigo-600"}`}
+ className={`p-2.5 rounded-xl shrink-0 shadow-sm ${isJHS ? "bg-[var(--color-status-present-bg)] text-[var(--color-status-present)]" : "bg-[var(--color-primary-container)] text-[var(--color-primary)]"}`}
  >
  <UserCheck className="w-4 h-4" />
  </div>
