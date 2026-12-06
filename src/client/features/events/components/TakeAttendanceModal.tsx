@@ -91,26 +91,26 @@ const StudentSwipeCard: React.FC<{
  className={`absolute inset-0 bg-[var(--color-surface)] border-2 border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-xl flex flex-col items-center justify-center p-6 cursor-grab active:cursor-grabbing`}
  >
  {/* Overlays for visual feedback */}
- <motion.div style={{ opacity: presentOpacity }} className="absolute inset-0 bg-emerald-500/20 rounded-3xl pointer-events-none flex items-center justify-end p-6 border-4 border-emerald-500">
- <div className="flex flex-col items-center opacity-70 text-emerald-600 dark:text-emerald-400">
+ <motion.div style={{ opacity: presentOpacity }} className="absolute inset-0 bg-[var(--color-status-present-bg)] rounded-3xl pointer-events-none flex items-center justify-end p-6 border-4 border-[var(--color-status-present)]">
+ <div className="flex flex-col items-center opacity-70 text-[var(--color-status-present)]">
  <CheckCircle2 className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Present</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: absentOpacity }} className="absolute inset-0 bg-red-500/20 rounded-3xl pointer-events-none flex items-center justify-start p-6 border-4 border-red-500">
- <div className="flex flex-col items-center opacity-70 text-red-600 dark:text-red-400">
+ <motion.div style={{ opacity: absentOpacity }} className="absolute inset-0 bg-[var(--color-status-absent-bg)] rounded-3xl pointer-events-none flex items-center justify-start p-6 border-4 border-[var(--color-status-absent)]">
+ <div className="flex flex-col items-center opacity-70 text-[var(--color-status-absent)]">
  <XCircle className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Absent</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: excusedOpacity }} className="absolute inset-0 bg-blue-500/20 rounded-3xl pointer-events-none flex items-start justify-center p-6 border-4 border-blue-500">
- <div className="flex flex-col items-center opacity-70 text-blue-600 dark:text-blue-400">
+ <motion.div style={{ opacity: excusedOpacity }} className="absolute inset-0 bg-[var(--color-status-excused-bg)] rounded-3xl pointer-events-none flex items-start justify-center p-6 border-4 border-[var(--color-status-excused)]">
+ <div className="flex flex-col items-center opacity-70 text-[var(--color-status-excused)]">
  <AlertTriangle className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Excused</span>
  </div>
  </motion.div>
- <motion.div style={{ opacity: lateOpacity }} className="absolute inset-0 bg-amber-500/20 rounded-3xl pointer-events-none flex items-end justify-center p-6 border-4 border-amber-500">
- <div className="flex flex-col items-center opacity-70 text-amber-600 dark:text-amber-400">
+ <motion.div style={{ opacity: lateOpacity }} className="absolute inset-0 bg-[var(--color-status-late-bg)] rounded-3xl pointer-events-none flex items-end justify-center p-6 border-4 border-[var(--color-status-late)]">
+ <div className="flex flex-col items-center opacity-70 text-[var(--color-status-late)]">
  <Clock className="w-16 h-16" />
  <span className="font-bold text-xl uppercase tracking-wider mt-2">Late</span>
  </div>
@@ -128,8 +128,8 @@ const StudentSwipeCard: React.FC<{
  </h3>
  {excuse && (
  <div className="flex flex-col items-center mb-16">
- <span className="text-sm font-semibold text-blue-600 bg-blue-100 px-3 py-1 rounded-full mb-2">Excused Request Submitted</span>
- <button onClick={() => onViewExcuse && onViewExcuse(excuse)} className="text-sm text-blue-500 underline flex items-center hover:text-blue-700">
+ <span className="text-sm font-semibold text-[var(--color-status-excused)] bg-blue-100 px-3 py-1 rounded-full mb-2">Excused Request Submitted</span>
+ <button onClick={() => onViewExcuse && onViewExcuse(excuse)} className="text-sm text-[var(--color-status-excused)] underline flex items-center hover:text-blue-700">
  <FileText className="w-4 h-4 mr-1" /> View Request
  </button>
  </div>
@@ -139,7 +139,7 @@ const StudentSwipeCard: React.FC<{
 
  {/* Swipe Hints */}
  <div className="absolute bottom-8 inset-x-6 opacity-60 pointer-events-none flex items-center justify-between">
- <div className="flex items-center text-red-500 gap-1.5">
+ <div className="flex items-center text-[var(--color-status-absent)] gap-1.5">
  <ArrowLeft className="w-4 h-4"/>
  <span className="text-sm font-bold">Absent</span>
  </div>
@@ -148,12 +148,12 @@ const StudentSwipeCard: React.FC<{
  <ArrowUp className="w-4 h-4"/>
  <span className="text-sm font-bold">Excused</span>
  </div>
- <div className="flex items-center text-amber-500 gap-1.5">
+ <div className="flex items-center text-[var(--color-status-late)] gap-1.5">
  <ArrowDown className="w-4 h-4"/>
  <span className="text-sm font-bold">Late</span>
  </div>
  </div>
- <div className="flex items-center text-emerald-500 gap-1.5">
+ <div className="flex items-center text-[var(--color-status-present)] gap-1.5">
  <span className="text-sm font-bold">Present</span>
  <ArrowRight className="w-4 h-4"/>
  </div>
@@ -387,6 +387,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </label>
  {cls.subjects && cls.subjects.length > 1 ? (
  <select
+ aria-label="Subject"
  value={subject}
  onChange={(e) => setSubject(e.target.value)}
  className="w-full bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface border border-m3-sys-light-outline-variant/40 dark:border-m3-sys-dark-outline-variant/40 rounded-xl px-3 py-2 text-body-medium focus:ring-2 focus:ring-m3-sys-light-primary dark:focus:ring-m3-sys-dark-primary"
@@ -466,8 +467,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  Attendance List
  </h3>
  <div className="flex justify-end gap-4 text-xs sm:text-sm">
- <span className="text-emerald-600 font-bold">Present: {statusCounts.PRESENT}</span>
- <span className="text-red-600 font-bold">Absent: {statusCounts.ABSENT}</span>
+ <span className="text-[var(--color-status-present)] font-bold">Present: {statusCounts.PRESENT}</span>
+ <span className="text-[var(--color-status-absent)] font-bold">Absent: {statusCounts.ABSENT}</span>
  </div>
  </div>
  <div className="relative">
@@ -505,8 +506,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  {excuseByStudentId.has(student.id) && (
  <div className="flex items-center gap-2 mt-1">
- <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">Excused</span>
- <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-blue-500 underline flex items-center hover:text-blue-700">
+ <span className="text-xs font-semibold text-[var(--color-status-excused)] bg-blue-100 px-2 py-0.5 rounded-full">Excused</span>
+ <button onClick={() => setViewingExcuse(excuseByStudentId.get(student.id)!)} className="text-xs text-[var(--color-status-excused)] underline flex items-center hover:text-blue-700">
  <FileText className="w-3 h-3 mr-1" /> View
  </button>
  </div>
@@ -520,28 +521,28 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  status="PRESENT"
  label="Present"
  icon={CheckCircle2}
- colorClass="bg-emerald-500 text-white"
+ colorClass="bg-[var(--color-status-present)] text-[var(--color-status-present-bg)]"
  />
  <StatusButton
  studentId={student.id}
  status="LATE"
  label="Late"
  icon={Clock}
- colorClass="bg-amber-500 text-white"
+ colorClass="bg-[var(--color-status-late)] text-[var(--color-status-late-bg)]"
  />
  <StatusButton
  studentId={student.id}
  status="ABSENT"
  label="Absent"
  icon={XCircle}
- colorClass="bg-red-500 text-white"
+ colorClass="bg-[var(--color-status-absent)] text-[var(--color-status-absent-bg)]"
  />
  <StatusButton
  studentId={student.id}
  status="EXCUSED"
  label="Excused"
  icon={AlertTriangle}
- colorClass="bg-blue-500 text-white"
+ colorClass="bg-[var(--color-status-excused)] text-[var(--color-status-excused-bg)]"
  />
  </div>
  </div>
@@ -557,7 +558,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  <div className="flex-1 min-h-0 min-w-0 grid grid-cols-2 grid-rows-2 gap-2 sm:gap-3">
  {/* Present */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+ <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-present-bg)] border-[var(--color-status-present)]/30 text-[var(--color-status-present)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Present</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.PRESENT}</span>
@@ -571,7 +572,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  </div>
  {/* Absent */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400">
+ <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-absent-bg)] border-[var(--color-status-absent)]/30 text-[var(--color-status-absent)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <XCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Absent</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.ABSENT}</span>
@@ -585,7 +586,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  </div>
  {/* Excused */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400">
+ <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-excused-bg)] border-[var(--color-status-excused)]/30 text-[var(--color-status-excused)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Excused</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.EXCUSED}</span>
@@ -599,7 +600,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </div>
  </div>
  {/* Late */}
- <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400">
+ <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/30 text-[var(--color-status-late)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
  <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Late</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.LATE}</span>
