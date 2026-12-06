@@ -90,49 +90,47 @@ function MainLayout() {
  <AuthPage />
  );
  }
- return (
- <div className="w-full h-full flex flex-col relative font-sans text-m3-sys-light-on-background dark:text-m3-sys-dark-on-background antialiased selection:bg-m3-sys-light-primary selection:text-m3-sys-light-on-primary overflow-hidden bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface">
- <Navbar
- activeTab={effectiveTab}
- />
- {/* Main Content Area */}
- <div
- id="main-scroll-container"
- className="flex-1 overflow-y-auto min-w-0 flex flex-col"
- >
- <main tabIndex={0} className="flex-1 px-4 py-4 pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 overflow-x-hidden space-y-4">
- <SyncBanner />
- <ScheduleNotice />
- <AnimatePresence mode="wait">
- <motion.div
- key={effectiveTab}
- initial={{ opacity: 0, y: 4 }}
- animate={{ opacity: 1, y: 0 }}
- exit={{ opacity: 0, y: -4 }}
- transition={{ duration: 0.2, ease: "easeOut" }}
- className="space-y-6"
- >
- <Suspense fallback={<div className="flex w-full h-48 items-center justify-center"><div className="w-8 h-8 border-4 border-m3-sys-light-primary/30 border-t-m3-sys-light-primary rounded-full animate-spin"></div></div>}>
- {effectiveTab === "dashboard" && (
- <DashboardPage
- onNavigateToTab={(tab) => setActiveTab(tab)}
- />
- )}
- {effectiveTab === "events" && (
- <ClassesPage />
- )}
- {effectiveTab === "attendance" && (
- <AttendancePage
- />
- )}
- {effectiveTab === "users" && user?.role === "ADMIN" && (
- <UsersPage />
- )}
- </Suspense>
- </motion.div>
- </AnimatePresence>
- </main>
- </div>
+  return (
+    <div className="w-full h-full flex flex-col relative font-sans text-[var(--color-text)] antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-on-primary)] overflow-hidden bg-transparent">
+      <Navbar activeTab={effectiveTab} />
+      {/* Main Content Area */}
+      <div
+        id="main-scroll-container"
+        className="flex-1 overflow-y-auto min-w-0 flex flex-col"
+      >
+        <main
+          tabIndex={0}
+          className="flex-1 px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(6.75rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 overflow-x-hidden space-y-4 outline-none"
+        >
+          <SyncBanner />
+          <ScheduleNotice />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={effectiveTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}
+              className="space-y-6"
+            >
+              <Suspense
+                fallback={
+                  <div className="flex w-full h-48 items-center justify-center">
+                    <div className="w-8 h-8 border-[3px] border-[var(--color-primary)]/25 border-t-[var(--color-primary)] rounded-full animate-spin" />
+                  </div>
+                }
+              >
+                {effectiveTab === "dashboard" && (
+                  <DashboardPage onNavigateToTab={(tab) => setActiveTab(tab)} />
+                )}
+                {effectiveTab === "events" && <ClassesPage />}
+                {effectiveTab === "attendance" && <AttendancePage />}
+                {effectiveTab === "users" && user?.role === "ADMIN" && <UsersPage />}
+              </Suspense>
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
  <ScheduleModal
  isOpen={isScheduleModalOpen}
  onClose={() => setIsScheduleModalOpen(false)}

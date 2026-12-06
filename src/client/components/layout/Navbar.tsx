@@ -4,11 +4,15 @@ import { useAuth } from "../../context/AuthContext";
 import { useSchedule } from "../../context/ScheduleContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt";
+import { useScrollCollapsed } from "../../hooks/useScrollCollapsed";
 import { SyncStatus } from "../common/SyncStatus";
+import { Avatar } from "../common/Avatar";
+import { Badge } from "../common/Badge";
 import { MenuSheet, MenuSheetItem } from "../common/MenuSheet";
 import {
   CalendarClock,
   CheckCircle2,
+  ChevronRight,
   Download,
   LogOut,
   Monitor,
@@ -20,12 +24,20 @@ interface NavbarProps {
   activeTab: string;
 }
 
-/** 48px top bar: logo, title, sync icon, avatar menu. */
-export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
+const TAB_TITLES: Record<string, string> = {
+  dashboard: "Dashboard",
+  events: "Classes",
+  attendance: "Attendance",
+  users: "Directory",
+};
+
+/** Sticky translucent iOS top bar with collapsing large-title mirror on scroll. */
+export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
   const { user, logout } = useAuth();
   const { setIsScheduleModalOpen } = useSchedule();
   const { mode, setMode } = useTheme();
   const { canInstall, promptInstall } = useInstallPrompt();
+  const isCollapsed = useScrollCollapsed();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -39,19 +51,23 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
 
   const ThemeIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
   const cycleTheme = () => setMode(mode === "system" ? "light" : mode === "light" ? "dark" : "system");
-
   const close = () => setIsProfileOpen(false);
+  const roleVariant = user?.role === "ADMIN" ? "rose" : user?.role === "INSTRUCTOR" ? "indigo" : "success";
+  const pageTitle = TAB_TITLES[activeTab] || "AttendEase";
 
   const accountHeader = (
-    <div className="flex items-center gap-3 pb-3 border-b border-[var(--glass-border)]">
-      <div className="w-11 h-11 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] flex items-center justify-center font-bold shrink-0">
-        {(user?.name || "U").slice(0, 1).toUpperCase()}
-      </div>
+    <div className="flex items-center gap-3 pb-3 relative">
+      <Avatar name={user?.name || "U"} size="lg" singleInitial />
       <div className="min-w-0 flex-1">
         <div className="font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">{user?.name}</div>
         <div className="text-[0.8125rem] text-[var(--color-text-muted)] truncate">{user?.email}</div>
-        <div className="text-[0.8125rem] text-[var(--color-primary)] font-semibold mt-0.5 capitalize truncate">Role: {user?.role?.toLowerCase()}</div>
+        <div className="mt-1.5">
+          <Badge variant={roleVariant} size="sm" className="capitalize">
+            {user?.role?.toLowerCase()}
+          </Badge>
+        </div>
       </div>
+      <hr className="divider-fade absolute bottom-0 inset-x-0" aria-hidden="true" />
     </div>
   );
 
@@ -59,17 +75,23 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
     <button
       type="button"
       onClick={cycleTheme}
-      className="w-full flex items-center justify-between min-h-12 px-3 rounded-[var(--radius-md)] text-[0.875rem] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
+      className="press w-full flex items-center justify-between min-h-12 px-3 rounded-[var(--radius-md)] text-[0.875rem] text-[var(--color-on-surface)] hover:bg-[var(--glass-bg)] cursor-pointer"
     >
-      <span className="flex items-center gap-2"><ThemeIcon className="w-4 h-4 text-[var(--color-primary)]" /> Theme</span>
-      <span className="font-semibold capitalize">{mode}</span>
+      <span className="flex items-center gap-2.5">
+        <ThemeIcon className="w-4 h-4 text-[var(--color-primary)]" aria-hidden="true" />
+        <span>Appearance</span>
+      </span>
+      <span className="flex items-center gap-1 font-semibold capitalize text-[var(--color-text-muted)]">
+        {mode}
+        <ChevronRight className="w-4 h-4 opacity-60" aria-hidden="true" />
+      </span>
     </button>
   );
 
   const studentIdRow = user?.studentId && (
-    <div className="flex items-center justify-between text-[0.875rem] px-3 min-h-10">
+    <div className="flex items-center justify-between text-[0.875rem] px-3 min-h-11">
       <span className="text-[var(--color-text-muted)]">Student ID</span>
-      <span className="font-semibold text-[var(--color-on-surface)]">{user.studentId}</span>
+      <span className="font-semibold text-[var(--color-on-surface)] tabular-nums">{user.studentId}</span>
     </div>
   );
 
@@ -109,55 +131,72 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="hidden sm:block fixed inset-0 bg-[#060810]/40 pointer-events-auto"
+            transition={{ duration: 0.2 }}
+            className="hidden sm:block fixed inset-0 bg-[#060810]/45 backdrop-blur-xs pointer-events-auto"
             style={{ zIndex: -1 }}
             onClick={close}
           />
         )}
       </AnimatePresence>
-      <header className="pointer-events-auto w-full h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-strong rounded-b-[var(--radius-xl)] shadow-[var(--shadow-float)] flex items-center transition-[transform,opacity] duration-200">
-        <div className="flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1 rounded-lg text-[var(--color-on-primary)] accent-gradient">
-              <CheckCircle2 className="w-4 h-4" />
+      <header className="pointer-events-auto w-full min-h-[calc(3.25rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-bar rounded-b-[var(--radius-xl)] border-t-0 flex items-center">
+        <div className="relative flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0 h-[3.25rem]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-[10px] inline-flex items-center justify-center text-[var(--color-on-primary)] accent-gradient shadow-[0_4px_12px_var(--color-primary-glow)] shrink-0">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
-            <span className="font-bold text-body-large tracking-tight text-[var(--color-on-surface)] truncate">AttendEase</span>
+            <span
+              className={`font-bold text-[1.0625rem] tracking-tight text-[var(--color-on-surface)] truncate transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+                isCollapsed ? "opacity-0 -translate-y-1 sm:opacity-100 sm:translate-y-0" : "opacity-100 translate-y-0"
+              }`}
+            >
+              AttendEase
+            </span>
           </div>
+
+          {/* Collapsed compact screen title on scroll (mobile/compact view) */}
+          <span
+            aria-hidden={!isCollapsed}
+            className={`sm:hidden pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold text-[0.9375rem] tracking-tight text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+              isCollapsed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+            }`}
+          >
+            {pageTitle}
+          </span>
 
           <div className="flex items-center gap-1 shrink-0">
             <SyncStatus />
 
             <div className="relative shrink-0" ref={menuRef}>
               <button
+                type="button"
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex items-center rounded-full min-h-11 min-w-11 justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                className="press flex items-center rounded-full min-h-11 min-w-11 justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
                 title="Account info"
                 aria-label="Account menu"
                 aria-expanded={isProfileOpen}
                 aria-haspopup="menu"
               >
-                <div className="w-8 h-8 rounded-full bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] ring-1 ring-[var(--color-primary)]/30 flex items-center justify-center font-bold text-[0.8125rem]">
-                  {(user?.name || "U").slice(0, 1).toUpperCase()}
-                </div>
+                <Avatar name={user?.name || "U"} size="sm" singleInitial />
               </button>
 
               {/* Desktop popover */}
               <AnimatePresence>
                 {isProfileOpen && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: -8 }}
+                    initial={{ opacity: 0, scale: 0.96, y: -6 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: -8 }}
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
                     className="hidden sm:block absolute right-0 mt-2 w-72 glass-strong rounded-[var(--radius-lg)] p-4 shadow-[var(--shadow-float)] z-50"
                     role="menu"
                   >
                     {accountHeader}
-                    <div className="py-2 border-b border-[var(--glass-border)] space-y-1">
+                    <div className="py-2 space-y-1 relative">
                       {themeRow}
                       {studentIdRow}
+                      <hr className="divider-fade mt-1" aria-hidden="true" />
                     </div>
-                    <div className="pt-2">{profileActions}</div>
+                    <div className="pt-2 space-y-1">{profileActions}</div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -165,8 +204,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab: _activeTab }) => {
               {/* Mobile bottom sheet */}
               <MenuSheet open={isProfileOpen} onClose={close} title="Account">
                 {accountHeader}
-                <div className="pt-1">{themeRow}{studentIdRow}</div>
-                {profileActions}
+                <div className="pt-1 divide-fade">{themeRow}{studentIdRow}</div>
+                <div className="pt-2 space-y-1.5">{profileActions}</div>
               </MenuSheet>
             </div>
           </div>

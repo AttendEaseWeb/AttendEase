@@ -6,13 +6,41 @@ import { MenuSheet } from "./MenuSheet";
 
 const phaseMeta = (state: SyncState) =>
   ({
-    "saved-on-device": { icon: CloudOff, label: "Saved on this device", short: "Saved", tone: "var(--color-status-late)" },
-    syncing: { icon: RefreshCw, label: "Syncing", short: "Syncing", tone: "var(--color-primary)" },
-    synced: { icon: CheckCircle2, label: "Synced", short: "Synced", tone: "var(--color-status-present)" },
-    failed: { icon: AlertCircle, label: "Failed to sync", short: "Failed", tone: "var(--color-status-absent)" },
+    "saved-on-device": {
+      icon: CloudOff,
+      label: "Saved on this device",
+      short: "Saved",
+      tone: "var(--color-status-late)",
+      tint: "var(--color-warning-tint)",
+      border: "var(--color-warning-border)",
+    },
+    syncing: {
+      icon: RefreshCw,
+      label: "Syncing",
+      short: "Syncing",
+      tone: "var(--color-primary)",
+      tint: "var(--color-accent-tint)",
+      border: "var(--color-accent-border)",
+    },
+    synced: {
+      icon: CheckCircle2,
+      label: "Synced",
+      short: "Synced",
+      tone: "var(--color-status-present)",
+      tint: "var(--color-success-tint)",
+      border: "var(--color-success-border)",
+    },
+    failed: {
+      icon: AlertCircle,
+      label: "Failed to sync",
+      short: "Failed",
+      tone: "var(--color-status-absent)",
+      tint: "var(--color-danger-tint)",
+      border: "var(--color-danger-border)",
+    },
   })[state.phase];
 
-/** Top-bar sync icon. Opens a small sheet with details; no floating pill. */
+/** Top-bar sync icon. Opens a bottom sheet on mobile or glass popover on desktop. */
 export const SyncStatus: React.FC = () => {
   const [state, setState] = useState<SyncState>(getSyncState());
   const [isOpen, setIsOpen] = useState(false);
@@ -24,12 +52,15 @@ export const SyncStatus: React.FC = () => {
   const details = (
     <>
       <div className="flex items-center gap-3">
-        <span className="w-9 h-9 rounded-[var(--radius-sm)] inline-flex items-center justify-center shrink-0" style={{ backgroundColor: "var(--color-surface-2)", color: meta.tone }}>
+        <span
+          className="w-10 h-10 rounded-[var(--radius-sm)] border inline-flex items-center justify-center shrink-0"
+          style={{ backgroundColor: meta.tint, borderColor: meta.border, color: meta.tone }}
+        >
           <Icon className="w-5 h-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <div className="font-bold text-[1rem] text-[var(--color-on-surface)]">{meta.label}</div>
-          <div className="text-[0.8125rem] text-[var(--color-text-muted)]">
+          <div className="text-[0.8125rem] text-[var(--color-text-muted)] tabular-nums">
             {state.lastSyncedAt ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}` : "No sync yet"}
           </div>
         </div>
@@ -41,7 +72,7 @@ export const SyncStatus: React.FC = () => {
         <button
           type="button"
           onClick={() => void retryFailed()}
-          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold press"
+          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold shadow-[0_8px_20px_var(--color-primary-glow)] press"
         >
           Retry sync
         </button>
@@ -58,7 +89,7 @@ export const SyncStatus: React.FC = () => {
         title={`Sync status: ${meta.label}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="relative min-h-11 px-2 inline-flex items-center gap-1.5 rounded-full text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-variant)] transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+        className="press relative min-h-11 px-2.5 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] text-[var(--color-on-surface-variant)] hover:bg-[var(--glass-bg)] transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
       >
         <Icon className={`w-5 h-5 ${state.phase === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
         <span className="hidden md:inline text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>
@@ -87,7 +118,7 @@ export const SyncStatus: React.FC = () => {
   );
 };
 
-/** Slim 28px banner, shown only when offline or when sync failed. */
+/** Slim translucent pill banner, shown only when offline or when sync failed. */
 export const SyncBanner: React.FC = () => {
   const isOnline = useOnlineStatus();
   const [state, setState] = useState<SyncState>(getSyncState());
@@ -101,12 +132,17 @@ export const SyncBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="min-h-7 h-7 flex items-center gap-2 rounded-full px-3 text-[0.8125rem] font-semibold bg-[var(--color-status-late-bg)] text-[var(--color-status-late)]"
+      className="min-h-8 flex items-center gap-2 rounded-[var(--radius-pill)] border px-3.5 py-1 text-[0.8125rem] font-semibold glass"
+      style={{
+        backgroundColor: failed ? "var(--color-danger-tint)" : "var(--color-warning-tint)",
+        borderColor: failed ? "var(--color-danger-border)" : "var(--color-warning-border)",
+        color: failed ? "var(--color-status-absent)" : "var(--color-status-late)",
+      }}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{failed ? "Sync failed. Changes saved on device." : "Offline. Changes saved on device."}</span>
       {failed && (
-        <button type="button" onClick={() => void retryFailed()} className="ml-auto underline shrink-0">
+        <button type="button" onClick={() => void retryFailed()} className="ml-auto underline shrink-0 min-h-0">
           Retry
         </button>
       )}

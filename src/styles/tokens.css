@@ -30,7 +30,7 @@
   --color-primary-strong: #3f4bd6;
   --color-primary-gradient-end: #6a5ae0;
   --color-accent-gradient: linear-gradient(135deg, #4f5be8, #6a5ae0);
-  --color-primary-glow: rgba(79, 91, 232, 0.22);
+  --color-primary-glow: rgba(79, 91, 232, 0.24);
   --color-on-primary: #ffffff;
   --color-primary-container: #e7e9ff;
   --color-on-primary-container: #1b2170;
@@ -46,7 +46,7 @@
   --color-error-container: #ffe7ea;
   --color-on-error-container: #5a0a18;
 
-  /* Semantic */
+  /* Semantic solid-bg fallbacks (WCAG AA checked in tokens.contrast.test.ts) */
   --color-success: #0b7a52;
   --color-success-accent: #34d399;
   --color-success-bg: #e2faef;
@@ -60,19 +60,55 @@
   --color-info-accent: #60a5fa;
   --color-info-bg: #e7f1ff;
 
-  /* Attendance status: text + accent + tint */
+  /* Semantic translucent tints (.14 bg / .28 border / .12 wash) */
+  --color-success-tint: rgba(11, 122, 82, 0.14);
+  --color-success-border: rgba(11, 122, 82, 0.28);
+  --color-success-wash: rgba(11, 122, 82, 0.12);
+  --color-warning-tint: rgba(138, 82, 0, 0.14);
+  --color-warning-border: rgba(138, 82, 0, 0.28);
+  --color-warning-wash: rgba(138, 82, 0, 0.12);
+  --color-danger-tint: rgba(179, 18, 46, 0.14);
+  --color-danger-border: rgba(179, 18, 46, 0.28);
+  --color-danger-wash: rgba(179, 18, 46, 0.12);
+  --color-info-tint: rgba(30, 95, 168, 0.14);
+  --color-info-border: rgba(30, 95, 168, 0.28);
+  --color-info-wash: rgba(30, 95, 168, 0.12);
+  --color-accent-tint: rgba(79, 91, 232, 0.14);
+  --color-accent-border: rgba(79, 91, 232, 0.28);
+  --color-accent-wash: rgba(79, 91, 232, 0.12);
+
+  /* Attendance status: Present=success, Late=warning, Excused=info, Absent=danger */
   --color-status-present: #0b7a52;
   --color-status-present-accent: var(--color-success-accent);
   --color-status-present-bg: #e2faef;
+  --color-status-present-tint: var(--color-success-tint);
+  --color-status-present-border: var(--color-success-border);
   --color-status-late: #8a5200;
   --color-status-late-accent: var(--color-warning-accent);
   --color-status-late-bg: #fff3de;
+  --color-status-late-tint: var(--color-warning-tint);
+  --color-status-late-border: var(--color-warning-border);
   --color-status-absent: #b3122e;
   --color-status-absent-accent: var(--color-danger-accent);
   --color-status-absent-bg: #ffe7ea;
+  --color-status-absent-tint: var(--color-danger-tint);
+  --color-status-absent-border: var(--color-danger-border);
   --color-status-excused: #1e5fa8;
   --color-status-excused-accent: var(--color-info-accent);
   --color-status-excused-bg: #e7f1ff;
+  --color-status-excused-tint: var(--color-info-tint);
+  --color-status-excused-border: var(--color-info-border);
+
+  /* Role tokens: Student=success, Instructor=accent, Admin=danger */
+  --color-role-student: var(--color-success);
+  --color-role-student-tint: var(--color-success-tint);
+  --color-role-student-border: var(--color-success-border);
+  --color-role-instructor: var(--color-primary);
+  --color-role-instructor-tint: var(--color-accent-tint);
+  --color-role-instructor-border: var(--color-accent-border);
+  --color-role-admin: var(--color-danger);
+  --color-role-admin-tint: var(--color-danger-tint);
+  --color-role-admin-border: var(--color-danger-border);
 
   /* Type: 13 / 14 / 16 / 20 / 24 / 32 */
   --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -100,13 +136,14 @@
   --radius-pill: 999px;
 
   /* Glass */
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.8);
   --glass-border: rgba(21, 26, 46, 0.08);
   --glass-blur: saturate(180%) blur(24px);
 
   /* Elevation */
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --elevation-1: 0 1px 2px rgba(21, 26, 46, 0.06);
   --elevation-2: 0 8px 24px rgba(79, 91, 232, 0.12);
   --elevation-3: 0 16px 40px rgba(79, 91, 232, 0.18);
@@ -114,15 +151,15 @@
   --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.16), 0 8px 28px var(--color-primary-glow);
 
   /* Card + bar gradients */
-  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
-  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent);
+  --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.25));
+  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent);
   --gradient-primary: var(--color-accent-gradient);
   --gradient-text: linear-gradient(180deg, #151a2e, #4b566f);
 
   /* Motion */
   --motion-fast: 150ms;
-  --motion-base: 250ms;
-  --motion-slow: 320ms;
+  --motion-base: 280ms;
+  --motion-slow: 360ms;
   --ease-ios: cubic-bezier(.32, .72, 0, 1);
 }
 
@@ -152,7 +189,7 @@
   --color-primary-strong: #6d78ee;
   --color-primary-gradient-end: #a78bfa;
   --color-accent-gradient: linear-gradient(135deg, #818cf8, #a78bfa);
-  --color-primary-glow: rgba(129, 140, 248, 0.3);
+  --color-primary-glow: rgba(129, 140, 248, 0.34);
   --color-on-primary: #0b0e17;
   --color-primary-container: #232847;
   --color-on-primary-container: #e0e3ff;
@@ -177,24 +214,59 @@
   --color-info: #60a5fa;
   --color-info-bg: #14202e;
 
+  --color-success-tint: rgba(52, 211, 153, 0.14);
+  --color-success-border: rgba(52, 211, 153, 0.28);
+  --color-success-wash: rgba(52, 211, 153, 0.12);
+  --color-warning-tint: rgba(251, 191, 36, 0.14);
+  --color-warning-border: rgba(251, 191, 36, 0.28);
+  --color-warning-wash: rgba(251, 191, 36, 0.12);
+  --color-danger-tint: rgba(251, 113, 133, 0.14);
+  --color-danger-border: rgba(251, 113, 133, 0.28);
+  --color-danger-wash: rgba(251, 113, 133, 0.12);
+  --color-info-tint: rgba(96, 165, 250, 0.14);
+  --color-info-border: rgba(96, 165, 250, 0.28);
+  --color-info-wash: rgba(96, 165, 250, 0.12);
+  --color-accent-tint: rgba(129, 140, 248, 0.14);
+  --color-accent-border: rgba(129, 140, 248, 0.28);
+  --color-accent-wash: rgba(129, 140, 248, 0.12);
+
   --color-status-present: #34d399;
   --color-status-present-accent: #34d399;
   --color-status-present-bg: #102a22;
+  --color-status-present-tint: var(--color-success-tint);
+  --color-status-present-border: var(--color-success-border);
   --color-status-late: #fbbf24;
   --color-status-late-accent: #fbbf24;
   --color-status-late-bg: #2e2413;
+  --color-status-late-tint: var(--color-warning-tint);
+  --color-status-late-border: var(--color-warning-border);
   --color-status-absent: #fb7185;
   --color-status-absent-accent: #fb7185;
   --color-status-absent-bg: #2e1418;
+  --color-status-absent-tint: var(--color-danger-tint);
+  --color-status-absent-border: var(--color-danger-border);
   --color-status-excused: #60a5fa;
   --color-status-excused-accent: #60a5fa;
   --color-status-excused-bg: #14202e;
+  --color-status-excused-tint: var(--color-info-tint);
+  --color-status-excused-border: var(--color-info-border);
+
+  --color-role-student: #34d399;
+  --color-role-student-tint: var(--color-success-tint);
+  --color-role-student-border: var(--color-success-border);
+  --color-role-instructor: #a5b4fc;
+  --color-role-instructor-tint: var(--color-accent-tint);
+  --color-role-instructor-border: var(--color-accent-border);
+  --color-role-admin: #fb7185;
+  --color-role-admin-tint: var(--color-danger-tint);
+  --color-role-admin-border: var(--color-danger-border);
 
   --glass-bg: rgba(28, 32, 48, 0.55);
   --glass-strong: rgba(28, 32, 48, 0.72);
   --glass-border: rgba(255, 255, 255, 0.08);
 
   --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.45);
   --elevation-3: 0 16px 48px rgba(0, 0, 0, 0.55);

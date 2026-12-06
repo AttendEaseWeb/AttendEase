@@ -20,15 +20,19 @@ function apply(resolved: "light" | "dark") {
   const root = document.documentElement;
   root.classList.toggle("dark", resolved === "dark");
   root.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", resolved === "dark" ? "#141826" : "#EEF0FC");
+  }
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     const stored = localStorage.getItem(KEY);
-    return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+    return stored === "light" || stored === "dark" || stored === "system" ? stored : "dark";
   });
   const [resolved, setResolved] = useState<"light" | "dark">(() =>
-    typeof window === "undefined" ? "light" : resolve(mode),
+    typeof window === "undefined" ? "dark" : resolve(mode),
   );
 
   useEffect(() => {

@@ -105,6 +105,8 @@ export const Modal: React.FC<ModalProps> = ({
   const [mounted, setMounted] = React.useState(false);
   useEffect(() => setMounted(true), []);
 
+  const hasTitle = Boolean(title);
+
   const modalContent = (
     <AnimatePresence>
       {isOpen && (
@@ -113,55 +115,61 @@ export const Modal: React.FC<ModalProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#060810]/60 backdrop-blur-md"
+            className="fixed inset-0 bg-[#060810]/65 backdrop-blur-md"
           />
           <motion.div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
+            aria-labelledby={hasTitle ? titleId : undefined}
+            aria-label={!hasTitle ? "Dialog" : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 40, scale: 0.98 }}
+            initial={{ opacity: 0, y: 48, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 32, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            exit={{ opacity: 0, y: 40, scale: 0.98 }}
+            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
             drag="y"
             dragControls={dragControls}
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => {
-              if (info.offset.y > 120 || info.velocity.y > 800) onClose();
+              if (info.offset.y > 110 || info.velocity.y > 700) onClose();
             }}
-            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.75rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
+            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
           >
             <div
-              className="sm:hidden mb-3 shrink-0 py-2 -mt-2 touch-none cursor-grab active:cursor-grabbing"
+              className="sm:hidden mb-2 shrink-0 py-1.5 -mt-2 touch-none cursor-grab active:cursor-grabbing"
               onPointerDown={(e) => dragControls.start(e)}
               aria-hidden="true"
             >
               <div className="sheet-grabber" />
             </div>
-            <div className="flex items-center justify-between pb-3 sm:pb-4 shrink-0">
-              <h2
-                id={titleId}
-                className="text-title-large font-bold text-[var(--color-on-surface)]"
-              >
-                {title}
-              </h2>
+            <div className="flex items-center justify-between gap-3 pb-3 relative shrink-0">
+              {hasTitle ? (
+                <h2
+                  id={titleId}
+                  className="text-title-large font-bold text-[var(--color-on-surface)] truncate"
+                >
+                  {title}
+                </h2>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-2 min-h-12 min-w-12 inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-fast)] ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-full glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
+              {hasTitle && <hr className="divider-fade absolute bottom-0 inset-x-0" aria-hidden="true" />}
             </div>
-            <div className="pt-3 overflow-y-auto max-h-[calc(88vh-4.5rem)] custom-scrollbar">
+            <div className="pt-3 overflow-y-auto max-h-[calc(88vh-5rem)] no-scrollbar">
               {children}
             </div>
           </motion.div>

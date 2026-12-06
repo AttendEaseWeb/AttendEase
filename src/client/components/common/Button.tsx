@@ -24,23 +24,23 @@ export const Button: React.FC<ButtonProps> = ({
 
   const sizeStyles = {
     sm: "px-4 py-2 text-[0.875rem] gap-1.5",
-    md: "px-6 py-2.5 text-[0.875rem] gap-2",
-    lg: "px-8 py-3.5 text-[1rem] gap-2.5",
+    md: "px-5 py-2.5 text-[0.875rem] gap-2",
+    lg: "px-7 py-3.5 text-[1rem] gap-2.5",
   };
 
   const variantStyles = {
     primary:
-      "accent-gradient text-[var(--color-on-primary)] shadow-[0_8px_20px_var(--color-primary-glow)] hover:brightness-105",
+      "accent-gradient text-[var(--color-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_22px_var(--color-primary-glow)] hover:opacity-95",
     secondary:
-      "glass text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
+      "glass text-[var(--color-on-surface)] hover:opacity-90",
     tonal:
-      "bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] hover:brightness-105",
+      "border border-[var(--color-accent-border)] bg-[var(--color-accent-tint)] text-[var(--color-role-instructor)] shadow-[var(--card-highlight)] hover:opacity-90",
     outline:
-      "border border-[var(--glass-border)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
+      "glass text-[var(--color-on-surface)] hover:opacity-90",
     danger:
-      "bg-[var(--color-error)] text-[var(--color-on-error)] shadow-[var(--elevation-1)] hover:brightness-110",
+      "border border-[var(--color-danger-border)] bg-[var(--color-danger-tint)] text-[var(--color-status-absent)] shadow-[var(--card-highlight)] hover:opacity-90",
     ghost:
-      "text-[var(--color-primary)] hover:bg-[var(--color-surface-2)]",
+      "text-[var(--color-primary)] hover:bg-[var(--color-accent-tint)]",
   };
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {

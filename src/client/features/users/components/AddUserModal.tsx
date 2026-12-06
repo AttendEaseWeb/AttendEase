@@ -87,7 +87,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
           parentPhone: parentPhone.trim() || undefined,
           parentEmail: parentEmail.trim() || undefined,
           role: defaultRole,
-        gender,
+          gender,
           studentId: studentId.trim(),
           avatarUrl: DEFAULT_AVATAR,
         }),
@@ -141,78 +141,113 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
       title="Add Student Account"
       maxWidth="md"
     >
-      <form onSubmit={handleSubmit} className="space-y-5 pt-3 pb-1">
+      <form onSubmit={handleSubmit} className="space-y-4 pt-1 pb-1">
         {/* Basic Information */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
-              <UserIcon className="w-4 h-4 text-[var(--color-primary)]" />
+            <label
+              htmlFor="add-user-name"
+              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
+            >
+              <UserIcon
+                className="w-4 h-4 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               Full Name
             </label>
             <input
+              id="add-user-name"
               type="text"
               required
               placeholder="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
+              className="w-full glass-input px-4 py-2.5 text-body-medium"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[var(--color-primary)]" />
+            <label
+              htmlFor="add-user-phone"
+              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
+            >
+              <Phone
+                className="w-4 h-4 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               Parent/Guardian Phone (Optional)
             </label>
             <input
+              id="add-user-phone"
               type="tel"
               placeholder="Phone Number"
               value={parentPhone}
               onChange={(e) => setParentPhone(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
+              className="w-full glass-input px-4 py-2.5 text-body-medium"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
-              <UserIcon className="w-4 h-4 text-[var(--color-primary)]" />
+            <label
+              htmlFor="add-user-parent-email"
+              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
+            >
+              <UserIcon
+                className="w-4 h-4 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               Parent/Guardian Email (Optional)
             </label>
             <input
+              id="add-user-parent-email"
               type="email"
               placeholder="parent@example.com"
               value={parentEmail}
               onChange={(e) => setParentEmail(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
+              className="w-full glass-input px-4 py-2.5 text-body-medium"
             />
           </div>
         </div>
 
         {/* Academic Details */}
-        <div className="space-y-4 pt-1">
+        <div className="space-y-3.5 pt-1">
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
-              <IdCard className="w-4 h-4 text-[var(--color-primary)]" />
+            <label
+              htmlFor="add-user-lrn"
+              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
+            >
+              <IdCard
+                className="w-4 h-4 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               LRN / Student ID Number
             </label>
             <input
+              id="add-user-lrn"
               type="text"
               placeholder="Student ID"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] font-mono shadow-[var(--elevation-1)]"
+              className="w-full glass-input px-4 py-2.5 text-body-medium font-mono"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4 text-[var(--color-primary)]" />
+            <label
+              htmlFor="add-user-class"
+              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
+            >
+              <GraduationCap
+                className="w-4 h-4 text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
               Class Section (Optional)
             </label>
             <select
+              id="add-user-class"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg)] backdrop-blur-[12px] text-body-medium text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] dark:focus:ring-[var(--color-primary)] shadow-[var(--elevation-1)]"
+              className="w-full glass-input px-4 py-2.5 text-body-medium"
             >
               <option value="">-- No Initial Assignment --</option>
               {availableClasses.map((cls) => (
@@ -225,9 +260,15 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
           </div>
         </div>
 
+        <hr className="divider-fade" aria-hidden="true" />
         {/* Modal Actions */}
-        <div className="pt-4 mt-2 flex items-center justify-end gap-3 border-t border-[var(--color-border)]">
-          <Button type="button" variant="outline" onClick={onClose}>
+        <div className="pt-1 flex items-center justify-end gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            className="rounded-[var(--radius-pill)]"
+          >
             Cancel
           </Button>
           <Button
@@ -235,7 +276,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
             variant="primary"
             isLoading={isLoading}
             icon={<UserPlus className="w-4 h-4" />}
-            className="rounded-full shadow-expressive-sm"
+            className="rounded-[var(--radius-pill)]"
           >
             Create Student Account
           </Button>
