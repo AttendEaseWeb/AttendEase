@@ -262,6 +262,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  triggerHaptic(30);
  setViewMode("SWIPE");
  setCurrentIndex(prev => prev - 1);
+ showToast("Last mark undone", "info");
  }
  };
  
@@ -346,7 +347,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  }}
  className={`flex flex-col items-center justify-center p-2 min-h-11 min-w-11 rounded-xl border transition-all duration-200 ${
  isActive
- ? `${colorClass} shadow-sm transform scale-105 border-transparent font-bold`
+ ? `${colorClass} shadow-sm transform scale-105 font-bold`
  : "bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant hover:bg-m3-sys-light-surface-variant/50 dark:hover:bg-m3-sys-dark-surface-variant/50"
  }`}
  >
@@ -471,6 +472,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  </h3>
  <div className="flex items-center justify-end gap-3 text-xs sm:text-sm">
  <span className="text-[var(--color-status-present)] font-bold">Present: {statusCounts.PRESENT}</span>
+ <span className="text-[var(--color-status-late)] font-bold">Late: {statusCounts.LATE}</span>
  <span className="text-[var(--color-status-absent)] font-bold">Absent: {statusCounts.ABSENT}</span>
  <button
  type="button"
@@ -540,28 +542,28 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  status="PRESENT"
  label="Present"
  icon={CheckCircle2}
- colorClass="bg-[var(--color-status-present)] text-[var(--color-status-present-bg)]"
+ colorClass="bg-[var(--color-status-present-bg)] text-[var(--color-status-present)] border-[var(--color-status-present-accent)]/40"
  />
  <StatusButton
  studentId={student.id}
  status="LATE"
  label="Late"
  icon={Clock}
- colorClass="bg-[var(--color-status-late)] text-[var(--color-status-late-bg)]"
+ colorClass="bg-[var(--color-status-late-bg)] text-[var(--color-status-late)] border-[var(--color-status-late-accent)]/40"
  />
  <StatusButton
  studentId={student.id}
  status="ABSENT"
  label="Absent"
  icon={XCircle}
- colorClass="bg-[var(--color-status-absent)] text-[var(--color-status-absent-bg)]"
+ colorClass="bg-[var(--color-status-absent-bg)] text-[var(--color-status-absent)] border-[var(--color-status-absent-accent)]/40"
  />
  <StatusButton
  studentId={student.id}
  status="EXCUSED"
  label="Excused"
  icon={AlertTriangle}
- colorClass="bg-[var(--color-status-excused)] text-[var(--color-status-excused-bg)]"
+ colorClass="bg-[var(--color-status-excused-bg)] text-[var(--color-status-excused)] border-[var(--color-status-excused-accent)]/40"
  />
  </div>
  </div>
@@ -621,7 +623,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({ isOpen
  {/* Late */}
  <div className="rounded-3xl border-2 flex flex-col overflow-hidden p-3 sm:p-4 bg-[var(--color-status-late-bg)] border-[var(--color-status-late)]/30 text-[var(--color-status-late)]">
  <div className="flex items-center gap-2 mb-3 shrink-0">
- <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />\n <span className="font-bold text-xs sm:text-base uppercase tracking-wider truncate">Late</span>
+ <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> <span className="font-bold text-xs sm:text-base tracking-wider truncate">Late</span>
  <span className="ml-auto text-2xl font-black">{statusCounts.LATE}</span>
  </div>
  <div className="flex-1 min-h-0 min-w-0 flex flex-wrap content-start gap-1.5 overflow-hidden">

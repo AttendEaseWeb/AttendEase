@@ -1,12 +1,12 @@
 /**
- * Bottom navigation: icon + label for every item, one active pill, max 5 items.
+ * Navigation: 64px bottom bar on mobile (max 4 items, icon + label, active pill),
+ * side rail at 1024px+.
  */
 import React from "react";
 import { motion } from "motion/react";
 import { useAuth } from "../../context/AuthContext";
-import { LayoutDashboard, School, ClipboardCheck, Users, Download } from "lucide-react";
+import { LayoutDashboard, School, ClipboardCheck, Users } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
-import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 
 interface FloatingDockProps {
   activeTab: string;
@@ -15,7 +15,6 @@ interface FloatingDockProps {
 
 export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActiveTab }) => {
   const { user } = useAuth();
-  const { canInstall, promptInstall } = useInstallPrompt();
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     ...(user?.role !== "STUDENT" ? [{ id: "events", label: "Classes", icon: School }] : []),
@@ -26,9 +25,9 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-md pointer-events-none flex justify-center"
+      className="fixed bottom-0 inset-x-0 z-30 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-[var(--color-surface)] border-t border-[var(--color-border)] lg:top-12 lg:left-0 lg:right-auto lg:bottom-0 lg:w-20 lg:h-auto lg:pt-0 lg:border-t-0 lg:border-r"
     >
-      <div className="w-full bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--card-highlight),var(--elevation-3)] rounded-[var(--radius-lg)] p-1.5 flex items-stretch gap-1 pointer-events-auto">
+      <div className="w-full max-w-2xl mx-auto h-full p-1.5 flex items-stretch justify-center gap-1 lg:flex-col lg:justify-start lg:pt-4 lg:mx-0">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           const Icon = item.icon;
@@ -41,7 +40,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                 triggerHaptic(30);
                 setActiveTab(item.id);
               }}
-              className={`relative flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl transition-colors duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+              className={`relative flex-1 min-w-0 min-h-12 lg:min-h-16 lg:flex-none flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-xl transition-colors duration-[var(--motion-fast)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
                 isActive ? "text-[var(--color-on-primary-container)] font-bold" : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
               }`}
               title={item.label}
@@ -50,7 +49,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
               {isActive && (
                 <motion.span
                   layoutId="dock-active-pill"
-                  className="absolute inset-0 rounded-2xl bg-[var(--color-primary-container)] ring-1 ring-[var(--color-primary)]/30"
+                  className="absolute inset-0 rounded-xl bg-[var(--color-primary-container)] ring-1 ring-[var(--color-primary)]/30"
                   transition={{ type: "spring", stiffness: 320, damping: 30 }}
                 />
               )}
@@ -59,21 +58,6 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
             </button>
           );
         })}
-        {canInstall && (
-          <button
-            type="button"
-            aria-label="Install app"
-            title="Install app"
-            onClick={() => {
-              triggerHaptic(30);
-              void promptInstall();
-            }}
-            className="relative flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-          >
-            <Download className="w-5 h-5 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span className="text-[0.75rem] leading-none font-semibold truncate max-w-full">Install</span>
-          </button>
-        )}
       </div>
     </nav>
   );

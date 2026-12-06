@@ -25,8 +25,13 @@ const item = {
 export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
  if (!stats) return null;
 
+ const allZero = ![stats.totalClasses, stats.attendanceRate, stats.juniorHighRate, stats.seniorHighRate].some(Boolean);
+ if (allZero) {
+ return <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>;
+ }
+
  return (
- <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+ <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
  <motion.div variants={item}><StatCard
  id="stat-classes-count"
  title="Total Class Sections"

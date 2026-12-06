@@ -10,7 +10,7 @@ import { JustificationModal } from "./JustificationModal";
 import { useAuth } from "../../../context/AuthContext";
 import { Button } from "../../../components/common/Button";
 import { formatDateTime } from "../../../../shared/utils/date";
-import { UserCheck, Search, WifiOff } from "lucide-react";
+import { UserCheck, Search, WifiOff, SlidersHorizontal, X } from "lucide-react";
 
 interface AttendanceTableProps {
  records: AttendanceRecord[];
@@ -39,6 +39,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  }, []);
  const [statusFilter, setStatusFilter] = useState<string>("ALL");
  const [justificationRecord, setJustificationRecord] = useState<AttendanceRecord | null>(null);
+ const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
  const [gradeCategoryFilter, setGradeCategoryFilter] = useState<string>("ALL");
 
  const filtered = useMemo(() => {
@@ -66,6 +67,34 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  });
  }, [records, debouncedSearchTerm, statusFilter, gradeCategoryFilter]);
 
+ const filters = (
+ <>
+ <select
+ aria-label="Grade category"
+ value={gradeCategoryFilter}
+ onChange={(e) => setGradeCategoryFilter(e.target.value)}
+ className="text-body-medium min-h-12 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+ >
+ <option value="ALL">All Grade Categories</option>
+ <option value="JUNIOR_HIGH">Junior High (7-10)</option>
+ <option value="SENIOR_HIGH">Senior High (11-12)</option>
+ </select>
+
+ <select
+ aria-label="Attendance status"
+ value={statusFilter}
+ onChange={(e) => setStatusFilter(e.target.value)}
+ className="text-body-medium min-h-12 bg-[var(--color-surface-2)] border border-[var(--color-border)] rounded-full px-4 py-2 text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+ >
+ <option value="ALL">All Statuses</option>
+ <option value="PRESENT">Present</option>
+ <option value="LATE">Late</option>
+ <option value="ABSENT">Absent</option>
+ <option value="EXCUSED">Excused</option>
+ </select>
+ </>
+ );
+
  return (
  <div className="space-y-4">
  {/* Table Filters */}
@@ -77,43 +106,48 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  id="attendance-search"
  ref={searchInputRef}
  type="text"
- placeholder="Search student name, class section... (Press / to focus)"
+ placeholder="Search student or section"
  value={searchTerm}
  onChange={(e) => setSearchTerm(e.target.value)}
  className="w-full pl-9 pr-3 py-2 text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface placeholder-m3-sys-light-on-surface-variant dark:placeholder-m3-sys-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-expressive-sm transition-shadow"
  />
  </div>
 
- <div className="flex items-center gap-2 flex-wrap">
- <select
- aria-label="Grade category"
- value={gradeCategoryFilter}
- onChange={(e) => setGradeCategoryFilter(e.target.value)}
- className="text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full px-4 py-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-expressive-sm"
- >
- <option value="ALL">All Grade Categories</option>
- <option value="JUNIOR_HIGH">Junior High (7-10)</option>
- <option value="SENIOR_HIGH">Senior High (11-12)</option>
- </select>
+ <div className="hidden sm:flex items-center gap-2 flex-wrap">
+{filters}
+ </div>
 
- <select
- aria-label="Attendance status"
- value={statusFilter}
- onChange={(e) => setStatusFilter(e.target.value)}
- className="text-body-medium bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 rounded-full px-4 py-2 text-m3-sys-light-on-surface dark:text-m3-sys-dark-on-surface focus:outline-none focus:ring-2 focus:ring-m3-sys-light-primary shadow-expressive-sm"
+ <button
+ type="button"
+ onClick={() => setIsFilterSheetOpen(true)}
+ aria-label="Open filters"
+ aria-expanded={isFilterSheetOpen}
+ className="sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-on-surface)]"
  >
- <option value="ALL">All Statuses</option>
- <option value="PRESENT">Present</option>
- <option value="LATE">Late</option>
- <option value="ABSENT">Absent</option>
- <option value="EXCUSED">Excused</option>
- </select>
+ <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+ </button>
+ </div>
+
+ {isFilterSheetOpen && (
+ <div className="sm:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="Filters">
+ <div className="absolute inset-0 bg-[#0e1116]/50" onClick={() => setIsFilterSheetOpen(false)} aria-hidden="true" />
+ <div className="relative w-full rounded-t-[var(--radius-lg)] border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+ <div className="flex items-center justify-between">
+ <h2 className="text-[1rem] font-bold text-[var(--color-on-surface)]">Filters</h2>
+ <button type="button" onClick={() => setIsFilterSheetOpen(false)} className="min-h-11 min-w-11 rounded-full text-[var(--color-text-muted)]" aria-label="Close filters">
+ <X className="w-5 h-5" aria-hidden="true" />
+ </button>
+ </div>
+ <div className="flex flex-col gap-2 [&_select]:w-full [&_select]:min-h-12">
+ {filters}
  </div>
  </div>
+ </div>
+ )}
 
  {/* Table Component */}
  <div>
- <div className="hidden lg:block w-full overflow-x-auto rounded-3xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface shadow-expressive-sm">
+ <div className="hidden min-[640px]:block w-full overflow-x-auto rounded-3xl border border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 bg-m3-sys-light-surface dark:bg-m3-sys-dark-surface shadow-expressive-sm">
  <table className="w-full text-left text-body-medium border-collapse whitespace-nowrap">
  <thead>
  <tr className="bg-m3-sys-light-surface-variant/40 dark:bg-m3-sys-dark-surface-variant/40 text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant border-b border-m3-sys-light-outline-variant/30 dark:border-m3-sys-dark-outline-variant/30 font-semibold">
@@ -217,7 +251,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
  </div>
 
  {/* Mobile/Tablet Card Layout */}
- <div className="lg:hidden space-y-3">
+ <div className="min-[640px]:hidden space-y-3">
  {filtered.length === 0 ? (
  <div className="p-8 text-center text-m3-sys-light-on-surface-variant dark:text-m3-sys-dark-on-surface-variant text-body-medium bg-m3-sys-light-surface-variant/20 rounded-xl">
  No attendance records found matching filters.

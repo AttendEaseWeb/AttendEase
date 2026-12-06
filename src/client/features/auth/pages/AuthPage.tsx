@@ -410,10 +410,11 @@ export const AuthPage: React.FC = () => {
  )}
  </AnimatePresence>
 
+ <div className="sticky bottom-0 z-10 -mx-1 px-1 pt-3 pb-2 bg-[var(--color-surface)]">
  <Button
  type="submit"
  isLoading={isLoading}
- className="w-full py-4 text-label-large rounded-full mt-4"
+ className="w-full py-4 text-label-large rounded-full"
  >
  <span>
  {mode === "LOGIN"
@@ -422,6 +423,7 @@ export const AuthPage: React.FC = () => {
  </span>
  <ArrowRight className="w-5 h-5" aria-hidden="true" />
  </Button>
+ </div>
  </motion.form>
 
  {/* Footer info */}

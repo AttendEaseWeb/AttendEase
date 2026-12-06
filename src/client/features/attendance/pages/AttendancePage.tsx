@@ -7,6 +7,7 @@ import { AttendanceTable } from "../components/AttendanceTable";
 import { ManualCheckInModal } from "../components/ManualCheckInModal";
 import { Button } from "../../../components/common/Button";
 import { Card } from "../../../components/common/Card";
+import { PageHeader } from "../../../components/layout/PageHeader";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import {
@@ -97,81 +98,45 @@ export const AttendancePage: React.FC = () => {
  {ptr.distance >= 70 ? "Release to refresh" : "Pull to refresh"}
  </p>
  )}
- {/* Page Header */}
- <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-7 shadow-[var(--card-highlight),var(--shadow-glow)]">
- 
- <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
- <div className="flex items-start gap-5">
- <div className="p-3.5 bg-[var(--color-primary-container)] text-[var(--color-primary)] rounded-2xl ring-1 ring-[var(--color-primary)]/25 flex-shrink-0">
- <ClipboardCheck className="w-8 h-8 text-[var(--color-status-present)]" />
- </div>
- <div>
- <h1 className="text-display-small font-bold text-[var(--color-on-surface)] tracking-tight">
- Attendance Log Records
- </h1>
- <p className="text-body-medium text-[var(--color-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
- Real-time verified student presence, location logs, and session activity audits.
- </p>
- </div>
- </div>
+ {/* Page title row */}
+      <PageHeader
+        title="Attendance"
+        description="Verified presence, location logs and session activity."
+        action={
+          user?.role === "STUDENT" ? (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsExcuseModalOpen(true)}
+              icon={<Calendar className="w-4 h-4" />}
+              className="rounded-full"
+            >
+              Excuse
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsManualModalOpen(true)}
+              icon={<Plus className="w-4 h-4" />}
+              className="rounded-full"
+            >
+              Manual override
+            </Button>
+          )
+        }
+        menu={[
+          { label: "Refresh", icon: <RefreshCw className="w-4 h-4" aria-hidden="true" />, onClick: fetchRecords },
+          ...(user?.role === "STUDENT"
+            ? []
+            : [
+                { label: "Export Excel", icon: <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />, onClick: handleExportExcel },
+                { label: "Export PDF", icon: <FileText className="w-4 h-4" aria-hidden="true" />, onClick: handleExportPDF },
+              ]),
+        ]}
+      />
 
- <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
- <Button
- variant="outline"
- size="sm"
- onClick={fetchRecords}
- icon={<RefreshCw className="w-3.5 h-3.5" />}
- >
- Refresh
- </Button>
- 
- {user?.role === "STUDENT" ? (
- <Button
- variant="primary"
- size="sm"
- onClick={() => setIsExcuseModalOpen(true)}
- icon={<Calendar className="w-4 h-4" />}
- className="rounded-full"
- >
- Excuse Request
- </Button>
- ) : (
- <>
- <Button
- variant="outline"
- size="sm"
- onClick={handleExportExcel}
- icon={<FileSpreadsheet className="w-3.5 h-3.5 text-[var(--color-status-present)]" />}
- >
- Excel
- </Button>
- <Button
- variant="outline"
- size="sm"
- onClick={handleExportPDF}
- icon={<FileText className="w-3.5 h-3.5 text-[var(--color-status-absent)]" />}
- >
- PDF
- </Button>
- </>
- )}
-
- {(user?.role === "INSTRUCTOR" || user?.role === "ADMIN") && (
- <Button
- variant="primary"
- size="sm"
- onClick={() => setIsManualModalOpen(true)}
- icon={<Plus className="w-4 h-4" />}
- className="rounded-full shadow-expressive-sm"
- >
- Manual Override
- </Button>
- )}
- </div>
- </div>
- </div>
-
- {/* KPI Metrics Summary Strip */}
+      {/* KPI Metrics Summary Strip */}
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
  <div className="p-4 rounded-2xl bg-expressive-surface border border-m3-sys-light-outline-variant/30 shadow-expressive-sm">
  <div className="text-label-small font-semibold text-m3-sys-light-on-surface-variant">
