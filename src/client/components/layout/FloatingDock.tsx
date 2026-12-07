@@ -1,8 +1,8 @@
 /**
  * Adaptive Material 3 floating pill navigation bar:
- * - At top / scrolling up: expanded capsule showing icon + label for all tabs.
- * - Scrolling down: compacts into a focused pill showing only the selected tab's label
- *   alongside icon-only controls for the remaining tabs.
+ * - Default (at top / scrolling up): shows the label ONLY for the selected tab;
+ *   other tabs render as icon-only controls.
+ * - Scrolling down: hides all tab names and compacts to icon-only pills.
  */
 import React from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -38,23 +38,17 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
       <motion.div
         layout
         transition={SPRING_LAYOUT}
-        className={`pointer-events-auto bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] p-1.5 ${
-          isCompact
-            ? "w-fit max-w-full rounded-[var(--radius-pill)]"
-            : "w-full max-w-[440px] rounded-[28px]"
-        }`}
+        className="pointer-events-auto w-fit max-w-full bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] rounded-[var(--radius-pill)] p-1.5"
       >
         <div className="flex items-center gap-1">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
-            const showLabel = !isCompact || isActive;
+            const showLabel = !isCompact && isActive;
             const Icon = item.icon;
 
-            const sizeAndLayoutClasses = isCompact
-              ? isActive
-                ? "shrink-0 min-h-11 flex-row gap-2 px-4 py-2 rounded-[var(--radius-pill)]"
-                : "shrink-0 min-h-11 min-w-11 w-11 flex-row justify-center p-0 rounded-full"
-              : "flex-1 min-w-0 min-h-[50px] flex-col gap-0.5 px-2 py-1.5 rounded-[22px]";
+            const sizeAndLayoutClasses = showLabel
+              ? "shrink-0 min-h-11 flex-row gap-2 px-4 py-2 rounded-[var(--radius-pill)]"
+              : "shrink-0 min-h-11 min-w-11 w-11 flex-row justify-center p-0 rounded-full";
 
             return (
               <motion.button
@@ -80,9 +74,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                     layoutId="dock-active-pill"
                     aria-hidden="true"
                     transition={SPRING_LAYOUT}
-                    className={`pointer-events-none absolute inset-0 bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] ${
-                      isCompact ? "rounded-[var(--radius-pill)]" : "rounded-[22px]"
-                    }`}
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] bg-[var(--color-primary-container)] border border-[var(--color-accent-border)]"
                   />
                 )}
 
@@ -108,9 +100,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
-                      className={`relative z-10 leading-none font-semibold whitespace-nowrap truncate max-w-full ${
-                        isCompact ? "text-[0.8125rem]" : "text-[0.72rem]"
-                      }`}
+                      className="relative z-10 text-[0.8125rem] leading-none font-semibold whitespace-nowrap truncate max-w-full"
                     >
                       {item.label}
                     </motion.span>
