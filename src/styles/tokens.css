@@ -2,11 +2,11 @@
 :root {
   color-scheme: light;
 
-  /* Base canvas + subtle ambient glow */
+  /* Base canvas (clean matte Material 3 surface) */
   --bg: #f4f5fc;
-  --bg-glow-1: rgba(79, 91, 232, 0.08);
-  --bg-glow-2: rgba(124, 58, 237, 0.06);
-  --noise-opacity: 0.01;
+  --bg-glow-1: rgba(79, 91, 232, 0.03);
+  --bg-glow-2: rgba(124, 58, 237, 0.02);
+  --noise-opacity: 0;
 
   /* Material 3 Surface Hierarchy (tonal containers, solid legibility) */
   --color-background: var(--bg);
@@ -136,26 +136,26 @@
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Restrained Frosted Chrome (bars & overlays ONLY) */
-  --glass-bg: rgba(236, 239, 253, 0.78);
-  --glass-strong: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(21, 26, 46, 0.09);
-  --glass-blur: saturate(150%) blur(16px);
+  /* Clean Solid Material 3 Elevated Overlays (zero glass blur) */
+  --glass-bg: #eceffd;
+  --glass-strong: #ffffff;
+  --glass-border: rgba(21, 26, 46, 0.11);
+  --glass-blur: none;
 
-  /* Elevation & Tonal Highlights */
-  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --elevation-1: 0 2px 6px rgba(21, 26, 46, 0.05), 0 1px 2px rgba(21, 26, 46, 0.04);
-  --elevation-2: 0 8px 22px rgba(21, 26, 46, 0.08), 0 2px 6px rgba(21, 26, 46, 0.04);
-  --elevation-3: 0 16px 36px rgba(21, 26, 46, 0.14);
-  --shadow-float: 0 10px 28px rgba(21, 26, 46, 0.14), 0 2px 8px rgba(21, 26, 46, 0.08);
-  --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.16), 0 8px 24px var(--color-primary-glow);
+  /* Elevation */
+  --card-highlight: none;
+  --bar-highlight: none;
+  --elevation-1: 0 1px 3px rgba(21, 26, 46, 0.06), 0 1px 2px rgba(21, 26, 46, 0.04);
+  --elevation-2: 0 4px 14px rgba(21, 26, 46, 0.08), 0 1px 4px rgba(21, 26, 46, 0.04);
+  --elevation-3: 0 12px 30px rgba(21, 26, 46, 0.14), 0 2px 8px rgba(21, 26, 46, 0.06);
+  --shadow-float: 0 8px 24px rgba(21, 26, 46, 0.12), 0 2px 6px rgba(21, 26, 46, 0.06);
+  --shadow-glow: 0 0 0 1px rgba(79, 91, 232, 0.14), 0 6px 18px var(--color-primary-glow);
 
-  /* Subtle Surface Gradients */
-  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
-  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+  /* Clean Surface Tokens */
+  --gradient-card: none;
+  --gradient-bar: none;
   --gradient-primary: var(--color-accent-gradient);
-  --gradient-text: linear-gradient(180deg, #151a2e, #3f4863);
+  --gradient-text: linear-gradient(180deg, #151a2e, #2b334d);
 
   /* Motion (M3 Emphasized Decelerate + snappy spring timings) */
   --motion-fast: 160ms;
@@ -169,8 +169,8 @@
 
   --bg: #0b0e17;
   --color-background: #0b0e17;
-  --bg-glow-1: rgba(129, 140, 248, 0.10);
-  --bg-glow-2: rgba(167, 139, 250, 0.07);
+  --bg-glow-1: rgba(129, 140, 248, 0.04);
+  --bg-glow-2: rgba(167, 139, 250, 0.03);
 
   /* Material 3 Dark Surface Container Ramp */
   --color-surface: #121624;
@@ -264,20 +264,20 @@
   --color-role-admin-tint: var(--color-danger-tint);
   --color-role-admin-border: var(--color-danger-border);
 
-  /* Restrained Frosted Chrome (bars & overlays ONLY) */
-  --glass-bg: rgba(24, 29, 46, 0.82);
-  --glass-strong: rgba(22, 27, 43, 0.90);
-  --glass-border: rgba(255, 255, 255, 0.09);
+  /* Clean Solid Material 3 Elevated Overlays (zero glass blur) */
+  --glass-bg: #1c2235;
+  --glass-strong: #151a2a;
+  --glass-border: rgba(255, 255, 255, 0.10);
 
-  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --bar-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.30);
-  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.40);
-  --elevation-3: 0 16px 40px rgba(0, 0, 0, 0.50);
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.28);
-  --shadow-glow: 0 0 0 1px rgba(129, 140, 248, 0.22), 0 8px 28px var(--color-primary-glow);
+  --card-highlight: none;
+  --bar-highlight: none;
+  --elevation-1: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --elevation-2: 0 6px 18px rgba(0, 0, 0, 0.36);
+  --elevation-3: 0 14px 34px rgba(0, 0, 0, 0.46);
+  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-glow: 0 0 0 1px rgba(129, 140, 248, 0.20), 0 6px 20px var(--color-primary-glow);
 
-  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
-  --gradient-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
-  --gradient-text: linear-gradient(180deg, #f4f6fb, #cbd1e6);
+  --gradient-card: none;
+  --gradient-bar: none;
+  --gradient-text: linear-gradient(180deg, #f4f6fb, #d6dcf0);
 }

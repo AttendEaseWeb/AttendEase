@@ -1,9 +1,13 @@
 /**
- * Floating pill dock: fixed centered translucent iOS bar with spring sliding indicator.
+ * Adaptive Material 3 floating pill navigation bar:
+ * - At top / scrolling up: expanded capsule showing icon + label for all tabs.
+ * - Scrolling down: compacts into a focused pill showing only the selected tab's label
+ *   alongside icon-only controls for the remaining tabs.
  */
 import React from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../../context/AuthContext";
+import { useScrollDirection } from "../../hooks/useScrollCollapsed";
 import { LayoutDashboard, School, ClipboardCheck, Users } from "lucide-react";
 import { triggerHaptic } from "../../utils/haptics";
 
@@ -12,8 +16,12 @@ interface FloatingDockProps {
   setActiveTab: (tab: string) => void;
 }
 
+const SPRING_LAYOUT = { type: "spring", stiffness: 400, damping: 32 } as const;
+
 export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActiveTab }) => {
   const { user } = useAuth();
+  const isCompact = useScrollDirection(activeTab);
+
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     ...(user?.role !== "STUDENT" ? [{ id: "events", label: "Classes", icon: School }] : []),
@@ -24,29 +32,45 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] left-4 right-4 mx-auto max-w-[480px] z-30"
+      data-compact={isCompact ? "true" : "false"}
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+12px)] inset-x-4 z-30 pointer-events-none flex justify-center"
     >
-      <div className="w-full glass-bar rounded-[var(--radius-pill)] p-1.5">
-        <div
-          className="relative grid items-stretch"
-          style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
-        >
+      <motion.div
+        layout
+        transition={SPRING_LAYOUT}
+        className={`pointer-events-auto bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] p-1.5 ${
+          isCompact
+            ? "w-fit max-w-full rounded-[var(--radius-pill)]"
+            : "w-full max-w-[440px] rounded-[28px]"
+        }`}
+      >
+        <div className="flex items-center gap-1">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
+            const showLabel = !isCompact || isActive;
             const Icon = item.icon;
+
+            const sizeAndLayoutClasses = isCompact
+              ? isActive
+                ? "shrink-0 min-h-11 flex-row gap-2 px-4 py-2 rounded-[var(--radius-pill)]"
+                : "shrink-0 min-h-11 min-w-11 w-11 flex-row justify-center p-0 rounded-full"
+              : "flex-1 min-w-0 min-h-[50px] flex-col gap-0.5 px-2 py-1.5 rounded-[22px]";
+
             return (
-              <button
+              <motion.button
                 key={item.id}
+                layout
+                transition={SPRING_LAYOUT}
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   triggerHaptic(30);
                   setActiveTab(item.id);
                 }}
-                className={`press relative z-10 min-w-0 min-h-12 flex flex-col items-center justify-center gap-0.5 px-1.5 py-1.5 rounded-[var(--radius-pill)] transition-colors duration-[var(--motion-base)] ease-[var(--ease-ios)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                className={`press relative z-10 flex items-center justify-center cursor-pointer transition-colors duration-[var(--motion-fast)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${sizeAndLayoutClasses} ${
                   isActive
                     ? "text-[var(--color-on-primary-container)] font-bold"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]"
                 }`}
                 title={item.label}
                 aria-label={item.label}
@@ -55,14 +79,18 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                   <motion.span
                     layoutId="dock-active-pill"
                     aria-hidden="true"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_3px_12px_var(--color-primary-glow)]"
+                    transition={SPRING_LAYOUT}
+                    className={`pointer-events-none absolute inset-0 bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] ${
+                      isCompact ? "rounded-[var(--radius-pill)]" : "rounded-[22px]"
+                    }`}
                   />
                 )}
+
                 <motion.span
-                  animate={{ scale: isActive ? 1.12 : 1, y: isActive ? -1 : 0 }}
+                  layout="position"
+                  animate={{ scale: isActive ? 1.08 : 1 }}
                   transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                  className="relative z-10 inline-flex items-center justify-center"
+                  className="relative z-10 inline-flex items-center justify-center shrink-0"
                 >
                   <Icon
                     className="w-5 h-5 shrink-0"
@@ -70,14 +98,29 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                     aria-hidden="true"
                   />
                 </motion.span>
-                <span className="relative z-10 text-[0.75rem] leading-none font-semibold truncate max-w-full">
-                  {item.label}
-                </span>
-              </button>
+
+                <AnimatePresence initial={false}>
+                  {showLabel && (
+                    <motion.span
+                      key={`${item.id}-label`}
+                      layout="position"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+                      className={`relative z-10 leading-none font-semibold whitespace-nowrap truncate max-w-full ${
+                        isCompact ? "text-[0.8125rem]" : "text-[0.72rem]"
+                      }`}
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </nav>
   );
 };

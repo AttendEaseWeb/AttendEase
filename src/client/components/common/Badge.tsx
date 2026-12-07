@@ -17,7 +17,7 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = "indigo", size
     indigo: { fg: "var(--color-role-instructor)", bg: "var(--color-accent-tint)", border: "var(--color-accent-border)" },
     primary: { fg: "var(--color-role-instructor)", bg: "var(--color-accent-tint)", border: "var(--color-accent-border)" },
     purple: { fg: "var(--color-status-excused)", bg: "var(--color-info-tint)", border: "var(--color-info-border)" },
-    slate: { fg: "var(--color-on-surface-variant)", bg: "var(--glass-bg)", border: "var(--glass-border)" },
+    slate: { fg: "var(--color-on-surface-variant)", bg: "var(--color-surface-2)", border: "var(--color-outline-variant)" },
   };
   const t = tones[variant] || tones.indigo;
   const sizeStyles = { sm: "px-2.5 py-0.5 text-[0.8125rem] font-semibold", md: "px-3 py-1 text-sm font-semibold" };

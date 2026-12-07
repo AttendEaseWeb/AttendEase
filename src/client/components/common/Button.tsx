@@ -31,15 +31,15 @@ export const Button: React.FC<ButtonProps> = ({
   /* Material 3 Expressive Filled / Elevated / Tonal / Outlined / Danger / Text variants */
   const variantStyles = {
     primary:
-      "accent-gradient text-[var(--color-on-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_18px_var(--color-primary-glow)] hover:-translate-y-0.5 hover:brightness-105",
+      "accent-gradient text-[var(--color-on-primary)] shadow-[0_4px_14px_var(--color-primary-glow)] hover:-translate-y-0.5 hover:brightness-105",
     secondary:
-      "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shadow-[var(--card-highlight),var(--elevation-1)] hover:bg-[var(--color-surface-3)]",
+      "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shadow-[var(--elevation-1)] hover:bg-[var(--color-surface-3)]",
     tonal:
-      "bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] text-[var(--color-on-primary-container)] shadow-[var(--card-highlight)] hover:brightness-105",
+      "bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] text-[var(--color-on-primary-container)] hover:brightness-105",
     outline:
       "bg-transparent border border-[var(--color-outline)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)]",
     danger:
-      "bg-[var(--color-danger-tint)] border border-[var(--color-danger-border)] text-[var(--color-status-absent)] shadow-[var(--card-highlight)] hover:brightness-105",
+      "bg-[var(--color-danger-tint)] border border-[var(--color-danger-border)] text-[var(--color-status-absent)] hover:brightness-105",
     ghost:
       "text-[var(--color-primary)] hover:bg-[var(--color-accent-tint)]",
   };

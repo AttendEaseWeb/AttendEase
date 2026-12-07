@@ -55,7 +55,7 @@ export const PageHeader: React.FC<{
                 aria-label="More actions"
                 aria-haspopup="dialog"
                 aria-expanded={isMenuOpen}
-                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] glass text-[var(--color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
+                className="press min-h-11 min-w-11 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] hover:bg-[var(--color-surface-3)] text-[var(--color-on-surface)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
               >
                 <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
               </button>

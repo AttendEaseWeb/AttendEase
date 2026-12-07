@@ -132,27 +132,24 @@ body::after {
 
   .tabular-nums { font-variant-numeric: tabular-nums; }
 
-  /* Material 3 Tonal Content Surfaces (crisp, elevated, non-blurry) */
+  /* Material 3 Tonal Content Surfaces (crisp, elevated, matte) */
   .surface-card,
   .glass-card {
     background-color: var(--color-surface-card);
-    background-image: var(--gradient-card);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
-    box-shadow: var(--card-highlight), var(--elevation-1);
+    box-shadow: var(--elevation-1);
   }
   .surface-card-2,
   .glass {
     background-color: var(--color-surface-2);
     border: 1px solid var(--color-outline-variant);
-    box-shadow: var(--card-highlight);
   }
   .glass-input {
     min-height: 48px;
     border-radius: var(--radius-md);
     background-color: var(--color-surface-2);
     border: 1px solid var(--color-outline-variant);
-    box-shadow: var(--card-highlight);
     color: var(--color-on-surface);
     transition: transform var(--motion-fast) var(--ease-ios), opacity var(--motion-fast) var(--ease-ios), border-color var(--motion-fast) var(--ease-ios), background-color var(--motion-fast) var(--ease-ios);
   }
@@ -164,32 +161,27 @@ body::after {
   .glass-input:focus {
     outline: none;
     background-color: var(--color-surface-2);
-    box-shadow: var(--card-highlight), 0 0 0 2px var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary);
     border-color: var(--color-primary);
   }
 
-  /* Restrained Frosted Chrome (strictly for top bar, floating dock, sheets & toasts) */
+  /* Clean Solid Material 3 Elevated Overlays & Navigation Chrome */
   .glass-strong {
-    background-color: var(--glass-strong);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--card-highlight);
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-outline);
+    box-shadow: var(--elevation-3);
   }
   .glass-bar {
-    background-color: var(--glass-strong);
-    background-image: var(--gradient-bar);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--bar-highlight), var(--shadow-float);
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-outline);
+    box-shadow: var(--elevation-2);
   }
 
-  .glow { box-shadow: var(--card-highlight), var(--shadow-glow); }
+  .glow { box-shadow: var(--shadow-glow); }
   .gradient-primary { background-image: var(--gradient-primary); }
-  .shadow-expressive { box-shadow: var(--card-highlight), var(--elevation-2); }
-  .shadow-expressive-sm { box-shadow: var(--card-highlight), var(--elevation-1); }
-  .shadow-expressive-lg { box-shadow: var(--card-highlight), var(--elevation-3); }
+  .shadow-expressive { box-shadow: var(--elevation-2); }
+  .shadow-expressive-sm { box-shadow: var(--elevation-1); }
+  .shadow-expressive-lg { box-shadow: var(--elevation-3); }
 
   .no-scrollbar::-webkit-scrollbar,
   .hide-scrollbar::-webkit-scrollbar,

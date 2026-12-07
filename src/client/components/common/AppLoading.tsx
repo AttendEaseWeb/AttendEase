@@ -45,7 +45,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
             scale: 1.03,
             transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1] },
           }}
-          className="fixed inset-0 z-[9999] bg-[var(--color-background)]/92 backdrop-blur-2xl flex flex-col items-center justify-center p-6 transform-gpu"
+          className="fixed inset-0 z-[9999] bg-[var(--color-background)] flex flex-col items-center justify-center p-6 transform-gpu"
         >
           <div className="relative flex flex-col items-center max-w-sm w-full text-center z-10">
             <motion.div

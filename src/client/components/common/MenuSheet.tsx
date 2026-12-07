@@ -36,7 +36,7 @@ export const MenuSheet: React.FC<{
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="absolute inset-0 bg-[#060810]/65 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#060810]/60"
             onClick={onClose}
             aria-hidden="true"
           />

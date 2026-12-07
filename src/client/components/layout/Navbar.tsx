@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="hidden sm:block fixed inset-0 bg-[#060810]/45 backdrop-blur-xs pointer-events-auto"
+            className="hidden sm:block fixed inset-0 bg-[#060810]/45 pointer-events-auto"
             style={{ zIndex: -1 }}
             onClick={close}
           />
