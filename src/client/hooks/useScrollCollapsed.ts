@@ -16,7 +16,7 @@ export function useScrollCollapsed(threshold = 24) {
   return isCollapsed;
 }
 
-/** True while scrolling downward past `topThreshold`; resets at top, on upward scroll, or when `resetKey` changes. */
+/** True while scrolling downward past `topThreshold`; uses cumulative hysteresis + cooldown to avoid jitter. */
 export function useScrollDirection(resetKey?: string, topThreshold = 24) {
   const [isScrollingDown, setIsScrollingDown] = useState(false);
 
@@ -27,21 +27,53 @@ export function useScrollDirection(resetKey?: string, topThreshold = 24) {
   useEffect(() => {
     const el = document.getElementById("main-scroll-container");
     if (!el) return;
-    let lastY = el.scrollTop;
+
+    let lastY = Math.max(0, el.scrollTop);
+    let anchorY = lastY;
+    let lastDir: 1 | -1 | 0 = 0;
+    let lastToggleAt = 0;
 
     const onScroll = () => {
-      const currentY = el.scrollTop;
-      const delta = currentY - lastY;
+      const currentY = Math.max(0, el.scrollTop);
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      const step = currentY - lastY;
+      lastY = currentY;
 
       if (currentY <= topThreshold) {
+        anchorY = currentY;
+        lastDir = 0;
         setIsScrollingDown(false);
-      } else if (delta > 6) {
-        setIsScrollingDown(true);
-      } else if (delta < -6) {
-        setIsScrollingDown(false);
+        return;
       }
 
-      lastY = currentY;
+      if (maxScroll > 0 && currentY >= maxScroll - 4) {
+        anchorY = currentY;
+        return;
+      }
+
+      if (step === 0) return;
+      const dir: 1 | -1 = step > 0 ? 1 : -1;
+      if (dir !== lastDir) {
+        anchorY = currentY - step;
+        lastDir = dir;
+      }
+
+      const cumulative = currentY - anchorY;
+      const now = performance.now();
+
+      if (dir === 1 && cumulative >= 16) {
+        if (now - lastToggleAt > 180) {
+          setIsScrollingDown(true);
+          lastToggleAt = now;
+        }
+        anchorY = currentY;
+      } else if (dir === -1 && cumulative <= -16) {
+        if (now - lastToggleAt > 180) {
+          setIsScrollingDown(false);
+          lastToggleAt = now;
+        }
+        anchorY = currentY;
+      }
     };
 
     el.addEventListener("scroll", onScroll, { passive: true });
