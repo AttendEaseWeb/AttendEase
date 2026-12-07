@@ -511,7 +511,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                     layoutId="attendance-mode-pill"
                     aria-hidden="true"
                     transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_4px_14px_var(--color-primary-glow)]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[var(--elevation-1)]"
                   />
                 )}
                 <span className="relative z-10">List</span>
@@ -533,7 +533,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                     layoutId="attendance-mode-pill"
                     aria-hidden="true"
                     transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_4px_14px_var(--color-primary-glow)]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[var(--elevation-1)]"
                   />
                 )}
                 <span className="relative z-10">Swipe</span>

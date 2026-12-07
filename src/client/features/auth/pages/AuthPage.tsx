@@ -215,7 +215,7 @@ export const AuthPage: React.FC = () => {
                       layoutId="auth-mode-pill"
                       aria-hidden="true"
                       transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                      className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_18px_var(--color-primary-glow)]"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[var(--elevation-1)]"
                     />
                   )}
                   <span className="relative z-10">{m === "LOGIN" ? "Sign In" : "Sign Up"}</span>

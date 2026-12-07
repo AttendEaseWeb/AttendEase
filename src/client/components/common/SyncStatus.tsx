@@ -72,7 +72,7 @@ export const SyncStatus: React.FC = () => {
         <button
           type="button"
           onClick={() => void retryFailed()}
-          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold shadow-[0_8px_20px_var(--color-primary-glow)] press"
+          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold shadow-[var(--elevation-1)] press"
         >
           Retry sync
         </button>

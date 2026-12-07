@@ -80,47 +80,47 @@ export const StatCard: React.FC<StatCardProps> = ({
       border: "var(--color-accent-border)",
       wash: "var(--color-accent-wash)",
       strokeStart: "var(--color-primary)",
-      strokeEnd: "var(--color-primary-gradient-end)",
+      strokeEnd: "var(--color-primary-strong)",
     },
     emerald: {
       fg: "var(--color-status-present)",
       tint: "var(--color-success-tint)",
       border: "var(--color-success-border)",
       wash: "var(--color-success-wash)",
-      strokeStart: "#34D399",
-      strokeEnd: "#60A5FA",
+      strokeStart: "var(--color-status-present)",
+      strokeEnd: "var(--color-status-present-accent)",
     },
     teal: {
       fg: "var(--color-status-present)",
       tint: "var(--color-success-tint)",
       border: "var(--color-success-border)",
       wash: "var(--color-success-wash)",
-      strokeStart: "#34D399",
-      strokeEnd: "#60A5FA",
+      strokeStart: "var(--color-primary)",
+      strokeEnd: "var(--color-primary-strong)",
     },
     amber: {
       fg: "var(--color-status-late)",
       tint: "var(--color-warning-tint)",
       border: "var(--color-warning-border)",
       wash: "var(--color-warning-wash)",
-      strokeStart: "#FBBF24",
-      strokeEnd: "#F97316",
+      strokeStart: "#D97706",
+      strokeEnd: "#F59E0B",
     },
     purple: {
       fg: "var(--color-status-excused)",
       tint: "var(--color-info-tint)",
       border: "var(--color-info-border)",
       wash: "var(--color-info-wash)",
-      strokeStart: "#818CF8",
-      strokeEnd: "#A78BFA",
+      strokeStart: "var(--color-status-excused)",
+      strokeEnd: "var(--color-info-accent)",
     },
     rose: {
       fg: "var(--color-status-absent)",
       tint: "var(--color-danger-tint)",
       border: "var(--color-danger-border)",
       wash: "var(--color-danger-wash)",
-      strokeStart: "#FB7185",
-      strokeEnd: "#F43F5E",
+      strokeStart: "#DC2626",
+      strokeEnd: "#EF4444",
     },
   };
   const t = tones[color] || tones.indigo;
@@ -186,7 +186,6 @@ export const StatCard: React.FC<StatCardProps> = ({
               stroke={`url(#${gradientId})`}
               strokeWidth="4"
               strokeLinecap="round"
-              style={{ filter: "drop-shadow(0 0 5px var(--color-primary-glow))" }}
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset: circumference - (pct / 100) * circumference }}

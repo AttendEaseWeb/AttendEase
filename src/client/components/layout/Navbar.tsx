@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="hidden sm:block fixed inset-0 bg-[#060810]/45 pointer-events-auto"
+            className="hidden sm:block fixed inset-0 bg-black/50 pointer-events-auto"
             style={{ zIndex: -1 }}
             onClick={close}
           />
@@ -141,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
       <header className="pointer-events-auto w-full min-h-[calc(3.25rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-bar rounded-b-[var(--radius-xl)] border-t-0 flex items-center">
         <div className="relative flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0 h-[3.25rem]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-[10px] inline-flex items-center justify-center text-[var(--color-on-primary)] accent-gradient shadow-[0_4px_12px_var(--color-primary-glow)] shrink-0">
+            <div className="w-7 h-7 rounded-[10px] inline-flex items-center justify-center text-[var(--color-on-primary)] accent-gradient shadow-[var(--elevation-1)] shrink-0">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <span

@@ -20,28 +20,7 @@ html, body, #root {
   color: var(--color-text);
 }
 
-/* Soft ambient glow backdrop (quiet M3 canvas) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 15% 10%, var(--bg-glow-1), transparent 45%),
-    radial-gradient(circle at 85% 90%, var(--bg-glow-2), transparent 50%);
-  animation: glow-drift 30s ease-in-out infinite alternate;
-  will-change: transform;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--noise-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+/* Clean solid canvas without tinted radial glows */
 #root {
   position: relative;
   z-index: 1;
