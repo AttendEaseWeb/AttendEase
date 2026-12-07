@@ -1,12 +1,12 @@
 import React from "react";
 
 const AVATAR_TONES = [
-  { from: "#6366F1", to: "#A855F7", fg: "#F4F6FB" },
-  { from: "#3B82F6", to: "#06B6D4", fg: "#F4F6FB" },
-  { from: "#10B981", to: "#14B8A6", fg: "#04120D" },
-  { from: "#F59E0B", to: "#F97316", fg: "#1C1004" },
-  { from: "#EC4899", to: "#FB7185", fg: "#F4F6FB" },
-  { from: "#818CF8", to: "#60A5FA", fg: "#0B0E17" },
+  { bg: "#0F6B63", fg: "#FFFFFF" },
+  { bg: "#3F3F46", fg: "#FFFFFF" },
+  { bg: "#15803D", fg: "#FFFFFF" },
+  { bg: "#B45309", fg: "#FFFFFF" },
+  { bg: "#B91C1C", fg: "#FFFFFF" },
+  { bg: "#0369A1", fg: "#FFFFFF" },
 ];
 
 export function getAvatarTone(name: string) {
@@ -39,9 +39,9 @@ export const Avatar: React.FC<{
   return (
     <span
       aria-hidden="true"
-      className={`${sizes[size]} rounded-full inline-flex items-center justify-center font-bold shrink-0 select-none ring-1 ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] ${className}`}
+      className={`${sizes[size]} rounded-full inline-flex items-center justify-center font-bold shrink-0 select-none ring-1 ring-black/10 dark:ring-white/15 ${className}`}
       style={{
-        backgroundImage: `linear-gradient(135deg, ${tone.from}, ${tone.to})`,
+        backgroundColor: tone.bg,
         color: tone.fg,
       }}
     >

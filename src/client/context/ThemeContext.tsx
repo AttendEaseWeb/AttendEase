@@ -22,7 +22,7 @@ function apply(resolved: "light" | "dark") {
   root.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", resolved === "dark" ? "#141826" : "#EEF0FC");
+    meta.setAttribute("content", resolved === "dark" ? "#121215" : "#f4f4f5");
   }
 }
 

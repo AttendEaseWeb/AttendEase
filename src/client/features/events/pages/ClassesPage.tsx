@@ -361,7 +361,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                 layoutId={`${layoutPrefix}-category-pill`}
                 aria-hidden="true"
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_16px_var(--color-primary-glow)]"
+                className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[var(--elevation-1)]"
               />
             )}
             <span className="relative z-10">{option.label}</span>
@@ -552,7 +552,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                   }}
                   className={`press snap-start shrink-0 px-3.5 py-1.5 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     isSelected
-                      ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
+                      ? "accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
                       : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
                   }`}
                 >
@@ -560,7 +560,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                   <span
                     className={`px-1.5 py-0.5 rounded-[var(--radius-pill)] text-[0.75rem] font-bold tabular-nums ${
                       isSelected
-                        ? "bg-white/20 text-[var(--color-on-primary)]"
+                        ? "bg-white/20 dark:bg-black/20 text-[var(--color-on-primary)]"
                         : "bg-[var(--color-surface-3)] text-[var(--color-text-muted)]"
                     }`}
                   >

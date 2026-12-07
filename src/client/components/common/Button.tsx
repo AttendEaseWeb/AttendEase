@@ -31,7 +31,7 @@ export const Button: React.FC<ButtonProps> = ({
   /* Material 3 Expressive Filled / Elevated / Tonal / Outlined / Danger / Text variants */
   const variantStyles = {
     primary:
-      "accent-gradient text-[var(--color-on-primary)] shadow-[0_4px_14px_var(--color-primary-glow)] hover:-translate-y-0.5 hover:brightness-105",
+      "accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-1)] hover:-translate-y-0.5 hover:brightness-105",
     secondary:
       "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shadow-[var(--elevation-1)] hover:bg-[var(--color-surface-3)]",
     tonal:

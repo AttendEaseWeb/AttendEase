@@ -52,7 +52,7 @@ export const AppLoading: React.FC<AppLoadingProps> = ({
               initial={{ scale: 0.9, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }}
-              className="relative w-24 h-24 mb-8 flex items-center justify-center rounded-[var(--radius-xl)] accent-gradient text-[var(--color-on-primary)] shadow-[0_16px_40px_var(--color-primary-glow)]"
+              className="relative w-24 h-24 mb-8 flex items-center justify-center rounded-[var(--radius-xl)] accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-2)]"
             >
               <div className="absolute inset-[2px] rounded-[calc(var(--radius-xl)-2px)] bg-[var(--color-surface)] flex items-center justify-center">
                 {isOffline ? (

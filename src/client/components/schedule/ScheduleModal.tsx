@@ -115,7 +115,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     layoutId="schedule-day-pill"
                     aria-hidden="true"
                     transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[0_6px_16px_var(--color-primary-glow)]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--radius-pill)] accent-gradient shadow-[var(--elevation-1)]"
                   />
                 )}
                 <span className="relative z-10">{DAYS_OF_WEEK[day]}</span>

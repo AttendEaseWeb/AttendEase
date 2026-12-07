@@ -464,7 +464,7 @@ export const SectionDetailModal: React.FC<SectionDetailModalProps> = ({
               onClick={() => setSelectedSubject("ALL")}
               className={`press px-4 py-2 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold flex items-center gap-1.5 transition-[transform,opacity] whitespace-nowrap cursor-pointer ${
                 selectedSubject === "ALL"
-                  ? "accent-gradient text-[var(--color-on-primary)] shadow-[0_6px_16px_var(--color-primary-glow)]"
+                  ? "accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
                   : "glass text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)]"
               }`}
             >
