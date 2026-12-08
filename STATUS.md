@@ -21,8 +21,9 @@ an LRN login returns a signed HMAC session without a password (documented
 - `src/server/services/auth.service.ts` `AuthService.login`:
   - `if (req.lrn) { getUserByStudentId; role === "STUDENT"; return createToken(user) }` (no secret)
   - staff: `if (!req.password) throw new HttpError(401, "Password is required");`
-  - `if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");`
-  - `const { data, error } = await supabase.auth.signInWithPassword({ email, password: req.password });`
+  - `if (!supabaseAuth) throw new HttpError(503, "Supabase Auth unavailable");`
+  - `const { data, error } = await supabaseAuth.auth.signInWithPassword({ email, password: req.password });`
+  - password sign-in uses a **separate client** (`supabaseAuth`); signing in on the data client attached that user's session to the service-role client and made every admin write fail with `permission denied for table users` (reads still passed via the admin RLS policy).
   - `if (error || !data?.session) throw new HttpError(401, "Invalid credentials");`
   - returns `data.session.access_token || createToken(user)`; `createToken` HMAC-SHA256, `expiresAt`, `issuedAt`, role from stored user (`src/server/services/auth.service.ts` `createToken`/`verifyToken`, `timingSafeEqual`, rejects legacy unsigned base64).
 - `src/server/routes/auth.routes.ts` `authRouter.post("/login", ...)`.
