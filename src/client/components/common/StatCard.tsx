@@ -153,7 +153,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
       <div className="relative mt-2.5 flex items-end justify-between gap-3">
         <div className="min-w-0 flex items-baseline flex-wrap gap-2">
-          <span className="text-gradient tabular-nums text-[1.5rem] sm:text-[1.75rem] leading-tight font-bold tracking-tight">
+          <span className="font-display text-gradient tabular-nums text-[1.5rem] sm:text-[1.75rem] leading-tight font-extrabold tracking-tight">
             {animatedValue}
           </span>
           {trend && (

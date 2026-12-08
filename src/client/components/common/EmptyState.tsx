@@ -14,9 +14,9 @@ export const EmptyState: React.FC<{ title: string; description?: string; action?
     >
       <Inbox className="w-5 h-5" aria-hidden="true" />
     </div>
-    <h3 className="text-[0.9375rem] font-bold text-[var(--color-on-surface)]">{title}</h3>
+    <h3 className="font-display text-[0.9375rem] font-bold text-[var(--color-on-surface)]">{title}</h3>
     {description && (
-      <p className="mt-1 text-[0.8125rem] leading-4 text-[var(--color-text-muted)] max-w-sm">
+      <p className="mt-1 italic font-normal text-[0.8125rem] leading-4 text-[var(--color-text-muted)] max-w-sm">
         {description}
       </p>
     )}

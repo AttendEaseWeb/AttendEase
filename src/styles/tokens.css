@@ -111,8 +111,10 @@
   --color-role-admin-tint: var(--color-danger-tint);
   --color-role-admin-border: var(--color-danger-border);
 
-  /* Typography */
-  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Typography (Plus Jakarta Sans display + DM Sans body + JetBrains Mono data) */
+  --font-family: "DM Sans Variable", "DM Sans", "AttendEase Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "AttendEase Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --type-display: 2rem;
   --type-title: 1.5rem;
   --type-subtitle: 1.25rem;

@@ -27,7 +27,7 @@ export const PageHeader: React.FC<{
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h1
-          className="origin-left text-[1.5rem] leading-8 font-bold tracking-tight text-gradient break-words transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
+          className="origin-left font-display text-[1.5rem] leading-8 font-extrabold tracking-tight text-gradient break-words transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
           style={{
             transform: isCollapsed ? "scale(0.84) translate3d(0, -2px, 0)" : "scale(1) translate3d(0, 0, 0)",
             opacity: isCollapsed ? 0.55 : 1,
@@ -37,7 +37,7 @@ export const PageHeader: React.FC<{
         </h1>
         {description && (
           <p
-            className={`text-[0.875rem] leading-5 text-[var(--color-text-muted)] truncate mt-0.5 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+            className={`text-[0.875rem] leading-5 font-normal text-[var(--color-text-muted)] truncate mt-0.5 transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
               isCollapsed ? "opacity-0 -translate-y-1" : "opacity-100 translate-y-0"
             }`}
           >

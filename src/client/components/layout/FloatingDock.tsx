@@ -79,7 +79,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                   }}
                   transition={{ duration: transitionDuration, ease: DOCK_EASE }}
                   aria-hidden={!showLabel}
-                  className="overflow-hidden whitespace-nowrap text-[0.9375rem] leading-none font-semibold"
+                  className="overflow-hidden whitespace-nowrap font-display text-[0.9375rem] leading-none font-semibold tracking-[-0.01em]"
                 >
                   {item.label}
                 </motion.span>

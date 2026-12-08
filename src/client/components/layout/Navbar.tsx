@@ -59,8 +59,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
     <div className="flex items-center gap-3 pb-3 relative">
       <Avatar name={user?.name || "U"} size="lg" singleInitial />
       <div className="min-w-0 flex-1">
-        <div className="font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">{user?.name}</div>
-        <div className="text-[0.8125rem] text-[var(--color-text-muted)] truncate">{user?.email}</div>
+        <div className="font-display font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">{user?.name}</div>
+        <div className="text-[0.8125rem] font-normal text-[var(--color-text-muted)] truncate">{user?.email}</div>
         <div className="mt-1.5">
           <Badge variant={roleVariant} size="sm" className="capitalize">
             {user?.role?.toLowerCase()}
@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
   const studentIdRow = user?.studentId && (
     <div className="flex items-center justify-between text-[0.875rem] px-3 min-h-11">
       <span className="text-[var(--color-text-muted)]">Student ID</span>
-      <span className="font-semibold text-[var(--color-on-surface)] tabular-nums">{user.studentId}</span>
+      <span className="font-mono font-semibold text-[var(--color-on-surface)] tabular-nums">{user.studentId}</span>
     </div>
   );
 
@@ -145,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <span
-              className={`font-bold text-[1.0625rem] tracking-tight text-[var(--color-on-surface)] truncate transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+              className={`font-display font-extrabold text-[1.0625rem] tracking-tight text-[var(--color-on-surface)] truncate transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
                 isCollapsed ? "opacity-0 -translate-y-1 sm:opacity-100 sm:translate-y-0" : "opacity-100 translate-y-0"
               }`}
             >
@@ -156,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
           {/* Collapsed compact screen title on scroll (mobile/compact view) */}
           <span
             aria-hidden={!isCollapsed}
-            className={`sm:hidden pointer-events-none absolute left-1/2 -translate-x-1/2 font-bold text-[0.9375rem] tracking-tight text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
+            className={`sm:hidden pointer-events-none absolute left-1/2 -translate-x-1/2 font-display font-bold text-[0.9375rem] tracking-tight text-[var(--color-on-surface)] transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
               isCollapsed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
             }`}
           >
