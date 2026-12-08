@@ -36,7 +36,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
     <nav
       aria-label="Main navigation"
       data-compact={isCompact ? "true" : "false"}
-      className="fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] inset-x-4 z-30 pointer-events-none flex justify-center"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+28px)] inset-x-4 z-30 pointer-events-none flex justify-center"
     >
       <div className="pointer-events-auto w-fit max-w-full bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] rounded-[var(--radius-pill)] p-1.5">
         <div className="flex items-center gap-1.5">
