@@ -13,6 +13,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { Button } from "../../../components/common/Button";
 import { formatDateTime } from "../../../../shared/utils/date";
 import { UserCheck, Search, WifiOff, SlidersHorizontal } from "lucide-react";
+import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
 
 interface AttendanceTableProps {
   records: AttendanceRecord[];
@@ -210,9 +211,11 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                           </span>
                         )}
                       </span>
-                      <span className="text-label-small text-[var(--color-text-muted)] truncate block">
-                        {record.studentEmail}
-                      </span>
+                      {!isPlaceholderStudentEmail(record.studentEmail) && (
+                        <span className="text-label-small text-[var(--color-text-muted)] truncate block">
+                          {record.studentEmail}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <StatusChip status={record.status} />

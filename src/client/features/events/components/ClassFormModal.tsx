@@ -23,6 +23,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { AddUserModal } from "../../users/components/AddUserModal";
+import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
 
 interface ClassFormModalProps {
   isOpen: boolean;
@@ -621,8 +622,9 @@ export const ClassFormModal: React.FC<ClassFormModalProps> = ({
                           {student.name}
                         </div>
                         <div className="text-body-small text-[var(--color-text-muted)] truncate">
-                          {student.email}{" "}
-                          {student.studentId && `• ${student.studentId}`}
+                          {isPlaceholderStudentEmail(student.email)
+                            ? `LRN: ${student.studentId ?? "—"}`
+                            : `${student.email}${student.studentId ? ` • ${student.studentId}` : ""}`}
                         </div>
                       </div>
                     </div>
