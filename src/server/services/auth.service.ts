@@ -7,7 +7,7 @@ import {
 } from "../../shared/types/auth";
 import { dbStore } from "../db/store";
 import { HttpError } from "../middleware/errorHandler";
-import { supabase } from "../db/supabase";
+import { supabase, supabaseAuth } from "../db/supabase";
 
 export interface AuthUser {
   id: string;
@@ -95,9 +95,9 @@ export class AuthService {
 
     // Staff (admin/instructor) keep Supabase password verification.
     if (!req.password) throw new HttpError(401, "Password is required");
-    if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
+    if (!supabaseAuth) throw new HttpError(503, "Supabase Auth unavailable");
     const email = user.email;
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password: req.password });
+    const { data, error } = await supabaseAuth.auth.signInWithPassword({ email, password: req.password });
     if (error || !data?.session) {
       throw new HttpError(401, "Invalid credentials"); // Supabase Auth rejects bad password
     }
