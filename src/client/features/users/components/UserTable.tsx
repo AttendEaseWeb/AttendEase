@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useNotification } from "../../../context/NotificationContext";
+import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
 
 interface UserTableProps {
   users: User[];
@@ -59,7 +60,7 @@ export const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleDeleteUser = async (u: User) => {
-    if (!window.confirm(`Delete account "${u.name}" (${u.email})?`)) return;
+    if (!window.confirm(`Delete account "${u.name}" (${u.studentId || u.email})?`)) return;
     try {
       const res = await offlineCapableFetch(`/api/users/${u.id}`, {
         method: "DELETE",
@@ -77,7 +78,8 @@ export const UserTable: React.FC<UserTableProps> = ({
     return users.filter((u) => {
       const matchesSearch =
         u.name.toLowerCase().includes(query) ||
-        u.email.toLowerCase().includes(query) ||
+        u.studentId?.toLowerCase().includes(query) ||
+        (!isPlaceholderStudentEmail(u.email) && u.email.toLowerCase().includes(query)) ||
         (u.parentPhone && u.parentPhone.toLowerCase().includes(query)) ||
         (u.parentEmail && u.parentEmail.toLowerCase().includes(query));
       const matchesRole = roleFilter === "ALL" || u.role === roleFilter;
@@ -108,7 +110,7 @@ export const UserTable: React.FC<UserTableProps> = ({
             ref={searchInputRef}
             type="text"
             aria-label="Search users"
-            placeholder="Search by name, email, phone..."
+            placeholder="Search by name, LRN, phone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full glass-input !rounded-[var(--radius-pill)] !min-h-12 pl-10 pr-4 py-2 text-body-medium"
@@ -179,7 +181,9 @@ export const UserTable: React.FC<UserTableProps> = ({
               ? `Parent: ${u.parentEmail}${u.parentPhone ? ` · ${u.parentPhone}` : ""}`
               : u.parentPhone
                 ? `Parent: ${u.parentPhone}`
-                : u.email;
+                : u.studentId
+                  ? `LRN: ${u.studentId}`
+                  : u.email;
 
             return (
               <div
@@ -281,7 +285,9 @@ export const UserTable: React.FC<UserTableProps> = ({
                   )}
                 </div>
                 <div className="text-body-small text-[var(--color-text-muted)] truncate mt-1">
-                  {detailUser.email}
+                  {isPlaceholderStudentEmail(detailUser.email)
+                    ? `LRN: ${detailUser.studentId ?? "—"}`
+                    : detailUser.email}
                 </div>
               </div>
             </div>

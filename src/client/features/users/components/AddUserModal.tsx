@@ -11,8 +11,6 @@ import {
   User as UserIcon,
   IdCard,
   GraduationCap,
-  Mail,
-  Lock,
 } from "lucide-react";
 
 interface AddUserModalProps {
@@ -36,8 +34,6 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
   const { showToast } = useNotification();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [parentPhone, setParentPhone] = useState("");
   const [parentEmail, setParentEmail] = useState("");
   const [studentId, setStudentId] = useState("");
@@ -52,8 +48,6 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setName("");
-      setEmail("");
-      setPassword("");
       setParentPhone("");
       setParentEmail("");
       setStudentId("");
@@ -90,8 +84,6 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          email: email.trim(),
-          password,
           parentPhone: parentPhone.trim() || undefined,
           parentEmail: parentEmail.trim() || undefined,
           role: defaultRole,
@@ -176,57 +168,6 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
 
           <div className="space-y-1.5">
             <label
-              htmlFor="add-user-email"
-              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
-            >
-              <Mail
-                className="w-4 h-4 text-[var(--color-primary)]"
-                aria-hidden="true"
-              />
-              Student Email
-            </label>
-            <input
-              id="add-user-email"
-              type="email"
-              required
-              autoComplete="off"
-              placeholder="student@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full glass-input px-4 py-2.5 text-body-medium"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="add-user-password"
-              className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
-            >
-              <Lock
-                className="w-4 h-4 text-[var(--color-primary)]"
-                aria-hidden="true"
-              />
-              Temporary Password
-            </label>
-            <input
-              id="add-user-password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete="new-password"
-              placeholder="At least 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full glass-input px-4 py-2.5 text-body-medium"
-            />
-            <p className="text-[0.75rem] text-[var(--color-text-muted)] ml-1">
-              Share this with the student — they sign in with their LRN and this
-              password.
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
               htmlFor="add-user-phone"
               className="text-label-medium font-semibold text-[var(--color-on-surface)] flex items-center gap-1.5 ml-1"
             >
@@ -284,6 +225,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({
             <input
               id="add-user-lrn"
               type="text"
+              required
               placeholder="Student ID"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}

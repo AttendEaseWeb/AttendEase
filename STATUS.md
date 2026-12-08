@@ -13,11 +13,14 @@ manual `vite` + `esbuild`; full build deferred to Render/CI (see `MANUAL_TEST.md
 
 **partial**
 
-`POST /api/auth/login` verifies a real password server-side with Supabase Auth.
-No self-attested password, no local-fallback auth.
+`POST /api/auth/login` verifies a real password server-side with Supabase Auth for
+admins and instructors. Student accounts are passwordless by product decision:
+an LRN login returns a signed HMAC session without a password (documented
+`shortcut:` in `auth.service.ts`).
 
 - `src/server/services/auth.service.ts` `AuthService.login`:
-  - `if (!req.password) throw new HttpError(401, "Password is required");`
+  - `if (req.lrn) { getUserByStudentId; role === "STUDENT"; return createToken(user) }` (no secret)
+  - staff: `if (!req.password) throw new HttpError(401, "Password is required");`
   - `if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");`
   - `const { data, error } = await supabase.auth.signInWithPassword({ email, password: req.password });`
   - `if (error || !data?.session) throw new HttpError(401, "Invalid credentials");`
@@ -29,7 +32,7 @@ No self-attested password, no local-fallback auth.
 - `scripts/verify-supabase.ts` `signInWithPassword` + `applied_ops` read-back + `excuse-photos` upload/read-back (service key bool only, never prints secrets); `scripts/seed-demo-users.ts`.
 
 **Closed (was partial):**
-- `POST /api/users` admin-only + `supabase.auth.admin.createUser`; `REGISTRATION_SECRET` removed.
+- `POST /api/users` admin-only. Students are created with name + LRN only (placeholder `@students.attendease.local` email, no Supabase Auth user); admin/instructor creation still uses `supabase.auth.admin.createUser` with email + password. `REGISTRATION_SECRET` removed.
 - `SUPABASE_ANON_KEY` server fallback removed; production requires `SUPABASE_SERVICE_ROLE_KEY`.
 - `render.yaml` `VITE_ENABLE_DEMO_LOGINS=false`, `VITE_ENABLE_FAKE_LOGIN_FALLBACK=false`; no `REGISTRATION_SECRET`; adds `SUPABASE_SERVICE_ROLE_KEY`. Demo API users real seeded; fake UI-only no server access. `AUTH_ENFORCE=false` ignored in production.
 **Still partial:** no whole-suite demo-flags-off test; remote re-apply on Render.
@@ -102,7 +105,7 @@ No `CREATE POLICY` anywhere in `supabase/migrations/`.
 | Route | Auth | Role/ownership |
 |---|---|---|
 | GET `/api/health` | public | none |
-| POST `/api/auth/login` | public | server `signInWithPassword` |
+| POST `/api/auth/login` | public | students: LRN → HMAC; staff: `signInWithPassword` |
 | POST `/api/auth/register` | public | **STUDENT only**; no instructor/admin self-reg; `supabase.auth.admin.createUser` |
 | GET `/api/users` | requireAuth | **ADMIN** |
 | POST `/api/users` | requireAuth | **ADMIN**; `supabase.auth.admin.createUser`; no `REGISTRATION_SECRET` |

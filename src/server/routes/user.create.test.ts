@@ -28,34 +28,54 @@ function post(app: Parameters<typeof request>[0], token: string, body: Record<st
     .send(body);
 }
 
-test("POST /api/users rejects incomplete admin creation payloads", async () => {
+test("admin creates a student with only a name and LRN (no email/password)", async () => {
   const app = await setup();
   const token = createToken(admin);
-  const base = { name: "New Student", email: "new.student@x", password: "password123" };
 
-  assert.equal((await post(app, token, { email: base.email, password: base.password })).status, 400);
-  assert.equal((await post(app, token, { name: base.name, password: base.password })).status, 400);
-  assert.equal((await post(app, token, { name: base.name, email: base.email })).status, 400);
-  assert.equal(
-    (await post(app, token, { ...base, password: "12345" })).status,
-    400,
-  );
-  assert.equal(
-    (await post(app, token, { ...base, role: "SUPERUSER" })).status,
-    400,
-  );
+  const res = await post(app, token, { name: "Jane Student", studentId: "LRN-999" });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.role, "STUDENT");
+  assert.equal(res.body.studentId, "LRN-999");
+  assert.equal(res.body.email, "lrn-999@students.attendease.local");
 
-  const duplicate = await post(app, token, { ...base, email: "TAKEN@x" });
-  assert.equal(duplicate.status, 409);
-  assert.match(String(duplicate.body.error?.message), /already exists/i);
+  const dup = await post(app, token, { name: "Other", studentId: "LRN-999" });
+  assert.equal(dup.status, 409);
+  assert.match(String(dup.body.error?.message ?? dup.body.error), /Student ID already exists/i);
+
+  const generated = await post(app, token, { name: "No LRN" });
+  assert.equal(generated.status, 201);
+  assert.match(generated.body.studentId, /^STU-\d{6}$/);
 });
 
-test("POST /api/users is admin-only", async () => {
+test("staff accounts still require email and password", async () => {
   const app = await setup();
-  const out = await post(app, createToken(instructor), {
-    name: "New Student",
-    email: "new.student@x",
+  const token = createToken(admin);
+
+  assert.equal((await post(app, token, { name: "Teacher", role: "INSTRUCTOR" })).status, 400);
+  assert.equal(
+    (await post(app, token, { name: "Teacher", role: "INSTRUCTOR", email: "t@x" })).status,
+    400,
+  );
+  assert.equal(
+    (await post(app, token, { name: "Teacher", role: "INSTRUCTOR", email: "t@x", password: "12345" })).status,
+    400,
+  );
+  const duplicate = await post(app, token, {
+    name: "Teacher",
+    role: "INSTRUCTOR",
+    email: "TAKEN@x",
     password: "password123",
   });
-  assert.equal(out.status, 403);
+  assert.equal(duplicate.status, 409);
+});
+
+test("POST /api/users rejects bad roles and non-admin callers", async () => {
+  const app = await setup();
+  const token = createToken(admin);
+
+  assert.equal((await post(app, token, { name: "X", role: "SUPERUSER" })).status, 400);
+  assert.equal((await post(app, token, { name: "X" })).status, 201);
+
+  const forbidden = await post(app, createToken(instructor), { name: "X", studentId: "LRN-2" });
+  assert.equal(forbidden.status, 403);
 });

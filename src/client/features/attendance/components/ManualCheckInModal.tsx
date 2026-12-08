@@ -5,6 +5,7 @@ import { Input } from "../../../components/common/Input";
 import { Button } from "../../../components/common/Button";
 import { useNotification } from "../../../context/NotificationContext";
 import { AttendanceStatus } from "../../../../shared/types/attendance";
+import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
 
 interface ManualCheckInModalProps {
   isOpen: boolean;
@@ -128,7 +129,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
           >
             {users.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name} ({u.email})
+                {u.name} ({isPlaceholderStudentEmail(u.email) ? u.studentId ?? "student" : u.email})
               </option>
             ))}
           </select>

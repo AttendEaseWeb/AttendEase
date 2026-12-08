@@ -79,23 +79,21 @@ export function verifyToken(token: string): AuthUser | null {
 
 export class AuthService {
   static async login(req: LoginRequest): Promise<AuthResponse> {
-    let user;
-
+    // shortcut: students sign in with their LRN only (no secret); add OTP or a
+    // password step before student attendance data needs stronger protection.
     if (req.lrn) {
-      user = await dbStore.getUserByStudentId(req.lrn);
-      if (!user) {
+      const student = await dbStore.getUserByStudentId(req.lrn.trim());
+      if (!student || student.role !== "STUDENT") {
         throw new HttpError(401, "Invalid LRN or student not found");
       }
-    } else if (req.email) {
-      user = await dbStore.getUserByEmail(req.email);
-      if (!user) {
-        throw new HttpError(401, "Invalid email or user not found");
-      }
-    } else {
-      throw new HttpError(400, "Email or LRN is required");
+      return { user: student, token: createToken(student) };
     }
 
-    // Real password verification via Supabase Auth. No self-attested password.
+    if (!req.email) throw new HttpError(400, "Email or LRN is required");
+    const user = await dbStore.getUserByEmail(req.email);
+    if (!user) throw new HttpError(401, "Invalid email or user not found");
+
+    // Staff (admin/instructor) keep Supabase password verification.
     if (!req.password) throw new HttpError(401, "Password is required");
     if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
     const email = user.email;
