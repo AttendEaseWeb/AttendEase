@@ -40,21 +40,29 @@ userRouter.post("/", requireAdmin, async (req, res, next) => {
     const { name, email, parentPhone, parentEmail, role, studentId, avatarUrl, gender, password } = req.body;
     if (!name || !name.trim()) return res.status(400).json({ error: "Full Name is required" });
     if (!email || !email.trim()) return res.status(400).json({ error: "Email is required" });
+    if (!password || typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({ error: "Password of at least 6 characters is required" });
+    }
     if (role && !ROLES.includes(role)) return res.status(400).json({ error: "Invalid user role" });
-    if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
 
     const effectiveEmail = email.trim().toLowerCase();
+    const existing = await dbStore.getUserByEmail(effectiveEmail);
+    if (existing) throw new HttpError(409, "User with this email already exists");
+    if (!supabase) throw new HttpError(503, "Supabase Auth unavailable");
     const effectiveRole: UserRole = role || "STUDENT";
     const cleanStudentId = studentId ? studentId.trim() : `STU-${Math.floor(100000 + Math.random() * 900000)}`;
 
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
       email: effectiveEmail,
-      password: typeof password === "string" && password ? password : undefined,
+      password,
       email_confirm: true,
       app_metadata: { role: effectiveRole },
       user_metadata: { name: name.trim(), role: effectiveRole },
     });
-    if (authError || !authData?.user) throw new HttpError(503, authError?.message || "Supabase Auth user creation failed");
+    if (authError || !authData?.user) {
+      const duplicate = /already/i.test(authError?.message || "");
+      throw new HttpError(duplicate ? 409 : 503, authError?.message || "Supabase Auth user creation failed");
+    }
 
     const newUser: User = {
       id: authData.user.id,
