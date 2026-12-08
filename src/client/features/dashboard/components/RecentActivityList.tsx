@@ -36,7 +36,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
       className="surface-card rounded-[var(--radius-lg)] divide-fade overflow-hidden"
     >
       {records.length === 0 ? (
-        <div className="p-8 text-center text-[var(--color-text-muted)] text-body-small">
+        <div className="p-8 text-center italic text-[var(--color-text-muted)] text-body-small">
           No recent attendance activity recorded yet.
         </div>
       ) : (
@@ -57,7 +57,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
                 <Avatar name={record.studentName} size="md" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-label-large text-[var(--color-on-surface)] truncate">
+                    <span className="font-display font-bold text-label-large text-[var(--color-on-surface)] truncate">
                       {record.studentName}
                     </span>
                     <Badge variant={isJHS ? "success" : "primary"}>
@@ -65,7 +65,7 @@ export const RecentActivityList: React.FC<RecentActivityListProps> = ({
                     </Badge>
                   </div>
                   <p className="text-body-small text-[var(--color-text-muted)] mt-0.5 truncate tabular-nums">
-                    {section} ({record.subject || code}) • {formatDateTime(record.checkInTime)}
+                    <strong className="font-semibold text-[var(--color-on-surface-variant)]">{section}</strong> ({record.subject || code}) • {formatDateTime(record.checkInTime)}
                   </p>
                 </div>
               </div>

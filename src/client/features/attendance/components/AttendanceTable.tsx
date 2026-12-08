@@ -162,7 +162,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
 
       {/* Glass Card Rows (Responsive across 360px-desktop, zero horizontal scroll) */}
       {filtered.length === 0 ? (
-        <div className="glass-card rounded-[var(--radius-lg)] p-8 text-center text-[var(--color-text-muted)] text-body-medium">
+        <div className="glass-card rounded-[var(--radius-lg)] p-8 text-center italic text-[var(--color-text-muted)] text-body-medium">
           No attendance records found matching filters.
         </div>
       ) : (
@@ -195,7 +195,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                   <div className="flex items-center gap-3 min-w-0">
                     <Avatar name={record.studentName} size="md" />
                     <div className="space-y-0.5 min-w-0">
-                      <span className="font-bold text-[var(--color-on-surface)] flex items-center gap-2 text-label-large">
+                      <span className="font-display font-bold text-[var(--color-on-surface)] flex items-center gap-2 text-label-large">
                         <span className="truncate">{record.studentName}</span>
                         {(record as any)._isOfflineSync && (
                           <span
@@ -249,7 +249,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                     <span className="text-[var(--color-text-subtle)] block mb-1">
                       Check-in Time
                     </span>
-                    <span className="font-medium text-[var(--color-on-surface)] tabular-nums block truncate">
+                    <span className="font-mono text-[0.78rem] font-medium text-[var(--color-on-surface)] tabular-nums block truncate">
                       {formatDateTime(record.checkInTime)}
                     </span>
                   </div>

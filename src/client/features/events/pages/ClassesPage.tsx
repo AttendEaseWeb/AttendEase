@@ -455,7 +455,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
           <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
         </div>
       ) : classes.length === 0 ? (
-        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No sections yet</p>
+        <p className="italic text-[0.875rem] text-[var(--color-text-muted)]">No sections yet</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <StatCard
@@ -637,7 +637,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                   className="w-full min-h-12 px-1 flex items-center justify-between gap-3 text-left disabled:cursor-default cursor-pointer"
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
+                    <span className="font-display font-bold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
                       {group.title}
                     </span>
                     <span className="text-[0.8125rem] text-[var(--color-text-muted)] shrink-0 tabular-nums">
@@ -692,11 +692,11 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
                                 onClick={() => handleViewSection(cls)}
                                 className="min-w-0 min-h-11 flex-1 text-left cursor-pointer"
                               >
-                                <span className="block font-semibold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
+                                <span className="block font-display font-semibold text-[0.9375rem] text-[var(--color-on-surface)] truncate">
                                   {cls.sectionName}
                                 </span>
                                 <span className="block text-[0.8125rem] text-[var(--color-text-muted)] truncate mt-0.5 tabular-nums">
-                                  {subjects || "No subjects"} · {cls.enrolledStudentIds?.length || 0} students
+                                  {subjects ? subjects : <span className="italic">No subjects</span>} · {cls.enrolledStudentIds?.length || 0} students
                                 </span>
                               </button>
                               <ChevronRight className="w-4 h-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />

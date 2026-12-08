@@ -47,54 +47,72 @@ html, body, #root {
 }
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "AttendEase Sans", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", "AttendEase Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "AttendEase Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
   /* Six-step type scale: 13 / 14 / 16 / 20 / 24 / 32 */
   .text-display-large,
   .text-display-medium,
   .text-display-small {
+    font-family: var(--font-display);
     font-size: var(--type-display);
     line-height: 1.15;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
   .text-headline-large,
   .text-headline-medium,
   .text-headline-small {
+    font-family: var(--font-display);
     font-size: var(--type-title);
     line-height: 1.2;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .text-title-large {
+    font-family: var(--font-display);
     font-size: var(--type-title);
     line-height: 1.25;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   .text-title-medium {
+    font-family: var(--font-display);
     font-size: var(--type-subtitle);
     line-height: 1.3;
     font-weight: 600;
+    letter-spacing: -0.01em;
   }
   .text-title-small {
+    font-family: var(--font-display);
     font-size: var(--type-body);
     line-height: 1.4;
     font-weight: 600;
   }
   .text-body-large {
     font-size: var(--type-body);
-    line-height: 1.5;
+    line-height: 1.55;
+    font-weight: 400;
   }
   .text-body-medium {
     font-size: var(--type-label);
     line-height: 1.5;
+    font-weight: 400;
   }
   .text-body-small {
     font-size: var(--type-caption);
     line-height: 1.45;
+    font-weight: 400;
   }
   .text-label-large {
     font-size: var(--type-label);
@@ -106,7 +124,7 @@ html, body, #root {
     font-size: var(--type-caption);
     line-height: 1.35;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
   }
 
   .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -246,6 +264,16 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  letter-spacing: 0.005em;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
 
 /* Opaque fallback when backdrop-filter is unsupported */

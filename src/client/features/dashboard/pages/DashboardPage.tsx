@@ -115,7 +115,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       <motion.section variants={dashSection} className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1
-            className="origin-left text-[1.5rem] leading-8 font-bold tracking-tight text-gradient truncate transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
+            className="origin-left font-display text-[1.5rem] leading-8 font-extrabold tracking-tight text-gradient truncate transform-gpu transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)]"
             style={{
               transform: isCollapsed ? "scale(0.84) translate3d(0, -2px, 0)" : "scale(1) translate3d(0, 0, 0)",
               opacity: isCollapsed ? 0.55 : 1,
@@ -206,7 +206,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
 
       {/* Student quick stats (using StatCard with diagonal wash, no thick left border) */}
       {user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalAbsent].some(Boolean) && (
-        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
+        <p className="italic text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
       )}
       {user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalAbsent].some(Boolean) && (
         <div className="grid grid-cols-2 gap-3">
@@ -280,12 +280,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
                 <div className="flex items-start gap-3 min-w-0">
                   <Avatar name={excuse.studentName} size="md" />
                   <div className="min-w-0">
-                    <h4 className="font-bold text-[var(--color-on-surface)] truncate">{excuse.studentName}</h4>
+                    <h4 className="font-display font-bold text-[var(--color-on-surface)] truncate">{excuse.studentName}</h4>
                     <p className="text-body-small text-[var(--color-text-muted)] flex items-center gap-1.5 mt-0.5 tabular-nums">
                       <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{excuse.className} · {excuse.dateOfAbsence}</span>
                     </p>
-                    <p className="text-body-small mt-1 text-[var(--color-on-surface)]">Reason: {excuse.reason}</p>
+                    <p className="text-body-small mt-1 text-[var(--color-on-surface)]">
+                      <span className="font-semibold text-[var(--color-text-muted)]">Reason:</span>{" "}
+                      <span className="italic">&ldquo;{excuse.reason}&rdquo;</span>
+                    </p>
                     {excuse.evidenceDataUrl && (
                       <Badge variant="info" className="mt-2">Evidence attached</Badge>
                     )}

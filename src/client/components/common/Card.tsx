@@ -39,8 +39,8 @@ export const Card: React.FC<CardProps> = ({
         <div className="mb-4 pb-3.5 relative">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
-              {title && <h2 className="text-title-large text-[var(--color-on-surface)]">{title}</h2>}
-              {subtitle && <p className="text-body-medium text-[var(--color-text-muted)] mt-0.5">{subtitle}</p>}
+              {title && <h2 className="text-title-large font-display font-bold text-[var(--color-on-surface)]">{title}</h2>}
+              {subtitle && <p className="text-body-medium font-normal text-[var(--color-text-muted)] mt-0.5">{subtitle}</p>}
             </div>
             {action && <div className="shrink-0">{action}</div>}
           </div>

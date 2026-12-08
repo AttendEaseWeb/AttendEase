@@ -172,7 +172,7 @@ export const UserTable: React.FC<UserTableProps> = ({
       {/* Inset Grouped Card Rows (Responsive across 360px-desktop, iOS Settings style) */}
       <div className="glass-card rounded-[var(--radius-lg)] divide-fade overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-body-small text-[var(--color-text-muted)]">
+          <div className="p-8 text-center italic text-body-small text-[var(--color-text-muted)]">
             No users found.
           </div>
         ) : (
@@ -199,7 +199,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                   <Avatar name={u.name} size="md" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[var(--color-on-surface)] truncate">
+                      <span className="font-display font-bold text-[var(--color-on-surface)] truncate">
                         {u.name}
                       </span>
                       {u.gender === "MALE" && (

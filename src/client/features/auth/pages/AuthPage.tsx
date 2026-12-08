@@ -134,7 +134,7 @@ export const AuthPage: React.FC = () => {
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>AttendEase Portal</span>
           </div>
-          <h1 className="text-display-small font-bold tracking-tight text-gradient mt-2">
+          <h1 className="text-display-small font-display font-extrabold tracking-tight text-gradient mt-2">
             Sign In to Your Account
           </h1>
           <p className="text-body-medium text-[var(--color-text-muted)] max-w-xs mx-auto leading-relaxed">
@@ -291,7 +291,7 @@ export const AuthPage: React.FC = () => {
                   icon={<UserIcon className="w-4 h-4 text-[var(--color-text-muted)]" />}
                   required
                 />
-                <p className="text-body-small text-[var(--color-text-muted)] px-1">
+                <p className="italic text-body-small text-[var(--color-text-muted)] px-1">
                   Ask your teacher for your LRN. No password needed.
                 </p>
               </motion.div>
@@ -314,7 +314,8 @@ export const AuthPage: React.FC = () => {
         </form>
 
         <p className="text-body-small text-center text-[var(--color-text-muted)]">
-          AttendEase &copy; 2026. Secure attendance management system.
+          <strong className="font-semibold text-[var(--color-on-surface-variant)]">AttendEase &copy; 2026.</strong>{" "}
+          <span className="italic">Secure attendance management system.</span>
         </p>
       </motion.div>
     </main>
