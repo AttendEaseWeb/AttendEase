@@ -44,7 +44,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:bottom-5 inset-x-0 lg:inset-x-auto lg:right-5 z-[110] flex flex-col gap-2 max-w-md w-full mx-auto lg:mx-0 px-4 transform-gpu pointer-events-none [&>*]:pointer-events-auto"
+        className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-5 inset-x-0 lg:inset-x-auto lg:right-5 z-[110] flex flex-col gap-2 max-w-md w-full mx-auto lg:mx-0 px-4 transform-gpu pointer-events-none [&>*]:pointer-events-auto"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
