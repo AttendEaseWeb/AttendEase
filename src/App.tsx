@@ -18,6 +18,7 @@ import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { AuthProvider, useAuth } from "./client/context/AuthContext";
 import { ThemeProvider } from "./client/context/ThemeContext";
 import { NotificationProvider } from "./client/context/NotificationContext";
+import { NavDockProvider, useNavDock } from "./client/context/NavDockContext";
 import {
  ScheduleProvider,
  useSchedule,
@@ -33,12 +34,38 @@ import { ScheduleNotice } from "./client/components/schedule/ScheduleNotice";
 import { ScheduleModal } from "./client/components/schedule/ScheduleModal";
 
 
+const VALID_TABS = new Set(["dashboard", "events", "attendance", "users"]);
+
+function readInitialTab(): string {
+  if (typeof window === "undefined") return "dashboard";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const candidate =
+      params.get("tab") || window.location.hash.replace(/^#/, "");
+    if (candidate && VALID_TABS.has(candidate)) {
+      return candidate;
+    }
+  } catch {
+    // Ignore invalid URL state
+  }
+  return "dashboard";
+}
+
 function MainLayout() {
  const { isAuthenticated, user } = useAuth();
  const { isScheduleModalOpen, setIsScheduleModalOpen } = useSchedule();
- const [activeTab, setActiveTab] = useState("dashboard");
+ const { isCollapsed, isKeyboardOpen, expand } = useNavDock();
+ const [activeTab, setActiveTab] = useState(readInitialTab);
  const effectiveTab =
  activeTab === "users" && user?.role !== "ADMIN" ? "dashboard" : activeTab;
+
+ const navigateFromTab = (tab: string) => {
+   if (tab !== effectiveTab && isCollapsed) {
+     expand();
+   }
+   setActiveTab(tab);
+ };
+
  useEffect(() => {
  const el = document.getElementById("main-scroll-container");
  if (el) el.scrollTo(0, 0);
@@ -100,7 +127,13 @@ function MainLayout() {
       >
         <main
           tabIndex={0}
-          className="px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none"
+          className={`px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none transition-[padding-bottom] duration-[250ms] ease-out motion-reduce:transition-none ${
+            isKeyboardOpen
+              ? "pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+              : isCollapsed
+                ? "pb-[calc(6rem+env(safe-area-inset-bottom))]"
+                : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]"
+          }`}
         >
           <SyncBanner />
           <ScheduleNotice />
@@ -121,7 +154,7 @@ function MainLayout() {
                 }
               >
                 {effectiveTab === "dashboard" && (
-                  <DashboardPage onNavigateToTab={(tab) => setActiveTab(tab)} />
+                  <DashboardPage onNavigateToTab={navigateFromTab} />
                 )}
                 {effectiveTab === "events" && <ClassesPage />}
                 {effectiveTab === "attendance" && <AttendancePage />}
@@ -135,7 +168,7 @@ function MainLayout() {
  isOpen={isScheduleModalOpen}
  onClose={() => setIsScheduleModalOpen(false)}
  />
- <FloatingDock activeTab={effectiveTab} setActiveTab={setActiveTab} />
+ <FloatingDock activeTab={effectiveTab} setActiveTab={navigateFromTab} />
  </div>
  );
 }
@@ -201,7 +234,9 @@ export default function App() {
  <AuthProvider>
  <NotificationProvider>
  <ScheduleProvider>
+ <NavDockProvider>
  <MainLayout />
+ </NavDockProvider>
  </ScheduleProvider>
  </NotificationProvider>
  </AuthProvider>
