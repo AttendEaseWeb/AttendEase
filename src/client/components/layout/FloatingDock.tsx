@@ -11,7 +11,6 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavDock } from "../../context/NavDockContext";
 import { useScrollDirection } from "../../hooks/useScrollCollapsed";
 import {
-  ChevronDown,
   ClipboardCheck,
   LayoutDashboard,
   Menu,
@@ -22,6 +21,7 @@ import { triggerHaptic } from "../../utils/haptics";
 import {
   COLLAPSED_CIRCLE_SIZE_PX,
   DRAG_CLICK_CANCEL_PX,
+  EXPANDED_BAR_HEIGHT_PX,
   dampDragOffset,
   evaluateSwipeCollapse,
   isPointInBottomSystemZone,
@@ -239,6 +239,9 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             x: dockX + (isDragging ? dragOffset.x : 0),
             y: isDragging ? dragOffset.y : 0,
             width: isCollapsed ? COLLAPSED_CIRCLE_SIZE_PX : "auto",
+            height: isCollapsed
+              ? COLLAPSED_CIRCLE_SIZE_PX
+              : EXPANDED_BAR_HEIGHT_PX,
           }}
           transition={morphTransition}
           style={{
@@ -246,7 +249,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             backdropFilter: "var(--glass-blur)",
             WebkitBackdropFilter: "var(--glass-blur)",
           }}
-          className={`relative h-[54px] max-w-full overflow-hidden bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] rounded-[var(--radius-pill)] flex items-center justify-center ${
+          className={`relative max-w-full overflow-hidden bg-[var(--color-surface-card)] border border-[var(--color-outline)] shadow-[var(--elevation-3)] rounded-[var(--radius-pill)] flex items-center justify-center ${
             isKeyboardOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
@@ -277,11 +280,18 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                 key="dock-expanded-nav"
                 aria-label="Main navigation"
                 data-compact={isCompact ? "true" : "false"}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    triggerHaptic(20);
+                    collapseToLast({ moveFocus: true });
+                  }
+                }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={fadeTransition}
-                className="p-1 flex items-center gap-0 sm:gap-1"
+                className="p-1.5 flex items-center gap-1 sm:gap-1.5"
               >
                 {navItems.map((item) => {
                   const isActive = activeTab === item.id;
@@ -299,8 +309,8 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                         triggerHaptic(30);
                         setActiveTab(item.id);
                       }}
-                      className={`press relative z-10 shrink-0 h-[44px] min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[var(--radius-pill)] cursor-pointer transition-[padding,background-color,color,border-color] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
-                        showLabel ? "px-2.5 sm:px-5" : "px-2 sm:px-3"
+                      className={`press relative z-10 shrink-0 h-12 min-h-[48px] min-w-[48px] flex items-center justify-center rounded-[var(--radius-pill)] cursor-pointer transition-[padding,background-color,color,border-color] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                        showLabel ? "px-4 sm:px-5" : "px-3 sm:px-3.5"
                       } ${
                         isActive
                           ? "bg-[var(--color-primary-container)] border border-[var(--color-accent-border)] text-[var(--color-on-primary-container)] font-semibold"
@@ -310,7 +320,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                       aria-label={item.label}
                     >
                       <Icon
-                        className="w-[21px] h-[21px] shrink-0"
+                        className="w-[22px] h-[22px] shrink-0"
                         strokeWidth={isActive ? 2.3 : 1.9}
                         aria-hidden="true"
                       />
@@ -320,40 +330,20 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                         animate={{
                           width: showLabel ? "auto" : 0,
                           opacity: showLabel ? 1 : 0,
-                          marginLeft: showLabel ? 6 : 0,
+                          marginLeft: showLabel ? 9 : 0,
                         }}
                         transition={{
                           duration: prefersReducedMotion ? 0.01 : 0.22,
                           ease: MORPH_EASE,
                         }}
                         aria-hidden={!showLabel}
-                        className="overflow-hidden whitespace-nowrap font-display text-[0.8125rem] sm:text-[0.9375rem] leading-none font-semibold tracking-[-0.01em]"
+                        className="overflow-hidden whitespace-nowrap font-display text-[0.9375rem] leading-none font-semibold tracking-[-0.01em]"
                       >
                         {item.label}
                       </motion.span>
                     </button>
                   );
                 })}
-
-                <span
-                  aria-hidden="true"
-                  className="w-px h-5 bg-[var(--color-outline-variant)] mx-0.5 shrink-0"
-                />
-
-                <button
-                  type="button"
-                  tabIndex={isKeyboardOpen ? -1 : 0}
-                  onClick={() => {
-                    triggerHaptic(20);
-                    collapseToLast({ moveFocus: true });
-                  }}
-                  aria-label="Collapse menu"
-                  aria-expanded={true}
-                  title="Collapse menu"
-                  className="press shrink-0 w-[44px] h-[44px] min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-[var(--color-text-muted)] hover:text-[var(--color-on-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-                >
-                  <ChevronDown className="w-[18px] h-[18px]" aria-hidden="true" />
-                </button>
               </motion.nav>
             )}
           </AnimatePresence>

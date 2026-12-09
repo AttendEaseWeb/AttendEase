@@ -17,6 +17,7 @@ export const DIAGONAL_AMBIGUITY_MAX_RATIO = Math.tan(Math.PI / 6); // tan(30deg)
 export const DRAG_CLICK_CANCEL_PX = 6;
 export const BOTTOM_SYSTEM_ZONE_PX = 16;
 export const COLLAPSED_CIRCLE_SIZE_PX = 54;
+export const EXPANDED_BAR_HEIGHT_PX = 62;
 
 const VALID_NAV_DOCK_STATES: ReadonlySet<string> = new Set<NavDockState>([
   "expanded",

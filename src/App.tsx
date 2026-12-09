@@ -132,7 +132,7 @@ function MainLayout() {
               ? "pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
               : isCollapsed
                 ? "pb-[calc(6rem+env(safe-area-inset-bottom))]"
-                : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]"
+                : "pb-[calc(8rem+env(safe-area-inset-bottom))]"
           }`}
         >
           <SyncBanner />
