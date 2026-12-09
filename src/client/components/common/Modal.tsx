@@ -139,7 +139,7 @@ export const Modal: React.FC<ModalProps> = ({
             onDragEnd={(_, info) => {
               if (info.offset.y > 110 || info.velocity.y > 700) onClose();
             }}
-            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90vh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
+            className={`relative w-full ${maxWidthClasses[maxWidth]} max-h-[90dvh] flex flex-col glass-strong rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float)] p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-hidden z-10 transform-gpu outline-none`}
           >
             <div
               className="sm:hidden mb-2 shrink-0 py-1.5 -mt-2 touch-none cursor-grab active:cursor-grabbing"
