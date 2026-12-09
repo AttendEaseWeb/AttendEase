@@ -4,19 +4,20 @@ import { getSyncState, subscribeSyncState, type SyncState, retryFailed } from ".
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { MenuSheet } from "./MenuSheet";
 
-const phaseMeta = (state: SyncState) =>
-  ({
+const phaseMeta = (state: SyncState, isOnline: boolean) => {
+  const effectivePhase = !isOnline && state.phase !== "failed" ? "saved-on-device" : state.phase;
+  return ({
     "saved-on-device": {
       icon: CloudOff,
-      label: "Saved on this device",
-      short: "Saved",
+      label: isOnline ? "Pending sync on this device" : "Offline · Saved on device",
+      short: isOnline ? "Pending" : "Offline",
       tone: "var(--color-status-late)",
       tint: "var(--color-warning-tint)",
       border: "var(--color-warning-border)",
     },
     syncing: {
       icon: RefreshCw,
-      label: "Syncing",
+      label: "Syncing changes",
       short: "Syncing",
       tone: "var(--color-primary)",
       tint: "var(--color-accent-tint)",
@@ -38,16 +39,21 @@ const phaseMeta = (state: SyncState) =>
       tint: "var(--color-danger-tint)",
       border: "var(--color-danger-border)",
     },
-  })[state.phase];
+  })[effectivePhase];
+};
 
 /** Top-bar sync icon. Opens a bottom sheet on mobile or glass popover on desktop. */
 export const SyncStatus: React.FC = () => {
+  const isOnline = useOnlineStatus();
   const [state, setState] = useState<SyncState>(getSyncState());
   const [isOpen, setIsOpen] = useState(false);
   useEffect(() => subscribeSyncState(setState), []);
 
-  const meta = phaseMeta(state);
+  const pendingCount = state.pendingCount ?? 0;
+  const meta = phaseMeta(state, isOnline);
   const Icon = meta.icon;
+  const showAction =
+    (state.phase === "failed" || (isOnline && pendingCount > 0)) && state.phase !== "syncing";
 
   const details = (
     <>
@@ -61,20 +67,28 @@ export const SyncStatus: React.FC = () => {
         <div className="min-w-0">
           <div className="font-bold text-[1rem] text-[var(--color-on-surface)]">{meta.label}</div>
           <div className="text-[0.8125rem] text-[var(--color-text-muted)] tabular-nums">
-            {state.lastSyncedAt ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}` : "No sync yet"}
+            {pendingCount > 0
+              ? `${pendingCount} ${pendingCount === 1 ? "change" : "changes"} queued for sync`
+              : state.lastSyncedAt
+                ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}`
+                : isOnline
+                  ? "All caught up"
+                  : "Viewing cached data"}
           </div>
         </div>
       </div>
       <p className="mt-3 text-[0.8125rem] text-[var(--color-text-muted)]">
-        Attendance changes are kept on this device and sent when a connection is available.
+        {state.lastError
+          ? state.lastError
+          : "Cached data stays available offline, and any changes made offline automatically sync when reconnected."}
       </p>
-      {state.phase === "failed" && (
+      {showAction && (
         <button
           type="button"
           onClick={() => void retryFailed()}
-          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold shadow-[var(--elevation-1)] press"
+          className="mt-3 w-full min-h-12 rounded-[var(--radius-md)] accent-gradient text-[var(--color-on-primary)] font-semibold shadow-[var(--elevation-1)] press cursor-pointer"
         >
-          Retry sync
+          {state.phase === "failed" ? "Retry sync" : "Sync now"}
         </button>
       )}
     </>
@@ -93,7 +107,14 @@ export const SyncStatus: React.FC = () => {
       >
         <Icon className={`w-5 h-5 ${state.phase === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
         <span className="hidden md:inline text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>
-        {state.phase === "failed" && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--color-status-absent)]" aria-hidden="true" />}
+        {(state.phase === "failed" || pendingCount > 0) && (
+          <span
+            className={`absolute top-2 right-2 w-2 h-2 rounded-full ${
+              state.phase === "failed" ? "bg-[var(--color-status-absent)]" : "bg-[var(--color-status-late)]"
+            }`}
+            aria-hidden="true"
+          />
+        )}
       </button>
 
       {/* Desktop popover */}
@@ -118,32 +139,57 @@ export const SyncStatus: React.FC = () => {
   );
 };
 
-/** Slim translucent pill banner, shown only when offline or when sync failed. */
+/** Slim translucent pill banner, shown only when offline, syncing pending edits, or when sync failed. */
 export const SyncBanner: React.FC = () => {
   const isOnline = useOnlineStatus();
   const [state, setState] = useState<SyncState>(getSyncState());
   useEffect(() => subscribeSyncState(setState), []);
 
   const failed = state.phase === "failed";
-  if (isOnline && !failed) return null;
+  const pendingCount = state.pendingCount ?? 0;
+  const syncing = isOnline && state.phase === "syncing";
 
-  const Icon = failed ? AlertCircle : CloudOff;
+  if (isOnline && !failed && !syncing && pendingCount === 0) return null;
+
+  const Icon = failed ? AlertCircle : syncing ? RefreshCw : CloudOff;
+  const message = failed
+    ? `Sync failed (${pendingCount || state.failed} pending). Saved on device.`
+    : syncing
+      ? `Syncing ${pendingCount > 0 ? `${pendingCount} ` : ""}offline ${pendingCount === 1 ? "change" : "changes"}…`
+      : isOnline && pendingCount > 0
+        ? `${pendingCount} ${pendingCount === 1 ? "change" : "changes"} saved on device, ready to sync.`
+        : pendingCount > 0
+          ? `Offline · ${pendingCount} ${pendingCount === 1 ? "change" : "changes"} saved on device.`
+          : "Offline · Viewing cached content.";
+
   return (
     <div
       role="status"
       aria-live="polite"
       className="min-h-8 flex items-center gap-2 rounded-[var(--radius-pill)] border px-3.5 py-1 text-[0.8125rem] font-semibold glass"
       style={{
-        backgroundColor: failed ? "var(--color-danger-tint)" : "var(--color-warning-tint)",
-        borderColor: failed ? "var(--color-danger-border)" : "var(--color-warning-border)",
-        color: failed ? "var(--color-status-absent)" : "var(--color-status-late)",
+        backgroundColor: failed
+          ? "var(--color-danger-tint)"
+          : syncing
+            ? "var(--color-accent-tint)"
+            : "var(--color-warning-tint)",
+        borderColor: failed
+          ? "var(--color-danger-border)"
+          : syncing
+            ? "var(--color-accent-border)"
+            : "var(--color-warning-border)",
+        color: failed
+          ? "var(--color-status-absent)"
+          : syncing
+            ? "var(--color-primary)"
+            : "var(--color-status-late)",
       }}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span className="truncate">{failed ? "Sync failed. Changes saved on device." : "Offline. Changes saved on device."}</span>
-      {failed && (
-        <button type="button" onClick={() => void retryFailed()} className="ml-auto underline shrink-0 min-h-0">
-          Retry
+      <Icon className={`w-3.5 h-3.5 shrink-0 ${syncing ? "animate-spin" : ""}`} aria-hidden="true" />
+      <span className="truncate">{message}</span>
+      {(failed || (isOnline && pendingCount > 0 && !syncing)) && (
+        <button type="button" onClick={() => void retryFailed()} className="ml-auto underline shrink-0 min-h-0 cursor-pointer">
+          {failed ? "Retry" : "Sync now"}
         </button>
       )}
     </div>

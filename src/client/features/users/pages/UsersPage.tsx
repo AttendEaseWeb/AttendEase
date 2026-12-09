@@ -40,6 +40,9 @@ export const UsersPage: React.FC = () => {
 
   useEffect(() => {
     void fetchUsers();
+    const handleRefresh = () => void fetchUsers();
+    window.addEventListener("attendease:synced", handleRefresh);
+    return () => window.removeEventListener("attendease:synced", handleRefresh);
   }, [fetchUsers]);
 
   const viewStatus = resolveCollectionViewState({

@@ -167,6 +167,13 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
 
   useEffect(() => {
     void fetchData();
+    const handleRefresh = () => void fetchData();
+    window.addEventListener("attendease:synced", handleRefresh);
+    window.addEventListener("attendance-updated", handleRefresh);
+    return () => {
+      window.removeEventListener("attendease:synced", handleRefresh);
+      window.removeEventListener("attendance-updated", handleRefresh);
+    };
   }, []);
 
   const fetchData = async () => {

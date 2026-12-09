@@ -71,6 +71,21 @@ function MainLayout() {
  if (el) el.scrollTo(0, 0);
  else window.scrollTo(0, 0);
  }, [effectiveTab]);
+
+ useEffect(() => {
+   if (!isAuthenticated || (typeof navigator !== "undefined" && !navigator.onLine)) {
+     return;
+   }
+   const timer = window.setTimeout(() => {
+     void import("./client/features/dashboard/pages/DashboardPage");
+     void import("./client/features/events/pages/ClassesPage");
+     void import("./client/features/attendance/pages/AttendancePage");
+     if (user?.role === "ADMIN") {
+       void import("./client/features/users/pages/UsersPage");
+     }
+   }, 600);
+   return () => window.clearTimeout(timer);
+ }, [isAuthenticated, user?.role]);
  useEffect(() => {
  // @ts-ignore
  const oneSignalAppId = import.meta.env.VITE_ONESIGNAL_APP_ID;
@@ -198,32 +213,41 @@ export default function App() {
  }
 
  let isMounted = true;
-
+ let retryTimer: number | undefined;
  let retryDelay = 3000;
+
  const checkServer = async () => {
- try {
- const res = await fetch(`/api/health?t=${Date.now()}`);
- if (res.ok && isMounted) {
- setIsServerAwake(true);
- } else if (isMounted) {
- retryDelay = Math.min(retryDelay * 1.5, 30000);
- setTimeout(checkServer, retryDelay);
- }
- } catch (err) {
- if (isMounted) {
- if (!navigator.onLine) {
- setIsOffline(true);
- } else {
- retryDelay = Math.min(retryDelay * 1.5, 30000);
- setTimeout(checkServer, retryDelay);
- }
- }
- }
+   const controller = new AbortController();
+   const timeoutId = window.setTimeout(() => controller.abort(), 3500);
+   try {
+     const res = await fetch(`/api/health?t=${Date.now()}`, { signal: controller.signal });
+     if (res.ok && isMounted) {
+       setIsServerAwake(true);
+     } else if (isMounted) {
+       if (localStorage.getItem("attendease_token")) {
+         setIsOffline(true);
+       }
+       retryDelay = Math.min(retryDelay * 1.5, 30000);
+       retryTimer = window.setTimeout(checkServer, retryDelay);
+     }
+   } catch {
+     if (isMounted) {
+       if (!navigator.onLine || localStorage.getItem("attendease_token")) {
+         setIsOffline(true);
+       } else {
+         retryDelay = Math.min(retryDelay * 1.5, 30000);
+         retryTimer = window.setTimeout(checkServer, retryDelay);
+       }
+     }
+   } finally {
+     window.clearTimeout(timeoutId);
+   }
  };
- checkServer();
+ void checkServer();
 
  return () => {
- isMounted = false;
+   isMounted = false;
+   if (retryTimer !== undefined) window.clearTimeout(retryTimer);
  };
  }, [isOffline]);
 

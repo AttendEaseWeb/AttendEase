@@ -363,7 +363,16 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
       );
 
       await Promise.all(promises);
-      showToast(`Attendance saved for ${students.length} students!`, "success");
+      window.dispatchEvent(new CustomEvent("attendance-updated"));
+      const offlineSaved =
+        sessionRes.headers.get("X-Offline-Queued") === "true" ||
+        (typeof navigator !== "undefined" && !navigator.onLine);
+      showToast(
+        offlineSaved
+          ? `Saved attendance for ${students.length} students on device. Will sync when online.`
+          : `Attendance saved for ${students.length} students!`,
+        offlineSaved ? "info" : "success",
+      );
       onSuccess();
     } catch (err) {
       console.error(err);

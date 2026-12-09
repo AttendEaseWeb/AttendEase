@@ -1,7 +1,7 @@
 let authToken = null;
 let localFirst = false;
 
-const CACHE_NAME = "attendease-cache-v12";
+const CACHE_NAME = "attendease-cache-v13";
 const API_CACHE_NAME = "attendease-api-cache-v1";
 const CORE_ASSETS = [
   "/",
@@ -24,8 +24,9 @@ self.addEventListener("install", (event) => {
       try {
         const response = await fetch("/", { cache: "no-store" });
         if (response.ok) {
+          await cache.put("/", response.clone());
           const html = await response.text();
-          const assetUrls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
+          const assetUrls = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"']+)["']/g)]
             .map((match) => match[1])
             .filter((url, index, urls) => urls.indexOf(url) === index);
 
@@ -120,12 +121,17 @@ self.addEventListener("fetch", (event) => {
           if (response.ok && url.origin === self.location.origin) {
             const cache = await caches.open(CACHE_NAME);
             cache.put(request, response.clone());
+            if (url.pathname === "/") {
+              cache.put("/", response.clone());
+            }
           }
           return response;
         } catch (error) {
           const cache = await caches.open(CACHE_NAME);
           return (
             (await cache.match(request)) ||
+            (await cache.match(request, { ignoreSearch: true })) ||
+            (await cache.match("/")) ||
             (await cache.match("/index.html")) ||
             new Response("Offline", { status: 503 })
           );
@@ -158,13 +164,19 @@ self.addEventListener("fetch", (event) => {
 
 function openSyncDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("AttendEaseOfflineDB", 1);
+    const request = indexedDB.open("AttendEaseOfflineDB", 2);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
       if (!db.objectStoreNames.contains("sync-queue")) {
         db.createObjectStore("sync-queue", { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains("read-cache")) {
+        db.createObjectStore("read-cache", { keyPath: "key" });
+      }
+      if (!db.objectStoreNames.contains("sync-meta")) {
+        db.createObjectStore("sync-meta", { keyPath: "key" });
       }
     };
   });
@@ -233,7 +245,16 @@ async function processSyncQueue() {
 
 self.addEventListener("sync", (event) => {
   if (event.tag === "sync-data") {
-    event.waitUntil(processSyncQueue());
+    event.waitUntil(
+      (async () => {
+        const windowClients = await self.clients.matchAll({ type: "window" });
+        if (windowClients.length > 0) {
+          windowClients.forEach((client) => client.postMessage({ type: "SW_SYNC_REQUEST" }));
+          return;
+        }
+        await processSyncQueue();
+      })(),
+    );
   }
 });
 
@@ -244,6 +265,9 @@ self.addEventListener("message", (event) => {
   }
   if (event.data?.type === "SET_AUTH_TOKEN") {
     authToken = event.data.token || null;
+    if (!authToken) {
+      event.waitUntil(caches.delete(API_CACHE_NAME));
+    }
     return;
   }
   if (event.data?.type === "TRIGGER_SYNC") {

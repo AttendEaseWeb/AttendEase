@@ -1,6 +1,6 @@
 import { AttendanceRecord } from "../../shared/types/attendance";
 import { UserRole } from "../../shared/types/auth";
-import { offlineCapableFetch } from "./sync";
+import { offlineCapableFetch, serveCachedOfflineRead } from "./sync";
 
 export type AsyncViewStatus =
   | "loading"
@@ -196,6 +196,13 @@ export async function fetchJsonWithTimeout<T>(
     return (await res.json()) as T;
   } catch (err) {
     if (timedOut) {
+      const method = (fetchOptions.method || "GET").toUpperCase();
+      if (method === "GET") {
+        const cached = await serveCachedOfflineRead(url).catch(() => null);
+        if (cached && cached.ok) {
+          return (await cached.json()) as T;
+        }
+      }
       throw new Error("Request timed out after 8 seconds. Check your connection and retry.");
     }
     throw err;

@@ -51,7 +51,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
   const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchDashboardData();
+    void fetchDashboardData();
+    const handleRefresh = () => void fetchDashboardData();
+    window.addEventListener("attendease:synced", handleRefresh);
+    window.addEventListener("attendance-updated", handleRefresh);
+    return () => {
+      window.removeEventListener("attendease:synced", handleRefresh);
+      window.removeEventListener("attendance-updated", handleRefresh);
+    };
   }, [user]);
 
   const handleStatus = async (id: string, status: "APPROVED" | "REJECTED") => {

@@ -1,4 +1,4 @@
-import { offlineCapableFetch } from "../utils/sync";
+import { initializeOfflineSyncState, offlineCapableFetch } from "../utils/sync";
 import { wipeLocalFirstOnLogout } from "../localfirst/sync";
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -60,7 +60,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token: token || null });
     }
-  }, [token]);
+    if (token && user?.id) {
+      void initializeOfflineSyncState();
+    }
+  }, [token, user?.id]);
 
   const login = useCallback(async (req: LoginRequest) => {
     try {

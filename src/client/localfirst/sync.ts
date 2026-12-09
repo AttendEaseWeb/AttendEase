@@ -1,4 +1,6 @@
 import { LocalFirstRepository } from "./repository";
+import { clearOfflineReadCacheAndMeta } from "../utils/offlineCache";
+import { closeOfflineDB, openOfflineDB, SYNC_QUEUE_STORE } from "../utils/offlineDb";
 import type { LocalFirstOp } from "./types";
 
 export type SyncPhase = "saved-on-device" | "syncing" | "synced" | "failed";
@@ -7,12 +9,27 @@ export interface SyncState {
   phase: SyncPhase;
   lastSyncedAt?: string;
   failed: number;
+  pendingCount?: number;
+  lastError?: string;
 }
 
 const repo = new LocalFirstRepository();
 export const localFirstRepository = repo;
 let listeners = new Set<(s: SyncState) => void>();
-let current: SyncState = { phase: "saved-on-device", failed: 0 };
+let current: SyncState = { phase: "saved-on-device", failed: 0, pendingCount: 0 };
+let fallbackSyncHandler: ((includeFailed: boolean) => Promise<SyncState>) | null = null;
+
+export function registerFallbackSyncHandler(
+  handler: (includeFailed: boolean) => Promise<SyncState>,
+): void {
+  fallbackSyncHandler = handler;
+}
+
+export function updateExternalSyncState(patch: Partial<SyncState>): SyncState {
+  current = { ...current, ...patch };
+  for (const fn of listeners) fn(current);
+  return current;
+}
 
 export function getSyncState(): SyncState {
   return current;
@@ -42,10 +59,13 @@ export async function syncLocalFirst(): Promise<SyncState> {
   }
   const ops = (await repo.listOutbox()).filter((o) => o.status !== "syncing");
   if (ops.length === 0) {
-    emit({ phase: "synced", failed: 0 });
+    emit({ phase: "synced", failed: 0, pendingCount: 0, lastError: undefined });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("attendease:synced"));
+    }
     return current;
   }
-  emit({ phase: "syncing" });
+  emit({ phase: "syncing", pendingCount: ops.length, lastError: undefined });
   await Promise.all(ops.map((o) => repo.markStatus(o.opId, "syncing")));
   try {
     const res = await fetch("/api/sync/v2", {
@@ -63,13 +83,28 @@ export async function syncLocalFirst(): Promise<SyncState> {
         await repo.markStatus(op.opId, "failed", r?.reason ?? `sync failed (${res.status})`); // failed retained + retryable
       }
     }
-    const failed = (await repo.listOutbox()).filter((o) => o.status === "failed").length;
+    const remaining = await repo.listOutbox();
+    const failed = remaining.filter((o) => o.status === "failed").length;
     const lastSyncedAt = new Date().toISOString();
     await repo.setLastSyncedAt(lastSyncedAt);
-    emit({ phase: failed ? "failed" : "synced", lastSyncedAt, failed });
+    emit({
+      phase: failed ? "failed" : "synced",
+      lastSyncedAt,
+      failed,
+      pendingCount: remaining.length,
+    });
+    if (!failed && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("attendease:synced"));
+      window.dispatchEvent(new CustomEvent("attendance-updated"));
+    }
   } catch (error) {
     for (const op of ops) await repo.markStatus(op.opId, "failed", error instanceof Error ? error.message : "sync failed");
-    emit({ phase: "failed", failed: ops.length });
+    emit({
+      phase: "failed",
+      failed: ops.length,
+      pendingCount: ops.length,
+      lastError: error instanceof Error ? error.message : "sync failed",
+    });
   }
   return current;
 }
@@ -112,6 +147,9 @@ export async function pullLocalFirst(): Promise<unknown> {
 }
 
 export async function retryFailed(): Promise<SyncState> {
+  if (fallbackSyncHandler && typeof import.meta !== "undefined" && (import.meta as { env?: Record<string, string> }).env?.VITE_LOCAL_FIRST !== "true") {
+    return fallbackSyncHandler(true);
+  }
   const failed = (await repo.listOutbox()).filter((o) => o.status === "failed");
   await Promise.all(failed.map((o) => repo.retry(o.opId)));
   return syncLocalFirst();
@@ -131,7 +169,7 @@ export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | 
     status: "saved-on-device",
   };
   await repo.enqueue(full);
-  emit({ phase: "saved-on-device" });
+  emit({ phase: "saved-on-device", pendingCount: (await repo.listOutbox()).length });
   return syncLocalFirst();
 }
 
@@ -146,8 +184,32 @@ export async function importLegacyOutboxOnce(): Promise<number> {
 
 export async function wipeLocalFirstOnLogout(): Promise<void> {
   await repo.wipe();
-  // also clear legacy offline queue on logout; no credentials/PII retained
+  await clearOfflineReadCacheAndMeta().catch(() => {});
+  // also clear legacy offline queue and SW API cache on logout; no credentials/PII retained
   if (typeof indexedDB !== "undefined") {
-    indexedDB.deleteDatabase("AttendEaseOfflineDB");
+    try {
+      const db = await openOfflineDB();
+      if (db.objectStoreNames.contains(SYNC_QUEUE_STORE)) {
+        await new Promise<void>((resolve) => {
+          const tx = db.transaction(SYNC_QUEUE_STORE, "readwrite");
+          const req = tx.objectStore(SYNC_QUEUE_STORE).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        });
+      }
+    } catch {
+      // Ignore cleanup error
+    }
+    closeOfflineDB();
+    await new Promise<void>((resolve) => {
+      const req = indexedDB.deleteDatabase("AttendEaseOfflineDB");
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
+      req.onblocked = () => resolve();
+    });
   }
+  if (typeof caches !== "undefined") {
+    void caches.delete("attendease-api-cache-v1").catch(() => {});
+  }
+  emit({ phase: "saved-on-device", failed: 0, pendingCount: 0, lastSyncedAt: undefined, lastError: undefined });
 }

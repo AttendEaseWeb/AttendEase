@@ -66,7 +66,11 @@ export const AttendancePage: React.FC = () => {
     void fetchRecords();
     const handleUpdate = () => void fetchRecords();
     window.addEventListener("attendance-updated", handleUpdate);
-    return () => window.removeEventListener("attendance-updated", handleUpdate);
+    window.addEventListener("attendease:synced", handleUpdate);
+    return () => {
+      window.removeEventListener("attendance-updated", handleUpdate);
+      window.removeEventListener("attendease:synced", handleUpdate);
+    };
   }, [fetchRecords]);
 
   const handleExportExcel = async () => {
