@@ -1,11 +1,26 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+// Emit /precache-manifest.json listing every built JS/CSS asset (incl. lazy
+// route chunks) so the service worker can precache all tabs at install.
+function precacheManifestPlugin(): Plugin {
+  return {
+    name: 'attendease-precache-manifest',
+    generateBundle(_options, bundle) {
+      const assets = Object.values(bundle)
+        .map((entry) => `/${entry.fileName}`)
+        .filter((fileName) => /\.(js|css)$/.test(fileName))
+        .sort();
+      this.emitFile({ type: 'asset', fileName: 'precache-manifest.json', source: JSON.stringify({ assets }) });
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), precacheManifestPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

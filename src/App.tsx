@@ -1,5 +1,6 @@
 import { AppLoading } from "./client/components/common/AppLoading";
 import { ConnectivityToasts, SyncBanner } from "./client/components/common/SyncStatus";
+import { LazyRouteBoundary } from "./client/components/common/LazyRouteBoundary";
 /**
  * ------------------------------------------------------------------
  * ATTENDEASE MAIN USER INTERFACE (APP COMPONENT)
@@ -147,6 +148,7 @@ function MainLayout() {
               transition={{ duration: 0.28, ease: [0.2, 0, 0, 1] }}
               className="space-y-6"
             >
+              <LazyRouteBoundary key={effectiveTab}>
               <Suspense
                 fallback={
                   <div className="flex w-full h-48 items-center justify-center">
@@ -161,6 +163,7 @@ function MainLayout() {
                 {effectiveTab === "attendance" && <AttendancePage />}
                 {effectiveTab === "users" && user?.role === "ADMIN" && <UsersPage />}
               </Suspense>
+              </LazyRouteBoundary>
             </motion.div>
           </AnimatePresence>
         </main>

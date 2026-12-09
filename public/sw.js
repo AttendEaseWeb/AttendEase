@@ -44,6 +44,28 @@ self.addEventListener("install", (event) => {
         console.warn("[Service Worker] Could not inspect the app shell:", error);
       }
 
+      // Precache every built chunk (incl. lazy tabs) from the build manifest,
+      // best-effort per asset so one failure doesn't abort the install.
+      try {
+        const manifestResponse = await fetch("/precache-manifest.json", { cache: "no-store" });
+        if (manifestResponse.ok) {
+          const manifest = await manifestResponse.json();
+          const assets = Array.isArray(manifest.assets) ? manifest.assets.filter((u) => typeof u === "string") : [];
+          await Promise.all(
+            assets.map(async (url) => {
+              try {
+                const assetResponse = await fetch(url, { cache: "no-cache" });
+                if (assetResponse.ok) await cache.put(url, assetResponse);
+              } catch (error) {
+                console.warn("[Service Worker] Failed to precache manifest asset:", url, error);
+              }
+            }),
+          );
+        }
+      } catch (error) {
+        console.warn("[Service Worker] Could not read precache manifest:", error);
+      }
+
       await self.skipWaiting();
     })(),
   );

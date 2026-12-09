@@ -12,6 +12,7 @@ test("service worker: app shell only; no PII API cache; local-first disables API
   assert.ok(/if \(localFirst\) return;/.test(src), "localFirst no legacy SW sync");
   // when caching API at all, only non-PII classes/sessions
   assert.ok(/\^\\\/api\\\/\(classes\|sessions\)/.test(src) || /api\\\/\(classes\|sessions\)/.test(src), "only classes/sessions API cache");
+  assert.ok(/precache-manifest\.json/.test(src), "install reads build precache manifest");
   // no PII API cached
   for (const pii of ["/api/users", "/api/attendance", "/api/excuses", "/api/sync", "/api/auth"]) {
     const cacheLines = src.split("\n").filter((l) => l.includes("cache.put") || l.includes("caches.open(API_CACHE_NAME"));

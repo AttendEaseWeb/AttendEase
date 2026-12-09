@@ -50,13 +50,18 @@ async function queueIds(): Promise<string[]> {
 function loadSw(fetchImpl: (url: string, init?: any) => Promise<any>, cacheKeys: string[] = []) {
   const handlers: Record<string, (ev: any) => void> = {};
   const deleted: string[] = [];
+  const putUrls: string[] = [];
   const sandbox: Record<string, unknown> = {
     console,
     URL, Response, Request, Headers, Promise, JSON, Map, Set, Error, Date, Math,
     indexedDB: idb,
     fetch: fetchImpl,
     caches: {
-      open: async () => ({ addAll: async () => {}, put: async () => {}, match: async () => undefined }),
+      open: async () => ({
+        addAll: async () => {},
+        put: async (url: string) => { putUrls.push(String(url)); },
+        match: async () => undefined,
+      }),
       keys: async () => cacheKeys,
       delete: async (name: string) => { deleted.push(name); return true; },
       match: async () => undefined,
@@ -75,7 +80,7 @@ function loadSw(fetchImpl: (url: string, init?: any) => Promise<any>, cacheKeys:
   (ctx as any).self = selfObj;
   const src = readFileSync(join(process.cwd(), "public", "sw.js"), "utf8");
   vm.runInContext(src, ctx, { filename: "sw.js" });
-  return { handlers, deleted, ctx };
+  return { handlers, deleted, putUrls, ctx };
 }
 
 function syncEvent(tag = "sync-data") {
@@ -153,4 +158,22 @@ test("SW legacy queue: permanent error marked failed-permanent and excluded from
   handlers.sync(second.ev);
   await second.done();
   assert.equal(calls, 1, "permanent item not auto-replayed");
+});
+
+test("SW install precaches manifest assets incl. lazy chunks (best-effort)", async () => {
+  const { handlers, putUrls } = loadSw(async (url: string) => {
+    if (url.endsWith("/precache-manifest.json")) {
+      return new Response(JSON.stringify({ assets: ["/assets/index-abc.js", "/assets/DashboardPage-def.js"] }), { status: 200 });
+    }
+    if (url === "/" || url.endsWith("/")) {
+      return new Response('<script src="/assets/index-abc.js"></script>', { status: 200 });
+    }
+    return new Response("js", { status: 200 });
+  });
+  await seedQueue([]);
+  let p: Promise<unknown> = Promise.resolve();
+  handlers.install({ waitUntil: (x: Promise<unknown>) => { p = x; } });
+  await p;
+  assert.ok(putUrls.some((u) => u.includes("DashboardPage-def.js")), "lazy chunk precached: " + putUrls.join(","));
+  assert.ok(putUrls.some((u) => u.includes("index-abc.js")), "shell asset precached");
 });
