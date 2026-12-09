@@ -89,7 +89,7 @@ export const SyncStatus: React.FC = () => {
         title={`Sync status: ${meta.label}`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="press relative min-h-11 px-2.5 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+        className="press relative min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-pill)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
       >
         <Icon className={`w-5 h-5 ${state.phase === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
         <span className="hidden md:inline text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>

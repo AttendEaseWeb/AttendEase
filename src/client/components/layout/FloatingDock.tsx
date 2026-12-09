@@ -54,7 +54,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({ activeTab, setActive
                   triggerHaptic(30);
                   setActiveTab(item.id);
                 }}
-                className={`press relative z-10 shrink-0 h-12 flex items-center justify-center rounded-[var(--radius-pill)] cursor-pointer transition-[padding,background-color,color,border-color] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
+                className={`press relative z-10 shrink-0 h-12 min-h-11 min-w-11 flex items-center justify-center rounded-[var(--radius-pill)] cursor-pointer transition-[padding,background-color,color,border-color] duration-[220ms] ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
                   showLabel ? "px-5" : "px-3"
                 } ${
                   isActive

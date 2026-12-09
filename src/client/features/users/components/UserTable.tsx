@@ -5,6 +5,7 @@ import { User } from "../../../../shared/types/auth";
 import { Avatar } from "../../../components/common/Avatar";
 import { Badge } from "../../../components/common/Badge";
 import { Button } from "../../../components/common/Button";
+import { EmptyState } from "../../../components/common/EmptyState";
 import { MenuSheet } from "../../../components/common/MenuSheet";
 import { Modal } from "../../../components/common/Modal";
 import {
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { useNotification } from "../../../context/NotificationContext";
 import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
+import { getNoResultsCopy } from "../../../utils/viewState";
 
 interface UserTableProps {
   users: User[];
@@ -97,6 +99,15 @@ export const UserTable: React.FC<UserTableProps> = ({
         ? "Instructor"
         : "Admin";
 
+  const clearFilters = () => {
+    setSearchTerm("");
+    setRoleFilter("ALL");
+  };
+
+  const noResults = getNoResultsCopy(debouncedSearchTerm, "No matching accounts");
+
+  if (users.length === 0) return null;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -132,9 +143,9 @@ export const UserTable: React.FC<UserTableProps> = ({
         <button
           type="button"
           onClick={() => setIsFilterSheetOpen(true)}
-          aria-label="Open role filter"
+          aria-label="Filters"
           aria-expanded={isFilterSheetOpen}
-          className="sm:hidden press min-h-12 px-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
+          className="sm:hidden press min-h-12 min-w-12 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] text-[0.8125rem] font-semibold"
         >
           <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filter
         </button>
@@ -170,13 +181,26 @@ export const UserTable: React.FC<UserTableProps> = ({
       </MenuSheet>
 
       {/* Inset Grouped Card Rows (Responsive across 360px-desktop, iOS Settings style) */}
-      <div className="glass-card rounded-[var(--radius-lg)] divide-fade overflow-hidden">
-        {filtered.length === 0 ? (
-          <div className="p-8 text-center italic text-body-small text-[var(--color-text-muted)]">
-            No users found.
-          </div>
-        ) : (
-          filtered.map((u, index) => {
+      {filtered.length === 0 ? (
+        <EmptyState
+          variant="no-results"
+          title={noResults.title}
+          description={noResults.description}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="rounded-[var(--radius-pill)]"
+              onClick={clearFilters}
+            >
+              {noResults.actionLabel}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="glass-card rounded-[var(--radius-lg)] divide-fade overflow-hidden">
+          {filtered.map((u, index) => {
             const secondaryLine = u.parentEmail
               ? `Parent: ${u.parentEmail}${u.parentPhone ? ` · ${u.parentPhone}` : ""}`
               : u.parentPhone
@@ -258,9 +282,9 @@ export const UserTable: React.FC<UserTableProps> = ({
                 </button>
               </div>
             );
-          })
-        )}
+          })}
       </div>
+      )}
 
       {/* Account Detail Bottom Sheet / Modal */}
       <Modal

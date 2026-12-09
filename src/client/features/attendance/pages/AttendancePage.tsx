@@ -1,14 +1,18 @@
 import { motion, AnimatePresence } from "motion/react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { usePullToRefresh } from "../../../hooks/usePullToRefresh";
-import { offlineCapableFetch } from "../../../utils/sync";
 import { AttendanceRecord } from "../../../../shared/types/attendance";
 import { AttendanceTable } from "../components/AttendanceTable";
 import { ManualCheckInModal } from "../components/ManualCheckInModal";
 import { Button } from "../../../components/common/Button";
 import { StatCard } from "../../../components/common/StatCard";
+import { EmptyState } from "../../../components/common/EmptyState";
+import { ErrorState } from "../../../components/common/ErrorState";
 import { PageHeader } from "../../../components/layout/PageHeader";
-import { Skeleton } from "../../../components/common/Skeleton";
+import {
+  LedgerRowSkeleton,
+  StatCardSkeleton,
+} from "../../../components/common/Skeleton";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import {
@@ -19,9 +23,16 @@ import {
   CheckCircle2,
   Clock,
   Calendar,
+  ClipboardCheck,
 } from "lucide-react";
 import { ExcuseRequestModal } from "../components/ExcuseRequestModal";
 import { exportToExcel, exportToPDF } from "../../../utils/exportUtils";
+import {
+  computeAttendanceTodayStats,
+  fetchJsonWithTimeout,
+  getEmptyStateCopy,
+  resolveCollectionViewState,
+} from "../../../utils/viewState";
 
 const IOS_EASE = [0.2, 0, 0, 1] as const;
 
@@ -31,30 +42,32 @@ export const AttendancePage: React.FC = () => {
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isExcuseModalOpen, setIsExcuseModalOpen] = useState(false);
 
-  useEffect(() => {
-    fetchRecords();
-    const handleUpdate = () => fetchRecords();
-    window.addEventListener("attendance-updated", handleUpdate);
-    return () => window.removeEventListener("attendance-updated", handleUpdate);
-  }, [user]);
-
-  const fetchRecords = async () => {
+  const fetchRecords = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const studentParam =
         user?.role === "STUDENT" ? `?studentId=${user.id}` : "";
-      const res = await offlineCapableFetch(`/api/attendance${studentParam}`);
-      if (res.ok) {
-        setRecords(await res.json());
-      }
-    } catch {
-      showToast("Error loading attendance logs", "error");
+      const data = await fetchJsonWithTimeout<AttendanceRecord[]>(
+        `/api/attendance${studentParam}`,
+      );
+      setRecords(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      setError(err?.message || "Could not load attendance logs.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user?.id, user?.role]);
+
+  useEffect(() => {
+    void fetchRecords();
+    const handleUpdate = () => void fetchRecords();
+    window.addEventListener("attendance-updated", handleUpdate);
+    return () => window.removeEventListener("attendance-updated", handleUpdate);
+  }, [fetchRecords]);
 
   const handleExportExcel = async () => {
     if (records.length === 0) {
@@ -74,17 +87,17 @@ export const AttendancePage: React.FC = () => {
     showToast("Exported PDF Report!", "success");
   };
 
-  const kpi = useMemo(() => {
-    let present = 0;
-    let late = 0;
-    let excused = 0;
-    for (const r of records) {
-      if (r.status === "PRESENT") present++;
-      else if (r.status === "LATE") late++;
-      else if (r.status === "EXCUSED" || r.status === "ABSENT") excused++;
-    }
-    return { present, late, excused };
-  }, [records]);
+  const todayStats = useMemo(
+    () => computeAttendanceTodayStats(records),
+    [records],
+  );
+
+  const viewStatus = resolveCollectionViewState({
+    isLoading,
+    error,
+    totalCount: records.length,
+  });
+  const emptyCopy = getEmptyStateCopy("attendance", user?.role);
 
   const ptr = usePullToRefresh(fetchRecords);
 
@@ -132,9 +145,10 @@ export const AttendancePage: React.FC = () => {
               size="sm"
               onClick={() => setIsExcuseModalOpen(true)}
               icon={<Calendar className="w-4 h-4" />}
-              className="rounded-full"
+              aria-label="Submit excuse"
+              className="rounded-[var(--radius-pill)] max-[360px]:px-0 max-[360px]:w-11 max-[360px]:gap-0"
             >
-              Excuse
+              <span className="hidden min-[361px]:inline">Excuse</span>
             </Button>
           ) : undefined
         }
@@ -142,7 +156,7 @@ export const AttendancePage: React.FC = () => {
           {
             label: "Refresh",
             icon: <RefreshCw className="w-4 h-4" aria-hidden="true" />,
-            onClick: fetchRecords,
+            onClick: () => void fetchRecords(),
           },
           ...(user?.role === "STUDENT"
             ? []
@@ -166,25 +180,29 @@ export const AttendancePage: React.FC = () => {
         ]}
       />
 
-      {/* Compact stats: max 2 tiles, skeleton while loading, one line when empty */}
-      {isLoading ? (
-        <div role="status" aria-label="Loading attendance stats" className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
-          <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
+      {/* Compact stats: exact skeleton dimensions during loading, real 0/count values once loaded */}
+      {viewStatus === "loading" ? (
+        <div
+          role="status"
+          aria-label="Loading attendance stats"
+          className="grid grid-cols-2 gap-3 sm:gap-4"
+        >
+          <StatCardSkeleton />
+          <StatCardSkeleton />
         </div>
-      ) : records.length === 0 ? (
-        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No attendance records yet</p>
-      ) : (
+      ) : viewStatus === "error" ? null : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <StatCard
-            title="Present / on time"
-            value={kpi.present}
+            title="Present today"
+            value={todayStats.presentToday}
+            subtitle="Recorded today"
             icon={<CheckCircle2 className="w-4 h-4" />}
             color="emerald"
           />
           <StatCard
-            title="Late / absent"
-            value={kpi.late + (records.length - kpi.present - kpi.late - kpi.excused)}
+            title="Absent / late today"
+            value={todayStats.absentOrLateToday}
+            subtitle="Recorded today"
             icon={<Clock className="w-4 h-4" />}
             color="amber"
           />
@@ -193,17 +211,53 @@ export const AttendancePage: React.FC = () => {
 
       {/* Main Ledger */}
       <section aria-label="Attendance ledger" className="space-y-3">
-        <h2 className="text-[0.875rem] font-semibold text-[var(--color-text-muted)]">
-          Attendance ledger
-        </h2>
-        <AttendanceTable records={records} />
+        {viewStatus === "ready" && (
+          <h2 className="text-[0.875rem] font-semibold text-[var(--color-text-muted)]">
+            Attendance ledger
+          </h2>
+        )}
+
+        {viewStatus === "loading" && (
+          <div role="status" aria-label="Loading attendance ledger" className="space-y-3">
+            <LedgerRowSkeleton />
+            <LedgerRowSkeleton />
+            <LedgerRowSkeleton />
+          </div>
+        )}
+
+        {viewStatus === "error" && (
+          <ErrorState
+            title="Could not load attendance"
+            message={error || "Failed to fetch attendance logs."}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                className="rounded-[var(--radius-pill)]"
+                onClick={() => void fetchRecords()}
+              >
+                Retry
+              </Button>
+            }
+          />
+        )}
+
+        {viewStatus === "empty" && (
+          <EmptyState
+            icon={<ClipboardCheck className="w-6 h-6" aria-hidden="true" />}
+            title={emptyCopy.title}
+            description={emptyCopy.description}
+          />
+        )}
+
+        {viewStatus === "ready" && <AttendanceTable records={records} />}
       </section>
 
       {/* Manual Entry Modal */}
       <ManualCheckInModal
         isOpen={isManualModalOpen}
         onClose={() => setIsManualModalOpen(false)}
-        onSuccess={fetchRecords}
+        onSuccess={() => void fetchRecords()}
       />
       <ExcuseRequestModal
         isOpen={isExcuseModalOpen}
