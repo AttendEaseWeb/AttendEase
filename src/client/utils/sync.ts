@@ -3,6 +3,7 @@
 import { addContentIndexEntry } from "./contentIndex";
 import { isLocalFirstEnabled } from "../localfirst/flag";
 import { enqueueLocalFirst, importLegacyOutboxOnce, localFirstRepository, noteLegacyPending, pullLocalFirst, syncLocalFirst } from "../localfirst/sync";
+import { isEffectivelyOnline } from "../connectivity";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -179,8 +180,8 @@ export async function registerServiceWorkerAndSync() {
 
   // Focus/visibility flush: iOS Safari has no Background Sync and may not
   // fire `online` when the app is merely foregrounded while already online.
-  const flushOnFocus = () => {
-    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+  const flushOnFocus = async () => {
+    if (!(await isEffectivelyOnline())) return; // dead connection: don't flush into the void
     const token = localStorage.getItem("attendease_token");
     navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token });
     if (isLocalFirstEnabled()) {

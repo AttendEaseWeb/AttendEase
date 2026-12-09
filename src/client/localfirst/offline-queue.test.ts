@@ -17,6 +17,9 @@ type FetchCall = { body: any; status: number };
 let fetchImpl: (call: FetchCall) => { status: number; body: unknown };
 const fetchCalls: FetchCall[] = [];
 (globalThis as { fetch: typeof fetch }).fetch = (async (_url: unknown, init?: { body?: string }) => {
+  if (String(_url).includes("/api/health")) {
+    return { ok: true, status: 200, json: async () => ({ ok: true }) } as Response;
+  }
   const call: FetchCall = { body: init?.body ? JSON.parse(init.body) : null, status: 0 };
   fetchCalls.push(call);
   const r = fetchImpl(call);

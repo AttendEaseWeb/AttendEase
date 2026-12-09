@@ -1,3 +1,5 @@
+import { noteRequestFailure } from "../connectivity";
+import { isEffectivelyOnline } from "../connectivity";
 import { LocalFirstRepository } from "./repository";
 import type { LocalFirstOp } from "./types";
 
@@ -7,6 +9,7 @@ export interface SyncState {
   phase: SyncPhase;
   lastSyncedAt?: string;
   failed: number;
+  lastSyncedCount?: number;
 }
 
 const repo = new LocalFirstRepository();
@@ -36,7 +39,7 @@ function authHeaders(): Record<string, string> {
 
 // Push pending outbox to /api/sync/v2; retain failed; set synced + last-synced.
 export async function syncLocalFirst(): Promise<SyncState> {
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
+  if (!(await isEffectivelyOnline())) {
     emit({ phase: "saved-on-device", failed: (await repo.listOutbox()).length });
     return current;
   }
@@ -62,10 +65,12 @@ export async function syncLocalFirst(): Promise<SyncState> {
     }
     const body = await res.json().catch(() => null);
     const results: { opId: string; status: string; reason?: string }[] = body?.results ?? [];
+    let acked = 0;
     for (const op of ops) {
       const r = results.find((x) => x.opId === op.opId);
       if (r?.status === "applied" || r?.status === "duplicate") {
         await repo.ackOp(op.opId); // clear only after server acknowledgment
+        acked++;
       } else {
         await repo.markStatus(op.opId, "failed", r?.reason ?? `sync failed (${res.status})`); // failed retained + retryable
       }
@@ -74,11 +79,12 @@ export async function syncLocalFirst(): Promise<SyncState> {
     if (failed === 0) {
       const lastSyncedAt = new Date().toISOString();
       await repo.setLastSyncedAt(lastSyncedAt);
-      emit({ phase: "synced", lastSyncedAt, failed });
+      emit({ phase: "synced", lastSyncedAt, failed, lastSyncedCount: acked });
     } else {
       emit({ phase: "failed", failed });
     }
   } catch (error) {
+    noteRequestFailure();
     for (const op of ops) await repo.markStatus(op.opId, "failed", error instanceof Error ? error.message : "sync failed");
     emit({ phase: "failed", failed: ops.length });
   }

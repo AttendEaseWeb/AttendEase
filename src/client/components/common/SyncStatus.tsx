@@ -1,53 +1,45 @@
-import React, { useEffect, useState } from "react";
-import { CloudOff, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
-import { getSyncState, subscribeSyncState, type SyncState, retryFailed } from "../../localfirst/sync";
+import React, { useEffect, useRef, useState } from "react";
+import { CloudOff, RefreshCw, CheckCircle2, AlertCircle, WifiOff } from "lucide-react";
+import { countPendingLocalFirst, getSyncState, subscribeSyncState, type SyncState, retryFailed } from "../../localfirst/sync";
+import { getConnectivity, subscribeConnectivity } from "../../connectivity";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
+import { useNotification } from "../../context/NotificationContext";
 import { MenuSheet } from "./MenuSheet";
 
-const phaseMeta = (state: SyncState) =>
-  ({
-    "saved-on-device": {
-      icon: CloudOff,
-      label: "Saved on this device",
-      short: "Saved",
-      tone: "var(--color-status-late)",
-      tint: "var(--color-warning-tint)",
-      border: "var(--color-warning-border)",
-    },
-    syncing: {
-      icon: RefreshCw,
-      label: "Syncing",
-      short: "Syncing",
-      tone: "var(--color-primary)",
-      tint: "var(--color-accent-tint)",
-      border: "var(--color-accent-border)",
-    },
-    synced: {
-      icon: CheckCircle2,
-      label: "Synced",
-      short: "Synced",
-      tone: "var(--color-status-present)",
-      tint: "var(--color-success-tint)",
-      border: "var(--color-success-border)",
-    },
-    failed: {
-      icon: AlertCircle,
-      label: "Failed to sync",
-      short: "Failed",
-      tone: "var(--color-status-absent)",
-      tint: "var(--color-danger-tint)",
-      border: "var(--color-danger-border)",
-    },
-  })[state.phase];
+type DisplayKind = "offline" | "syncing" | "error" | "saved" | "online";
 
-/** Top-bar sync icon. Opens a bottom sheet on mobile or glass popover on desktop. */
+const KIND_META: Record<DisplayKind, { icon: typeof CloudOff; label: string; short: string; tone: string; tint: string; border: string }> = {
+  offline: { icon: WifiOff, label: "Offline", short: "Offline", tone: "var(--color-status-late)", tint: "var(--color-warning-tint)", border: "var(--color-warning-border)" },
+  syncing: { icon: RefreshCw, label: "Syncing", short: "Syncing", tone: "var(--color-primary)", tint: "var(--color-accent-tint)", border: "var(--color-accent-border)" },
+  error: { icon: AlertCircle, label: "Sync error", short: "Sync error", tone: "var(--color-status-absent)", tint: "var(--color-danger-tint)", border: "var(--color-danger-border)" },
+  saved: { icon: CloudOff, label: "Saved on this device", short: "Saved", tone: "var(--color-status-late)", tint: "var(--color-warning-tint)", border: "var(--color-warning-border)" },
+  online: { icon: CheckCircle2, label: "Online — all synced", short: "Synced", tone: "var(--color-status-present)", tint: "var(--color-success-tint)", border: "var(--color-success-border)" },
+};
+
+/** Top-bar sync indicator: icon + text + pending badge, tappable for details. */
 export const SyncStatus: React.FC = () => {
   const [state, setState] = useState<SyncState>(getSyncState());
+  const [conn, setConn] = useState(getConnectivity);
+  const [pending, setPending] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   useEffect(() => subscribeSyncState(setState), []);
+  useEffect(() => subscribeConnectivity(setConn), []);
 
-  const meta = phaseMeta(state);
+  useEffect(() => {
+    let live = true;
+    void countPendingLocalFirst().then((n) => { if (live) setPending(n); }).catch(() => {});
+    return () => { live = false; };
+  }, [state.phase, state.lastSyncedAt, conn.reachability]);
+
+  const kind: DisplayKind =
+    state.phase === "failed" ? "error"
+    : conn.reachability === "offline" ? "offline"
+    : state.phase === "syncing" ? "syncing"
+    : pending > 0 ? "saved"
+    : "online";
+  const meta = KIND_META[kind];
   const Icon = meta.icon;
+  const ariaLabel = `Sync status: ${meta.label}${pending > 0 ? `, ${pending} pending` : ""}`;
 
   const details = (
     <>
@@ -61,6 +53,7 @@ export const SyncStatus: React.FC = () => {
         <div className="min-w-0">
           <div className="font-bold text-[1rem] text-[var(--color-on-surface)]">{meta.label}</div>
           <div className="text-[0.8125rem] text-[var(--color-text-muted)] tabular-nums">
+            {pending > 0 ? `${pending} pending item${pending === 1 ? "" : "s"} · ` : ""}
             {state.lastSyncedAt ? `Last synced ${new Date(state.lastSyncedAt).toLocaleTimeString()}` : "No sync yet"}
           </div>
         </div>
@@ -85,15 +78,19 @@ export const SyncStatus: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        aria-label={`Sync status: ${meta.label}`}
-        title={`Sync status: ${meta.label}`}
+        aria-label={ariaLabel}
+        title={ariaLabel}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         className="press relative min-h-11 min-w-11 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-pill)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-2)] transition-[transform,opacity,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
       >
-        <Icon className={`w-5 h-5 ${state.phase === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
-        <span className="hidden md:inline text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>
-        {state.phase === "failed" && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[var(--color-status-absent)]" aria-hidden="true" />}
+        <Icon className={`w-5 h-5 ${kind === "syncing" ? "animate-spin" : ""}`} style={{ color: meta.tone }} aria-hidden="true" />
+        <span className="text-[0.8125rem] font-semibold" style={{ color: meta.tone }} aria-hidden="true">{meta.short}</span>
+        {pending > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--color-status-late)] text-white text-[0.6875rem] font-bold inline-flex items-center justify-center tabular-nums" aria-hidden="true">
+            {pending > 99 ? "99+" : pending}
+          </span>
+        )}
       </button>
 
       {/* Desktop popover */}
@@ -120,12 +117,12 @@ export const SyncStatus: React.FC = () => {
 
 /** Slim translucent pill banner, shown only when offline or when sync failed. */
 export const SyncBanner: React.FC = () => {
-  const isOnline = useOnlineStatus();
+  const effectiveOnline = useOnlineStatus();
   const [state, setState] = useState<SyncState>(getSyncState());
   useEffect(() => subscribeSyncState(setState), []);
 
   const failed = state.phase === "failed";
-  if (isOnline && !failed) return null;
+  if (effectiveOnline && !failed) return null;
 
   const Icon = failed ? AlertCircle : CloudOff;
   return (
@@ -148,4 +145,33 @@ export const SyncBanner: React.FC = () => {
       )}
     </div>
   );
+};
+
+/** Toasts on connectivity transitions and on sync completion. Render once inside NotificationProvider. */
+export const ConnectivityToasts: React.FC = () => {
+  const { showToast } = useNotification();
+  const prevReach = useRef(getConnectivity().reachability);
+  const prevPhase = useRef<SyncState["phase"]>(getSyncState().phase);
+
+  useEffect(() => subscribeConnectivity((s) => {
+    if (s.reachability === prevReach.current) return;
+    const was = prevReach.current;
+    prevReach.current = s.reachability;
+    if (s.reachability === "offline") {
+      showToast("You're offline. Changes will sync when you reconnect.", "info");
+    } else if (was === "offline") {
+      showToast("Back online.", "success");
+    }
+  }), [showToast]);
+
+  useEffect(() => subscribeSyncState((s) => {
+    const was = prevPhase.current;
+    prevPhase.current = s.phase;
+    if (s.phase === "synced" && was !== "synced" && was !== undefined) {
+      const n = s.lastSyncedCount ?? 0;
+      showToast(n > 0 ? `${n} record${n === 1 ? "" : "s"} synced` : "All changes synced.", "success");
+    }
+  }), [showToast]);
+
+  return null;
 };

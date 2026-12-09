@@ -1,5 +1,5 @@
 import { AppLoading } from "./client/components/common/AppLoading";
-import { SyncBanner } from "./client/components/common/SyncStatus";
+import { ConnectivityToasts, SyncBanner } from "./client/components/common/SyncStatus";
 /**
  * ------------------------------------------------------------------
  * ATTENDEASE MAIN USER INTERFACE (APP COMPONENT)
@@ -135,6 +135,7 @@ function MainLayout() {
                 : "pb-[calc(7.5rem+env(safe-area-inset-bottom))]"
           }`}
         >
+          <ConnectivityToasts />
           <SyncBanner />
           <ScheduleNotice />
           <AnimatePresence mode="wait">

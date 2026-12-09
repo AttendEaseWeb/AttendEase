@@ -1,21 +1,12 @@
 import { useState, useEffect } from "react";
+import { getConnectivity, subscribeConnectivity } from "../connectivity";
 
-export function useOnlineStatus() {
-  const [isOnline, setIsOnline] = useState(
-    typeof navigator !== "undefined" ? navigator.onLine : true
-  );
+/** Effective connectivity (health-check based), not just navigator.onLine. */
+export function useOnlineStatus(): boolean {
+  const [isOnline, setIsOnline] = useState(() => getConnectivity().reachability === "online");
 
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
+    return subscribeConnectivity((s) => setIsOnline(s.reachability === "online"));
   }, []);
 
   return isOnline;
