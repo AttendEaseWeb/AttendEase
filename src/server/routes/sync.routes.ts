@@ -143,6 +143,7 @@ syncRouter.post("/", async (req, res) => { // legacy queue replay (SW). Per-op a
       return isAdmin || payload?.instructorId === viewer!.id ? null : forbids;
     }
     if (/^\/api\/classes\/[^/]+$/.test(path)) {
+      if (!isAdmin && payload?.instructorId !== undefined && payload.instructorId !== viewer!.id) return forbids; // mirror REST PUT: no ownership reassignment
       return (await ownsClass(path.split("/")[3])) ? null : forbids;
     }
     if (path === "/api/sessions") {
