@@ -2,7 +2,7 @@
 
 import { addContentIndexEntry } from "./contentIndex";
 import { isLocalFirstEnabled } from "../localfirst/flag";
-import { enqueueLocalFirst, importLegacyOutboxOnce, localFirstRepository, pullLocalFirst, syncLocalFirst } from "../localfirst/sync";
+import { enqueueLocalFirst, importLegacyOutboxOnce, localFirstRepository, noteLegacyPending, pullLocalFirst, syncLocalFirst } from "../localfirst/sync";
 
 const SYNC_DB_NAME = "AttendEaseOfflineDB";
 const API_CACHE_NAME = "attendease-api-cache-v1";
@@ -92,6 +92,23 @@ export async function addToSyncQueue(
     timestamp: sequence,
   };
 
+  // Editing a queued attendance mark updates the queued intent in place
+  // (same id/sequence) instead of appending a duplicate.
+  const isAttendance = ["/api/attendance/manual", "/api/attendance/checkin"].includes(new URL(url, "http://localhost").pathname);
+  const existing = isAttendance
+    ? items.find((i) => i.method === normalizedMethod && i.url === url && i.payload?.sessionId && i.payload.sessionId === body?.sessionId && i.payload?.studentId === body?.studentId)
+    : undefined;
+  if (existing) {
+    const updated = { ...existing, payload: body, headers: item.headers };
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction("sync-queue", "readwrite");
+      const request = transaction.objectStore("sync-queue").put(updated);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    return updated;
+  }
+
   await new Promise<void>((resolve, reject) => {
     const transaction = db.transaction("sync-queue", "readwrite");
     const store = transaction.objectStore("sync-queue");
@@ -101,6 +118,14 @@ export async function addToSyncQueue(
   });
 
   return item;
+}
+
+function storageFullResponse(): Response {
+  return offlineResponse("Device storage is full. Free up space, then try again — this change was NOT saved.", 507);
+}
+
+async function noteLegacyCount(): Promise<void> {
+  try { noteLegacyPending((await getPendingSyncItems()).length); } catch { /* indicator only */ }
 }
 
 export async function registerServiceWorkerAndSync() {
@@ -147,7 +172,28 @@ export async function registerServiceWorkerAndSync() {
   controller?.postMessage({ type: "SET_LOCAL_FIRST", value: isLocalFirstEnabled() });
   if (isLocalFirstEnabled()) {
     void importLegacyOutboxOnce(); // import old sync-queue once; clear after ack
+    void syncLocalFirst(); // flush on startup (iOS: no Background Sync)
+  } else {
+    void noteLegacyCount();
   }
+
+  // Focus/visibility flush: iOS Safari has no Background Sync and may not
+  // fire `online` when the app is merely foregrounded while already online.
+  const flushOnFocus = () => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    const token = localStorage.getItem("attendease_token");
+    navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token });
+    if (isLocalFirstEnabled()) {
+      void syncLocalFirst();
+    } else {
+      navigator.serviceWorker.controller?.postMessage({ type: "TRIGGER_SYNC" });
+      void noteLegacyCount();
+    }
+  };
+  window.addEventListener("focus", flushOnFocus);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") flushOnFocus();
+  });
 }
 
 function localFirstEntity(pathname: string, payload: Record<string, unknown>): { type: "attendance" | "roster" | "class" | "session" | "excuse"; id: string; classId?: string; sessionId?: string; studentId?: string } {
@@ -200,11 +246,16 @@ export async function offlineCapableFetch(
       payload = options.body as unknown as Record<string, unknown>;
     }
     const entity = localFirstEntity(pathname, payload);
-    const result = await enqueueLocalFirst({
-      entity,
-      kind: method === "DELETE" ? "delete" : "upsert",
-      payload,
-    });
+    let result;
+    try {
+      result = await enqueueLocalFirst({
+        entity,
+        kind: method === "DELETE" ? "delete" : "upsert",
+        payload,
+      });
+    } catch {
+      return storageFullResponse();
+    }
     return new Response(JSON.stringify({ success: true, queued: true, phase: result.phase, ...payload }), {
       status: 202,
       headers: { "Content-Type": "application/json", "X-Local-First": "true" },
@@ -244,7 +295,13 @@ export async function offlineCapableFetch(
       payload = options.body;
     }
 
-    const queuedItem = await addToSyncQueue(url, method, payload, options.headers);
+    let queuedItem;
+    try {
+      queuedItem = await addToSyncQueue(url, method, payload, options.headers);
+    } catch {
+      return storageFullResponse();
+    }
+    void noteLegacyCount();
 
     if ("serviceWorker" in navigator) {
       try {
@@ -296,7 +353,13 @@ export async function offlineCapableFetch(
         payload = options.body;
       }
 
-      const queuedItem = await addToSyncQueue(url, method, payload, options.headers);
+      let queuedItem;
+      try {
+        queuedItem = await addToSyncQueue(url, method, payload, options.headers);
+      } catch {
+        return storageFullResponse();
+      }
+      void noteLegacyCount();
 
       if ("serviceWorker" in navigator) {
         try {

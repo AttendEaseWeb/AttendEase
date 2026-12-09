@@ -362,8 +362,15 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
         }),
       );
 
-      await Promise.all(promises);
-      showToast(`Attendance saved for ${students.length} students!`, "success");
+      const results = await Promise.all(promises);
+      const failed = results.filter((r) => !r.ok);
+      if (failed.length > 0) throw new Error(`${failed.length} attendance record(s) could not be saved`);
+      const sessionQueued = sessionRes.headers.get("X-Offline-Queued") === "true" || (session as { queued?: boolean }).queued === true;
+      if (sessionQueued) {
+        showToast(`Attendance saved on this device for ${students.length} students — will sync when reconnected.`, "info");
+      } else {
+        showToast(`Attendance saved for ${students.length} students!`, "success");
+      }
       onSuccess();
     } catch (err) {
       console.error(err);

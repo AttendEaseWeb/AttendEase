@@ -53,6 +53,13 @@ export async function syncLocalFirst(): Promise<SyncState> {
       headers: authHeaders(),
       body: JSON.stringify({ ops, cursor: await repo.getCursor() }),
     });
+    if (res.status === 401) {
+      // Session expired: pause (not failed). Items stay pending and resume
+      // after re-login; lastSyncedAt is not stamped.
+      for (const op of ops) await repo.markStatus(op.opId, "saved-on-device");
+      emit({ phase: "saved-on-device", failed: 0 });
+      return current;
+    }
     const body = await res.json().catch(() => null);
     const results: { opId: string; status: string; reason?: string }[] = body?.results ?? [];
     for (const op of ops) {
@@ -64,9 +71,13 @@ export async function syncLocalFirst(): Promise<SyncState> {
       }
     }
     const failed = (await repo.listOutbox()).filter((o) => o.status === "failed").length;
-    const lastSyncedAt = new Date().toISOString();
-    await repo.setLastSyncedAt(lastSyncedAt);
-    emit({ phase: failed ? "failed" : "synced", lastSyncedAt, failed });
+    if (failed === 0) {
+      const lastSyncedAt = new Date().toISOString();
+      await repo.setLastSyncedAt(lastSyncedAt);
+      emit({ phase: "synced", lastSyncedAt, failed });
+    } else {
+      emit({ phase: "failed", failed });
+    }
   } catch (error) {
     for (const op of ops) await repo.markStatus(op.opId, "failed", error instanceof Error ? error.message : "sync failed");
     emit({ phase: "failed", failed: ops.length });
@@ -120,6 +131,22 @@ export async function retryFailed(): Promise<SyncState> {
 export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | "createdAt" | "status" | "deviceId"> & Partial<Pick<LocalFirstOp, "opId">>): Promise<SyncState> {
   const deviceId = await repo.getDeviceId();
   const hlc = await repo.nextHlc(deviceId);
+  // Editing a still-pending upsert updates the queued intent in place
+  // (same opId) instead of appending a duplicate.
+  if (op.kind === "upsert") {
+    const existing = (await repo.listOutbox()).find(
+      (o) => o.kind === "upsert" && o.entity.type === op.entity.type && o.entity.id === op.entity.id &&
+        (o.status === "saved-on-device" || o.status === "failed"),
+    );
+    if (existing) {
+      await repo.put("outbox", existing.opId, {
+        ...existing, hlc, payload: op.payload ?? {}, createdAt: new Date().toISOString(),
+        status: "saved-on-device", lastError: undefined,
+      });
+      emit({ phase: "saved-on-device" });
+      return syncLocalFirst();
+    }
+  }
   const full: LocalFirstOp = {
     opId: op.opId ?? crypto.randomUUID(),
     deviceId,
@@ -135,6 +162,38 @@ export async function enqueueLocalFirst(op: Omit<LocalFirstOp, "opId" | "hlc" | 
   return syncLocalFirst();
 }
 
+async function countLegacyQueue(): Promise<number> {
+  if (typeof indexedDB === "undefined") return 0;
+  try {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open("AttendEaseOfflineDB", 1);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("sync-queue")) req.result.createObjectStore("sync-queue", { keyPath: "id" });
+      };
+    });
+    const count = await new Promise<number>((resolve, reject) => {
+      if (!db.objectStoreNames.contains("sync-queue")) return resolve(0);
+      const r = db.transaction("sync-queue", "readonly").objectStore("sync-queue").count();
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    db.close();
+    return count;
+  } catch { return 0; }
+}
+
+/** Pending items across both queues (local-first outbox + legacy sync-queue). */
+export async function countPendingLocalFirst(): Promise<number> {
+  return (await repo.listOutbox()).length + (await countLegacyQueue());
+}
+
+/** Reflect the legacy queue in the shared sync indicator (legacy mode). */
+export function noteLegacyPending(count: number): void {
+  emit(count > 0 ? { phase: "saved-on-device", failed: 0 } : { phase: "synced", failed: 0 });
+}
+
 // Import legacy `sync-queue` once; clear old only after server ack.
 export async function importLegacyOutboxOnce(): Promise<number> {
   return repo.importOldOutboxOnce(async () => {
@@ -144,10 +203,16 @@ export async function importLegacyOutboxOnce(): Promise<number> {
   });
 }
 
-export async function wipeLocalFirstOnLogout(): Promise<void> {
+export async function wipeLocalFirstOnLogout(): Promise<number> {
+  // Never silently destroy unsynced work: refuse to wipe while anything is
+  // pending, so items survive under the same user and are never flushed
+  // under the next account. Returns the pending count (0 = wiped).
+  const pending = await countPendingLocalFirst();
+  if (pending > 0) return pending;
   await repo.wipe();
   // also clear legacy offline queue on logout; no credentials/PII retained
   if (typeof indexedDB !== "undefined") {
     indexedDB.deleteDatabase("AttendEaseOfflineDB");
   }
+  return 0;
 }

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../../context/AuthContext";
 import { useSchedule } from "../../context/ScheduleContext";
+import { useNotification } from "../../context/NotificationContext";
+import { countPendingLocalFirst } from "../../localfirst/sync";
 import { useTheme } from "../../context/ThemeContext";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 import { useScrollCollapsed } from "../../hooks/useScrollCollapsed";
@@ -34,6 +36,7 @@ const TAB_TITLES: Record<string, string> = {
 /** Sticky translucent iOS top bar with collapsing large-title mirror on scroll. */
 export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
   const { user, logout } = useAuth();
+  const { showToast } = useNotification();
   const { setIsScheduleModalOpen } = useSchedule();
   const { mode, setMode } = useTheme();
   const { canInstall, promptInstall } = useInstallPrompt();
@@ -116,7 +119,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
       <MenuSheetItem
         tone="danger"
         icon={<LogOut className="w-4 h-4" />}
-        onClick={() => { close(); logout(); }}
+        onClick={async () => {
+          close();
+          const pending = await countPendingLocalFirst().catch(() => 0);
+          if (pending > 0) {
+            showToast(`Sync ${pending} pending item${pending === 1 ? "" : "s"} first — they would be lost on logout.`, "error");
+            return;
+          }
+          await logout();
+        }}
       >
         Sign out
       </MenuSheetItem>

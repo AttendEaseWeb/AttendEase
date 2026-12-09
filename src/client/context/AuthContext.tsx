@@ -1,5 +1,5 @@
 import { offlineCapableFetch } from "../utils/sync";
-import { wipeLocalFirstOnLogout } from "../localfirst/sync";
+import { countPendingLocalFirst, wipeLocalFirstOnLogout } from "../localfirst/sync";
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import {
   User,
@@ -14,7 +14,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (req: LoginRequest) => Promise<void>;
   register: (req: RegisterRequest) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -127,7 +127,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setToken(data.token);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async (): Promise<boolean> => {
+    // Never destroy unsynced work or hand it to the next account.
+    const pending = await countPendingLocalFirst().catch(() => 0);
+    if (pending > 0) return false;
     setUser(null);
     setToken(null);
     localStorage.removeItem("attendease_user");
@@ -137,6 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token: null });
     }
+    return true;
   }, []);
 
   const contextValue = useMemo(

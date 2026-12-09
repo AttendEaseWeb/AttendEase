@@ -59,7 +59,7 @@ self.addEventListener("activate", (event) => {
             (name) =>
               name !== CACHE_NAME &&
               (name.startsWith("attendease-cache-") ||
-                name === "attendease-api-cache"),
+                name.startsWith("attendease-api-cache")),
           )
           .map((name) => caches.delete(name)),
       );

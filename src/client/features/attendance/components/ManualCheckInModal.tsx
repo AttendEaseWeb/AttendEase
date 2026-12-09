@@ -75,7 +75,12 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
         }),
       });
 
-      if (res.ok) {
+      const data = await res.json().catch(() => ({} as Record<string, unknown>));
+      if (res.ok && data.queued) {
+        showToast("Saved on this device — will sync when reconnected.", "info");
+        onSuccess();
+        onClose();
+      } else if (res.ok) {
         showToast("Manual attendance record added successfully!", "success");
         onSuccess();
         onClose();

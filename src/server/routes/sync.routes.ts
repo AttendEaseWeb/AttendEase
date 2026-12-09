@@ -6,7 +6,7 @@ import { UserService } from "../services/user.service";
 import { ClassService } from "../services/class.service";
 import { SyncV2BodySchema } from "../localfirst/opSchema";
 import { applyLocalFirstOp } from "../localfirst/applyOp";
-import { requireAdmin } from "../middleware/auth";
+import { hasAppliedOp, markOp } from "../localfirst/appliedOps";
 
 export const syncRouter = Router();
 
@@ -101,7 +101,9 @@ syncRouter.post("/v2", async (req, res) => {
   return res.status(hasFailure ? 207 : 200).json({ success: !hasFailure, results, cursor: parsed.data.cursor ?? null });
 });
 
-syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted to ADMIN
+syncRouter.post("/", async (req, res) => { // legacy queue replay (SW). Per-op authZ below.
+  const viewer = req.user;
+  if (!viewer) return res.status(401).json({ success: false, message: "Unauthenticated" });
   const operations = req.body?.operations;
   if (!Array.isArray(operations)) {
     return res
@@ -117,6 +119,38 @@ syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted t
   }> = [];
   let hasFailure = false;
 
+  // Per-operation authorization: identity comes from the session, never payload.
+  async function authorize(path: string, method: string, payload: any): Promise<string | null> {
+    const isAdmin = viewer!.role === "ADMIN";
+    const ownsClass = async (classId: unknown): Promise<boolean> => {
+      if (isAdmin) return true;
+      if (!classId || typeof classId !== "string") return false;
+      const cls = await dbStore.getClassById(classId);
+      return !!cls && cls.instructorId === viewer!.id;
+    };
+    const forbids = "Forbidden: not allowed for this operation";
+    if (path === "/api/attendance/manual" || path === "/api/attendance/checkin") {
+      if (viewer!.role === "STUDENT") {
+        return path === "/api/attendance/checkin" && payload?.studentId === viewer!.id ? null : forbids;
+      }
+      const session = payload?.sessionId ? await dbStore.getSessionById(payload.sessionId) : null;
+      return (await ownsClass(session?.classId)) ? null : forbids;
+    }
+    if (path === "/api/users" || /^\/api\/users\/[^/]+$/.test(path)) {
+      return isAdmin ? null : forbids; // account create/delete stays admin-only
+    }
+    if (path === "/api/classes") {
+      return isAdmin || payload?.instructorId === viewer!.id ? null : forbids;
+    }
+    if (/^\/api\/classes\/[^/]+$/.test(path)) {
+      return (await ownsClass(path.split("/")[3])) ? null : forbids;
+    }
+    if (path === "/api/sessions") {
+      return (await ownsClass(payload?.classId)) ? null : forbids;
+    }
+    return null; // unsupported ops are classified by the dispatcher below
+  }
+
   for (const rawOperation of operations) {
     const { id, path, method, operation } = normalizeOperation(rawOperation);
     const payload = operation?.payload || {};
@@ -127,7 +161,7 @@ syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted t
       continue;
     }
 
-    if (processedSyncIds.has(id)) {
+    if (processedSyncIds.has(id) || (await hasAppliedOp(id))) {
       results.push({ id, status: "skipped", reason: "duplicate" });
       continue;
     }
@@ -138,7 +172,15 @@ syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted t
       continue;
     }
 
+    const forbidden = await authorize(path, method, payload);
+    if (forbidden) {
+      hasFailure = true;
+      results.push({ id, status: "error", error: forbidden });
+      continue;
+    }
+
     try {
+
       if (path === "/api/attendance/manual" && method === "POST") {
         await AttendanceService.manualCheckIn({
           sessionId: payload.sessionId,
@@ -224,6 +266,8 @@ syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted t
       }
 
       rememberProcessedId(id);
+      // Durable idempotency: survive server restarts (applied_ops), not just this process.
+      await markOp(id, viewer.id, path, id, "applied", undefined, typeof payload?.classId === "string" ? payload.classId : undefined, payload, method, undefined, { url: path, method });
       results.push({ id, status: "success" });
     } catch (error: any) {
       hasFailure = true;
@@ -239,3 +283,4 @@ syncRouter.post("/", requireAdmin, async (req, res) => { // legacy: restricted t
     .status(hasFailure ? 207 : 200)
     .json({ success: !hasFailure, results });
 });
+;

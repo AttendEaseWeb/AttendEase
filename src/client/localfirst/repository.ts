@@ -1,4 +1,4 @@
-import { advanceHlc, type HLC } from "./hlc";
+import { advanceHlc, hlcCompare, type HLC } from "./hlc";
 import type { LocalFirstOp } from "./types";
 
 const DB_NAME = "attendease-localfirst";
@@ -34,7 +34,15 @@ export class LocalFirstRepository {
     const s = await this.tx(store, "readonly");
     return await new Promise((resolve, reject) => {
       const r = s.get(key);
-      r.onsuccess = () => resolve(r.result as T | undefined);
+      r.onsuccess = () => {
+        const row = r.result as T | undefined;
+        // Non-outbox stores are written as { key, value } wrappers (see put());
+        // unwrap so callers (deviceId/hlc/cursor) get the stored value, not the wrapper.
+        if (store !== "outbox" && row && typeof row === "object" && "value" in (row as Record<string, unknown>) && (row as { key?: unknown }).key === key) {
+          return resolve((row as unknown as { value: T }).value);
+        }
+        resolve(row);
+      };
       r.onerror = () => reject(r.error);
     });
   }
@@ -80,7 +88,15 @@ export class LocalFirstRepository {
     const s = await this.tx("outbox", "readonly");
     return await new Promise((resolve, reject) => {
       const r = s.getAll();
-      r.onsuccess = () => resolve((r.result as LocalFirstOp[]) || []);
+      r.onsuccess = () => {
+        // IndexedDB getAll() returns keyPath (random opId) order; sync must
+        // replay in enqueue (HLC) order.
+        const rows = (r.result as LocalFirstOp[]) || [];
+        rows.sort((a, b) =>
+          a.hlc && b.hlc ? hlcCompare(a.hlc, b.hlc) : String(a.createdAt).localeCompare(String(b.createdAt)),
+        );
+        resolve(rows);
+      };
       r.onerror = () => reject(r.error);
     });
   }
