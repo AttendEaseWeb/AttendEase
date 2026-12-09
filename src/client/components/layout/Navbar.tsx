@@ -8,6 +8,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 import { useScrollCollapsed } from "../../hooks/useScrollCollapsed";
 import { SyncStatus } from "../common/SyncStatus";
+import { SyncStatusPanel } from "../common/SyncStatusPanel";
 import { Avatar } from "../common/Avatar";
 import { Badge } from "../common/Badge";
 import { MenuSheet, MenuSheetItem } from "../common/MenuSheet";
@@ -17,6 +18,7 @@ import {
   ChevronRight,
   Download,
   LogOut,
+  RefreshCw,
   Monitor,
   Moon,
   Sun,
@@ -42,6 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
   const { canInstall, promptInstall } = useInstallPrompt();
   const isCollapsed = useScrollCollapsed();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isSyncOpen, setIsSyncOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -116,6 +119,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
           Install app
         </MenuSheetItem>
       )}
+      <MenuSheetItem
+        icon={<RefreshCw className="w-4 h-4 text-[var(--color-primary)]" />}
+        onClick={() => { close(); setIsSyncOpen(true); }}
+      >
+        Sync status
+      </MenuSheetItem>
       <MenuSheetItem
         tone="danger"
         icon={<LogOut className="w-4 h-4" />}
@@ -217,6 +226,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
                 {accountHeader}
                 <div className="pt-1 divide-fade">{themeRow}{studentIdRow}</div>
                 <div className="pt-2 space-y-1.5">{profileActions}</div>
+              </MenuSheet>
+              <MenuSheet open={isSyncOpen} onClose={() => setIsSyncOpen(false)} title="Sync status">
+                <SyncStatusPanel />
               </MenuSheet>
             </div>
           </div>

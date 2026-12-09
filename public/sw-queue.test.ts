@@ -127,3 +127,30 @@ test("SW activate deletes old shell AND api caches", async () => {
   assert.ok(deleted.includes("attendease-api-cache-v1"), "stale api cache deleted");
   assert.ok(!deleted.includes("attendease-cache-v12"), "current cache kept");
 });
+
+test("SW legacy queue: permanent error marked failed-permanent and excluded from auto-replay", async () => {
+  let calls = 0;
+  const { handlers } = loadSw(async () => {
+    calls++;
+    return new Response(JSON.stringify({ results: [{ id: "op-p", status: "error", error: "Forbidden: not allowed for this operation" }] }), { status: 207, headers: { "Content-Type": "application/json" } });
+  });
+  await seedQueue([item("op-p", 1)]);
+  const first = syncEvent();
+  handlers.sync(first.ev);
+  await assert.rejects(first.done(), /failed to sync/);
+  const db = await openLegacy();
+  const rows = await new Promise<any[]>((resolve, reject) => {
+    const r = db.transaction("sync-queue", "readonly").objectStore("sync-queue").getAll();
+    r.onsuccess = () => resolve(r.result as any[]);
+    r.onerror = () => reject(r.error);
+  });
+  db.close();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, "failed-permanent");
+  assert.match(rows[0].lastError, /Forbidden/);
+
+  const second = syncEvent();
+  handlers.sync(second.ev);
+  await second.done();
+  assert.equal(calls, 1, "permanent item not auto-replayed");
+});

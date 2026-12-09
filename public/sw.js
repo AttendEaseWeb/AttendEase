@@ -196,11 +196,25 @@ function deleteQueueItem(id) {
   );
 }
 
+const PERMANENT_ERROR = /Forbidden|SESSION_CLOSED|NOT_ENROLLED|NO_SESSION|NO_CLASS|NO_STUDENT|BAD_STATUS|not enrolled|Session not found|Class section not found|Student is not enrolled|Invalid attendance status/i;
+
+function putQueueItem(item) {
+  return openSyncDb().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction("sync-queue", "readwrite");
+        const request = transaction.objectStore("sync-queue").put(item);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      }),
+  );
+}
+
 async function processSyncQueue() {
   if (localFirst) return; // local-first uses app-side /api/sync/v2
-  const items = (await getAllQueueItems()).sort(
-    (a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0),
-  );
+  const items = (await getAllQueueItems())
+    .filter((i) => i.status !== "failed-permanent") // permanent failures wait for manual Retry/Discard in the app
+    .sort((a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0));
   if (items.length === 0) return;
 
   const response = await fetch("/api/sync", {
@@ -222,6 +236,9 @@ async function processSyncQueue() {
       // discard only after the server has explicitly classified them.
       if (result && (result.status === "success" || result.status === "skipped" || result.status === "unsupported")) {
         await deleteQueueItem(item.id);
+      } else if (result && result.status === "error") {
+        const msg = result.error || result.reason || "sync failed";
+        await putQueueItem({ ...item, status: PERMANENT_ERROR.test(msg) ? "failed-permanent" : "failed", lastError: msg });
       }
     }),
   );

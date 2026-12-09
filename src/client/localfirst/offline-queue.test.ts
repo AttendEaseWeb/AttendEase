@@ -151,9 +151,14 @@ test("6. partial failure: applied clears, rejected stays failed+retryable, nothi
   assert.match(remaining[0].lastError ?? "", /SESSION_CLOSED/);
   assert.equal(state.phase, "failed");
 
+  // SESSION_CLOSED is permanent: global retry must not resurrect it...
   fetchImpl = () => ({ status: 200, body: { results: [{ opId: badId, status: "applied" }] } });
   await retryFailed();
-  assert.equal((await localFirstRepository.listOutbox()).length, 0, "retryable failed op eventually syncs");
+  assert.equal((await localFirstRepository.listOutbox()).length, 1, "permanent op excluded from global retry");
+  // ...but an explicit per-item retry forces one attempt.
+  const { retryOp } = await import("./sync");
+  await retryOp(badId);
+  assert.equal((await localFirstRepository.listOutbox()).length, 0, "explicit retry eventually syncs");
 });
 
 test("7. auth expiry (401) pauses queue: items retained un-failed, resumes after re-login", async () => {

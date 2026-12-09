@@ -5,6 +5,7 @@ import { getConnectivity, subscribeConnectivity } from "../../connectivity";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { useNotification } from "../../context/NotificationContext";
 import { MenuSheet } from "./MenuSheet";
+import { SyncStatusPanel } from "./SyncStatusPanel";
 
 type DisplayKind = "offline" | "syncing" | "error" | "saved" | "online";
 
@@ -43,6 +44,8 @@ export const SyncStatus: React.FC = () => {
 
   const details = (
     <>
+      <SyncStatusPanel />
+      <div className="hidden">
       <div className="flex items-center gap-3">
         <span
           className="w-10 h-10 rounded-[var(--radius-sm)] border inline-flex items-center justify-center shrink-0"
@@ -70,6 +73,7 @@ export const SyncStatus: React.FC = () => {
           Retry sync
         </button>
       )}
+      </div>
     </>
   );
 

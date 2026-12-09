@@ -129,6 +129,44 @@ async function noteLegacyCount(): Promise<void> {
   try { noteLegacyPending((await getPendingSyncItems()).length); } catch { /* indicator only */ }
 }
 
+export async function discardLegacyQueueItem(id: string): Promise<number> {
+  const db = await openSyncDB();
+  await new Promise<void>((resolve, reject) => {
+    const request = db.transaction("sync-queue", "readwrite").objectStore("sync-queue").delete(id);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+  const remaining = (await getPendingSyncItems()).length;
+  noteLegacyPending(remaining);
+  return remaining;
+}
+
+export async function retryLegacyQueue(): Promise<void> {
+  if ("serviceWorker" in navigator) {
+    const registration = await navigator.serviceWorker.ready;
+    if ("sync" in registration) {
+      try { await (registration as any).sync.register("sync-data"); } catch { /* focus flush covers it */ }
+    }
+    navigator.serviceWorker.controller?.postMessage({ type: "TRIGGER_SYNC" });
+  }
+  await noteLegacyCount();
+}
+
+export async function retryLegacyQueueItem(id: string): Promise<void> {
+  const db = await openSyncDB();
+  const items = await getPendingSyncItems();
+  const it = items.find((i) => i.id === id);
+  if (it) {
+    const { status: _s, lastError: _e, ...rest } = it;
+    await new Promise<void>((resolve, reject) => {
+      const request = db.transaction("sync-queue", "readwrite").objectStore("sync-queue").put(rest);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  }
+  await retryLegacyQueue();
+}
+
 export async function registerServiceWorkerAndSync() {
   if ("serviceWorker" in navigator) {
     try {

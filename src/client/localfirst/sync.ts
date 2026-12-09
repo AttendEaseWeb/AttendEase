@@ -37,13 +37,105 @@ function authHeaders(): Record<string, string> {
   return { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }
 
+export type FailureClass = "retryable" | "permanent";
+
+/** Permanent failures (validation/permission/conflict) must not auto-retry forever. */
+export function classifyFailure(reason?: string | null, httpStatus?: number): FailureClass {
+  const r = (reason ?? "").trim();
+  if (httpStatus === 401 || httpStatus === 408 || httpStatus === 429 || (httpStatus !== undefined && httpStatus >= 500)) return "retryable";
+  if (httpStatus === 400 || httpStatus === 403 || httpStatus === 409 || httpStatus === 422) return "permanent";
+  const m = r.match(/\((\d{3})\)\s*$/);
+  if (m) return classifyFailure(undefined, Number(m[1]));
+  if (/SESSION_CLOSED|NOT_ENROLLED|NO_SESSION|NO_CLASS|NO_STUDENT|BAD_STATUS|BAD_TRANSITION|NOT_FOUND|forged|append-only|unsupported|Forbidden|not enrolled|not found|Invalid/i.test(r)) {
+    return "permanent";
+  }
+  return "retryable"; // network errors, timeouts, unknown 5xx-ish text
+}
+
+export interface SyncQueueItemView {
+  source: "local" | "legacy";
+  id: string;
+  title: string;
+  statusLabel: "pending" | "syncing" | "failed";
+  retryable: boolean;
+  errorText?: string;
+  timestamp?: string;
+}
+
+function friendlyTitle(entity: LocalFirstOp["entity"], payload: Record<string, unknown>): string {
+  const status = typeof payload.status === "string" ? payload.status.toLowerCase() : undefined;
+  const who = typeof payload.studentId === "string" ? payload.studentId : entity.studentId;
+  switch (entity.type) {
+    case "attendance": return `Attendance${who ? ` for ${who}` : ""}${status ? ` — ${status}` : ""}`;
+    case "class": return `Class ${entity.id}`;
+    case "session": return `Session ${entity.id}`;
+    case "roster": return `Roster change for class ${entity.classId ?? entity.id}`;
+    case "excuse": return `Excuse ${entity.id}${status ? ` — ${status}` : ""}`;
+    default: return `${entity.type} ${entity.id}`;
+  }
+}
+
+async function readLegacyQueueItems(): Promise<Array<Record<string, any>>> {
+  if (typeof indexedDB === "undefined") return [];
+  try {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open("AttendEaseOfflineDB", 1);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("sync-queue")) req.result.createObjectStore("sync-queue", { keyPath: "id" });
+      };
+    });
+    const rows = await new Promise<Array<Record<string, any>>>((resolve, reject) => {
+      if (!db.objectStoreNames.contains("sync-queue")) return resolve([]);
+      const r = db.transaction("sync-queue", "readonly").objectStore("sync-queue").getAll();
+      r.onsuccess = () => resolve((r.result as Array<Record<string, any>>) || []);
+      r.onerror = () => reject(r.error);
+    });
+    db.close();
+    return rows;
+  } catch { return []; }
+}
+
+/** Merged view of both queues for the Sync status screen. */
+export async function listPendingOperations(): Promise<SyncQueueItemView[]> {
+  const local = (await repo.listOutbox()).map((o) => ({
+    source: "local" as const,
+    id: o.opId,
+    title: friendlyTitle(o.entity, o.payload ?? {}),
+    statusLabel: (o.status === "synced" ? "pending" : o.status) as SyncQueueItemView["statusLabel"],
+    retryable: o.status !== "failed" || classifyFailure(o.lastError) === "retryable",
+    errorText: o.status === "failed" ? o.lastError : undefined,
+    timestamp: o.createdAt,
+  }));
+  const legacy = (await readLegacyQueueItems()).map((it) => {
+    const payload = (it.payload ?? {}) as Record<string, unknown>;
+    const failed = it.status === "failed" || it.status === "failed-permanent";
+    return {
+      source: "legacy" as const,
+      id: String(it.id),
+      title: friendlyTitle(
+        { type: "attendance", id: String(payload.id ?? it.id) } as LocalFirstOp["entity"],
+        typeof it.url === "string" && it.url.includes("attendance") ? payload : {},
+      ) + (typeof it.url === "string" ? ` (${it.method ?? "POST"} ${it.url})` : ""),
+      statusLabel: (failed ? "failed" : "pending") as SyncQueueItemView["statusLabel"],
+      retryable: it.status !== "failed-permanent" && classifyFailure(it.lastError as string | undefined) === "retryable",
+      errorText: failed ? (it.lastError as string | undefined) : undefined,
+      timestamp: it.timestamp ? new Date(Number(it.timestamp)).toISOString() : undefined,
+    };
+  });
+  return [...local, ...legacy].sort((a, b) => String(a.timestamp ?? "").localeCompare(String(b.timestamp ?? "")));
+}
+
 // Push pending outbox to /api/sync/v2; retain failed; set synced + last-synced.
 export async function syncLocalFirst(): Promise<SyncState> {
   if (!(await isEffectivelyOnline())) {
     emit({ phase: "saved-on-device", failed: (await repo.listOutbox()).length });
     return current;
   }
-  const ops = (await repo.listOutbox()).filter((o) => o.status !== "syncing");
+  const ops = (await repo.listOutbox()).filter(
+    (o) => o.status !== "syncing" && !(o.status === "failed" && classifyFailure(o.lastError) === "permanent"),
+  );
   if (ops.length === 0) {
     emit({ phase: "synced", failed: 0 });
     return current;
@@ -128,8 +220,22 @@ export async function pullLocalFirst(): Promise<unknown> {
   return changes;
 }
 
+export async function retryOp(opId: string): Promise<SyncState> {
+  await repo.markStatus(opId, "saved-on-device", undefined);
+  return syncLocalFirst();
+}
+
+export async function discardOp(opId: string): Promise<number> {
+  await repo.delete("outbox", opId);
+  return countPendingLocalFirst();
+}
+
 export async function retryFailed(): Promise<SyncState> {
-  const failed = (await repo.listOutbox()).filter((o) => o.status === "failed");
+  // Global retry only resets retryable failures; permanent ones wait for a
+  // per-item Retry (explicit) or Discard on the Sync status screen.
+  const failed = (await repo.listOutbox()).filter(
+    (o) => o.status === "failed" && classifyFailure(o.lastError) === "retryable",
+  );
   await Promise.all(failed.map((o) => repo.retry(o.opId)));
   return syncLocalFirst();
 }
