@@ -32,8 +32,8 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
   }
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
-      <motion.div variants={item}>
+    <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 items-stretch">
+      <motion.div variants={item} className="h-full">
         <StatCard
           id="stat-classes-count"
           title="Total Class Sections"
@@ -43,7 +43,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
           color="indigo"
         />
       </motion.div>
-      <motion.div variants={item}>
+      <motion.div variants={item} className="h-full">
         <StatCard
           id="stat-attendance-rate"
           title="Overall Attendance Rate"
@@ -51,7 +51,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats }) => {
           subtitle="Across eligible sessions"
           icon={<Award className="w-4 h-4" />}
           color="emerald"
-          progress={stats.attendanceRate}
+          progress={stats.attendanceRate ? stats.attendanceRate : undefined}
         />
       </motion.div>
     </motion.div>

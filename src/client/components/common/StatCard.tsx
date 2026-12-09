@@ -133,7 +133,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       id={id}
       whileHover={{ y: -2 }}
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
-      className="relative overflow-hidden surface-card rounded-[var(--radius-lg)] p-4 sm:p-5 hover:shadow-[var(--card-highlight),var(--elevation-2)] transition-shadow duration-[var(--motion-base)]"
+      className="relative h-full flex flex-col overflow-hidden surface-card rounded-[var(--radius-lg)] p-4 sm:p-5 hover:shadow-[var(--card-highlight),var(--elevation-2)] transition-shadow duration-[var(--motion-base)]"
     >
       {/* Subtle Material 3 tonal corner wash */}
       <div
@@ -153,7 +153,13 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
       <div className="relative mt-2.5 flex items-end justify-between gap-3">
         <div className="min-w-0 flex items-baseline flex-wrap gap-2">
-          <span className="font-display text-gradient tabular-nums text-[1.5rem] sm:text-[1.75rem] leading-tight font-extrabold tracking-tight">
+          <span
+            className={`font-display text-gradient tabular-nums leading-tight font-extrabold tracking-tight ${
+              typeof animatedValue === "string" && animatedValue.length > 6
+                ? "text-[1.125rem] sm:text-[1.375rem]"
+                : "text-[1.5rem] sm:text-[1.75rem]"
+            }`}
+          >
             {animatedValue}
           </span>
           {trend && (
@@ -195,7 +201,7 @@ export const StatCard: React.FC<StatCardProps> = ({
         )}
       </div>
       {subtitle && (
-        <p className="relative text-[0.8125rem] leading-4 text-[var(--color-text-muted)] mt-1.5 line-clamp-2">
+        <p className="relative text-[0.8125rem] leading-4 text-[var(--color-text-muted)] mt-auto pt-1.5 line-clamp-2">
           {subtitle}
         </p>
       )}
