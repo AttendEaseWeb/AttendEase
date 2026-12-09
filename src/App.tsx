@@ -100,7 +100,7 @@ function MainLayout() {
       >
         <main
           tabIndex={0}
-          className="px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none"
+          className="px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none"
         >
           <SyncBanner />
           <ScheduleNotice />

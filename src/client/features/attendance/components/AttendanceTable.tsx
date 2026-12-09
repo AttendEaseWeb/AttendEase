@@ -8,12 +8,14 @@ import { Avatar } from "../../../components/common/Avatar";
 import { Badge } from "../../../components/common/Badge";
 import { StatusChip } from "../../../components/common/StatusChip";
 import { MenuSheet } from "../../../components/common/MenuSheet";
+import { EmptyState } from "../../../components/common/EmptyState";
 import { JustificationModal } from "./JustificationModal";
 import { useAuth } from "../../../context/AuthContext";
 import { Button } from "../../../components/common/Button";
 import { formatDateTime } from "../../../../shared/utils/date";
 import { UserCheck, Search, WifiOff, SlidersHorizontal } from "lucide-react";
 import { isPlaceholderStudentEmail } from "../../../../shared/utils/student";
+import { getNoResultsCopy } from "../../../utils/viewState";
 
 interface AttendanceTableProps {
   records: AttendanceRecord[];
@@ -103,6 +105,16 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
     </>
   );
 
+  const clearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("ALL");
+    setGradeCategoryFilter("ALL");
+  };
+
+  const noResults = getNoResultsCopy(debouncedSearchTerm, "No matching attendance records");
+
+  if (records.length === 0) return null;
+
   return (
     <div className="space-y-4">
       {/* Search & Filters */}
@@ -131,7 +143,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
         <button
           type="button"
           onClick={() => setIsFilterSheetOpen(true)}
-          aria-label="Open filters"
+          aria-label="Filters"
           aria-expanded={isFilterSheetOpen}
           className="sm:hidden press min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)]"
         >
@@ -162,9 +174,22 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
 
       {/* Glass Card Rows (Responsive across 360px-desktop, zero horizontal scroll) */}
       {filtered.length === 0 ? (
-        <div className="glass-card rounded-[var(--radius-lg)] p-8 text-center italic text-[var(--color-text-muted)] text-body-medium">
-          No attendance records found matching filters.
-        </div>
+        <EmptyState
+          variant="no-results"
+          title={noResults.title}
+          description={noResults.description}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="rounded-[var(--radius-pill)]"
+              onClick={clearFilters}
+            >
+              {noResults.actionLabel}
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-3">
           {filtered.map((record, index) => {
@@ -249,7 +274,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
                     <span className="text-[var(--color-text-subtle)] block mb-1">
                       Check-in Time
                     </span>
-                    <span className="font-mono text-[0.78rem] font-medium text-[var(--color-on-surface)] tabular-nums block truncate">
+                    <span className="font-mono text-[0.8125rem] font-medium text-[var(--color-on-surface)] tabular-nums block truncate">
                       {formatDateTime(record.checkInTime)}
                     </span>
                   </div>

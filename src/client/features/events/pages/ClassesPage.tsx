@@ -18,8 +18,15 @@ import { TakeAttendanceModal } from "../components/TakeAttendanceModal";
 import { AddUserModal } from "../../users/components/AddUserModal";
 import { ManualCheckInModal } from "../../attendance/components/ManualCheckInModal";
 import { Button } from "../../../components/common/Button";
-import { Skeleton } from "../../../components/common/Skeleton";
+import { Skeleton, StatCardSkeleton } from "../../../components/common/Skeleton";
 import { EmptyState } from "../../../components/common/EmptyState";
+import { ErrorState } from "../../../components/common/ErrorState";
+import {
+  fetchJsonWithTimeout,
+  getEmptyStateCopy,
+  getNoResultsCopy,
+  resolveCollectionViewState,
+} from "../../../utils/viewState";
 import { useAuth } from "../../../context/AuthContext";
 import { useNotification } from "../../../context/NotificationContext";
 import { useSchedule } from "../../../context/ScheduleContext";
@@ -156,41 +163,43 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
       ?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [selectedGradeFilter]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
   }, []);
 
   const fetchData = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      const [classesRes, sessionsRes] = await Promise.all([
-        offlineCapableFetch("/api/classes"),
-        offlineCapableFetch("/api/sessions"),
+      const [loadedClasses, loadedSessions] = await Promise.all([
+        fetchJsonWithTimeout<ClassSection[]>("/api/classes"),
+        fetchJsonWithTimeout<ClassSession[]>("/api/sessions"),
       ]);
-      if (classesRes.ok) {
-        const loadedClasses: ClassSection[] = await classesRes.json();
-        setClasses(loadedClasses);
+      setClasses(loadedClasses);
+      setSessions(loadedSessions);
 
-        const initialExpanded: Record<number, boolean> = {
-          7: true,
-          8: true,
-          9: true,
-          10: true,
-          11: true,
-          12: true,
-        };
-        GRADE_GROUPS.forEach((g) => {
-          const hasSections = loadedClasses.some(
-            (c) => Number(c.gradeLevel) === g.level,
-          );
-          initialExpanded[g.level] = g.level === 7 || hasSections;
-        });
-        setExpandedGrades(initialExpanded);
-      }
-      if (sessionsRes.ok) setSessions(await sessionsRes.json());
-    } catch {
-      showToast("Error loading class sections", "error");
+      const initialExpanded: Record<number, boolean> = {
+        7: true,
+        8: true,
+        9: true,
+        10: true,
+        11: true,
+        12: true,
+      };
+      GRADE_GROUPS.forEach((g) => {
+        const hasSections = loadedClasses.some(
+          (c) => Number(c.gradeLevel) === g.level,
+        );
+        initialExpanded[g.level] = g.level === 7 || hasSections;
+      });
+      setExpandedGrades(initialExpanded);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not load class sections.";
+      setError(message);
+      showToast(message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -316,9 +325,34 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
     if (categoryFilter !== "ALL" && g.category !== categoryFilter) return false;
     if (selectedGradeFilter > 0 && g.level !== selectedGradeFilter)
       return false;
-    if (isAdmin) return true;
-    return (classCounts.perGrade.get(g.level) || 0) > 0;
+    return (classesByGrade.get(g.level) || []).length > 0;
   });
+
+  const viewStatus = resolveCollectionViewState({
+    isLoading,
+    error,
+    totalCount: classes.length,
+    filteredCount: activeGradeGroups.length,
+  });
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("ALL");
+    setSelectedGradeFilter(0);
+  };
+
+  const activeFilterLabel = debouncedSearchQuery.trim()
+    ? debouncedSearchQuery.trim()
+    : selectedGradeFilter > 0
+      ? `Grade ${selectedGradeFilter}`
+      : categoryFilter === "JUNIOR_HIGH"
+        ? "Junior High"
+        : categoryFilter === "SENIOR_HIGH"
+          ? "Senior High"
+          : "";
+
+  const emptyCopy = getEmptyStateCopy("classes", user?.role);
+  const noResultsCopy = getNoResultsCopy(activeFilterLabel, "sections");
 
   const activeSection = currentActiveEntry
     ? classes.find((c) => c.id === currentActiveEntry.sectionId)
@@ -393,10 +427,11 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
               variant="primary"
               size="sm"
               onClick={() => handleOpenCreateForGrade(defaultCreateGrade)}
-              icon={<Plus className="w-4 h-4" />}
-              className="rounded-[var(--radius-pill)]"
+              icon={<Plus className="w-4 h-4" aria-hidden="true" />}
+              aria-label="Add section"
+              className="rounded-[var(--radius-pill)] max-[360px]:px-0 max-[360px]:w-11 max-[360px]:gap-0"
             >
-              Add
+              <span className="hidden min-[361px]:inline">Add</span>
             </Button>
           ) : undefined
         }
@@ -448,143 +483,155 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
         </div>
       )}
 
-      {/* Compact stats */}
-      {isLoading ? (
+      {/* Compact stats — hidden on empty or error to prevent "0 sections" contradiction */}
+      {viewStatus === "loading" && (
         <div role="status" aria-label="Loading class stats" className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
-          <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
-        </div>
-      ) : classes.length === 0 ? (
-        <p className="italic text-[0.875rem] text-[var(--color-text-muted)]">No sections yet</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <StatCard
-            title="Sections"
-            value={classes.length}
-            icon={<School className="w-4 h-4" />}
-            color="indigo"
-          />
-          <StatCard
-            title="Enrolled students"
-            value={classCounts.enrolledTotal}
-            icon={<Users className="w-4 h-4" />}
-            color="emerald"
-          />
+          <StatCardSkeleton withSubtitle={false} />
+          <StatCardSkeleton withSubtitle={false} />
         </div>
       )}
 
-      {/* Grade Category & Level Filtering Navigation */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="hidden sm:flex items-center gap-2">
-            {renderCategoryTabs("desktop")}
+      {(viewStatus === "ready" || viewStatus === "no-results") && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <StatCard
+              title="Sections"
+              value={classes.length}
+              icon={<School className="w-4 h-4" />}
+              color="indigo"
+            />
+            <StatCard
+              title="Enrolled students"
+              value={classCounts.enrolledTotal}
+              icon={<Users className="w-4 h-4" />}
+              color="emerald"
+            />
           </div>
 
-          <div className="flex items-center gap-2 flex-1 sm:max-w-xs">
-            <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-muted)] pointer-events-none z-10" />
-              <input
-                id="classes-search"
-                aria-label="Search classes"
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search sections or subjects"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="glass-input w-full pl-10 pr-4 py-2 text-body-medium rounded-[var(--radius-pill)]"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsFilterSheetOpen(true)}
-              aria-label="Open filters"
-              aria-expanded={isFilterSheetOpen}
-              className="press sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shrink-0 cursor-pointer"
-            >
-              <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+          {/* Search & Grade Filtering Navigation — rendered only when sections exist */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="hidden sm:flex items-center gap-2">
+                {renderCategoryTabs("desktop")}
+              </div>
 
-        <MenuSheet
-          open={isFilterSheetOpen}
-          onClose={() => setIsFilterSheetOpen(false)}
-          title="Filter classes"
-        >
-          <div className="space-y-3 pt-1">
-            <div className="flex flex-wrap gap-2">{renderCategoryTabs("sheet")}</div>
-            <Button
-              type="button"
-              onClick={() => setIsFilterSheetOpen(false)}
-              className="w-full rounded-[var(--radius-pill)]"
-            >
-              Show results
-            </Button>
-          </div>
-        </MenuSheet>
-
-        {/* Grade Level Quick Chip Selector Row */}
-        <div className="pt-3 relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <hr className="divider-fade absolute top-0 inset-x-0" aria-hidden="true" />
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x-scroll pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]">
-            <span className="text-label-small uppercase tracking-wider text-[var(--color-text-muted)] font-semibold mr-1 shrink-0">
-              Grades:
-            </span>
-            {GRADE_GROUPS.map((g) => {
-              const count = classCounts.perGrade.get(g.level) || 0;
-              const isSelected = selectedGradeFilter === g.level;
-              return (
+              <div className="flex items-center gap-2 flex-1 sm:max-w-xs">
+                <div className="relative flex-1 min-w-0">
+                  <Search
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-text-muted)] pointer-events-none z-10"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="classes-search"
+                    aria-label="Search classes"
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search sections or subjects"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="glass-input w-full pl-10 pr-4 py-2 text-body-medium rounded-[var(--radius-pill)]"
+                  />
+                </div>
                 <button
-                  key={g.level}
                   type="button"
-                  id={`grade-chip-${g.level}`}
-                  onClick={() => {
-                    if (isSelected) {
-                      setSelectedGradeFilter(0);
-                    } else {
-                      setSelectedGradeFilter(g.level);
-                      setCategoryFilter("ALL");
-                      setExpandedGrades((prev) => ({
-                        ...prev,
-                        [g.level]: true,
-                      }));
-                    }
-                  }}
-                  className={`press snap-start shrink-0 px-3.5 py-1.5 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? "accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
-                      : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
-                  }`}
+                  onClick={() => setIsFilterSheetOpen(true)}
+                  aria-label="Filters"
+                  aria-expanded={isFilterSheetOpen}
+                  className="press sm:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] shrink-0 cursor-pointer"
                 >
-                  <span>{g.title}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-[var(--radius-pill)] text-[0.75rem] font-bold tabular-nums ${
-                      isSelected
-                        ? "bg-white/20 dark:bg-black/20 text-[var(--color-on-primary)]"
-                        : "bg-[var(--color-surface-3)] text-[var(--color-text-muted)]"
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
                 </button>
-              );
-            })}
-          </div>
+              </div>
+            </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-            <button
-              type="button"
-              onClick={allGradesExpanded ? collapseAllGrades : expandAllGrades}
-              className="press min-h-11 px-3.5 rounded-[var(--radius-pill)] text-[0.8125rem] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-accent-tint)] cursor-pointer"
+            <MenuSheet
+              open={isFilterSheetOpen}
+              onClose={() => setIsFilterSheetOpen(false)}
+              title="Filter classes"
             >
-              {allGradesExpanded ? "Collapse all" : "Expand all"}
-            </button>
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap gap-2">{renderCategoryTabs("sheet")}</div>
+                <Button
+                  type="button"
+                  onClick={() => setIsFilterSheetOpen(false)}
+                  className="w-full rounded-[var(--radius-pill)]"
+                >
+                  Show results
+                </Button>
+              </div>
+            </MenuSheet>
+
+            {/* Grade Level Quick Chip Selector Row */}
+            <div className="pt-3 relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <hr className="divider-fade absolute top-0 inset-x-0" aria-hidden="true" />
+              <div className="-mx-4 px-4 pr-8 sm:mx-0 sm:px-0 sm:pr-8 scroll-pl-4 sm:scroll-pl-0 flex items-center gap-2 overflow-x-auto no-scrollbar snap-x-scroll pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]">
+                <span className="text-label-small uppercase tracking-wider text-[var(--color-text-muted)] font-semibold mr-1 shrink-0">
+                  Grades:
+                </span>
+                {GRADE_GROUPS.map((g) => {
+                  const count = classCounts.perGrade.get(g.level) || 0;
+                  const isSelected = selectedGradeFilter === g.level;
+                  const isDimmed = count === 0 && !isSelected;
+                  return (
+                    <button
+                      key={g.level}
+                      type="button"
+                      id={`grade-chip-${g.level}`}
+                      onClick={() => {
+                        if (isSelected) {
+                          setSelectedGradeFilter(0);
+                        } else {
+                          setSelectedGradeFilter(g.level);
+                          setCategoryFilter("ALL");
+                          setExpandedGrades((prev) => ({
+                            ...prev,
+                            [g.level]: true,
+                          }));
+                        }
+                      }}
+                      className={`press snap-start shrink-0 px-3.5 py-1.5 min-h-11 rounded-[var(--radius-pill)] text-label-medium font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                        isSelected
+                          ? "accent-gradient text-[var(--color-on-primary)] shadow-[var(--elevation-1)]"
+                          : isDimmed
+                            ? "bg-[var(--color-surface)] border border-dashed border-[var(--color-outline-variant)] text-[var(--color-text-subtle)] hover:bg-[var(--color-surface-2)]"
+                            : "bg-[var(--color-surface-2)] border border-[var(--color-outline-variant)] text-[var(--color-on-surface)] hover:bg-[var(--color-surface-3)]"
+                      }`}
+                    >
+                      <span>{g.title}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-[var(--radius-pill)] text-[0.8125rem] font-bold tabular-nums ${
+                          isSelected
+                            ? "bg-white/20 dark:bg-black/20 text-[var(--color-on-primary)]"
+                            : isDimmed
+                              ? "bg-[var(--color-surface-2)] text-[var(--color-text-subtle)]"
+                              : "bg-[var(--color-surface-3)] text-[var(--color-text-muted)]"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeGradeGroups.length > 0 && (
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={allGradesExpanded ? collapseAllGrades : expandAllGrades}
+                    className="press min-h-11 px-3.5 rounded-[var(--radius-pill)] text-[0.8125rem] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-accent-tint)] cursor-pointer"
+                  >
+                    {allGradesExpanded ? "Collapse all" : "Expand all"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
 
       {/* Main Grouped Grade Level Collapsible Inset Lists */}
-      {isLoading ? (
+      {viewStatus === "loading" ? (
         <div role="status" aria-label="Loading class sections" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="glass-card rounded-[var(--radius-lg)] p-5 space-y-3">
@@ -595,26 +642,56 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({}) => {
             </div>
           ))}
         </div>
-      ) : activeGradeGroups.length === 0 ? (
-        <EmptyState
-          title="No sections yet"
-          description={
-            canManage
-              ? "Create a section to start tracking attendance."
-              : "No class sections are available for this view."
-          }
+      ) : viewStatus === "error" ? (
+        <ErrorState
+          title="Could not load classes"
+          message={error ?? "Unable to reach the server right now."}
           action={
-            canManage ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              className="rounded-[var(--radius-pill)]"
+              onClick={() => void fetchData()}
+            >
+              Retry
+            </Button>
+          }
+        />
+      ) : viewStatus === "empty" ? (
+        <EmptyState
+          icon={<School className="w-6 h-6" aria-hidden="true" />}
+          title={emptyCopy.title}
+          description={emptyCopy.description}
+          action={
+            canManage && emptyCopy.actionLabel ? (
               <Button
                 variant="primary"
                 size="sm"
                 onClick={() => handleOpenCreateForGrade(defaultCreateGrade)}
-                icon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" aria-hidden="true" />}
                 className="rounded-[var(--radius-pill)]"
               >
-                Create section
+                {emptyCopy.actionLabel}
               </Button>
             ) : undefined
+          }
+        />
+      ) : viewStatus === "no-results" ? (
+        <EmptyState
+          variant="no-results"
+          title={noResultsCopy.title}
+          description={noResultsCopy.description}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="rounded-[var(--radius-pill)]"
+              onClick={clearFilters}
+            >
+              {noResultsCopy.actionLabel}
+            </Button>
           }
         />
       ) : (

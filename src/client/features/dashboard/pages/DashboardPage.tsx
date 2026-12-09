@@ -1,5 +1,6 @@
-import { offlineCapableFetch } from "../../../utils/sync";
+import { fetchJsonWithTimeout, getEmptyStateCopy } from "../../../utils/viewState";
 import { clearAppBadge, setAppBadge } from "../../../utils/appBadge";
+import { offlineCapableFetch } from "../../../utils/sync";
 import { motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import { DashboardStats } from "../components/DashboardStats";
@@ -10,7 +11,7 @@ import { StatCard } from "../../../components/common/StatCard";
 import { Avatar } from "../../../components/common/Avatar";
 import { StatusChip } from "../../../components/common/StatusChip";
 import { ErrorState } from "../../../components/common/ErrorState";
-import { Skeleton } from "../../../components/common/Skeleton";
+import { Skeleton, StatCardSkeleton } from "../../../components/common/Skeleton";
 import { EmptyState } from "../../../components/common/EmptyState";
 import { useScrollCollapsed } from "../../../hooks/useScrollCollapsed";
 import { AttendanceStats, ExcuseRequest } from "../../../../shared/types/attendance";
@@ -74,21 +75,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
     try {
       const studentIdParam = user?.role === "STUDENT" ? `?studentId=${user.id}` : "";
       const canReviewExcuses = user?.role === "INSTRUCTOR" || user?.role === "ADMIN";
-      const [statsRes, sessionsRes, inboxRes] = await Promise.all([
-        offlineCapableFetch(`/api/attendance/stats${studentIdParam}`),
-        offlineCapableFetch("/api/sessions"),
-        canReviewExcuses ? offlineCapableFetch(`/api/excuses/instructor/${user.id}`) : Promise.resolve(null),
+      // /api/attendance/stats rejects unscoped INSTRUCTOR requests with 403; skip for instructors.
+      const shouldFetchStats = user?.role !== "INSTRUCTOR";
+      const [statsData, sessionsData, inboxData] = await Promise.all([
+        shouldFetchStats
+          ? fetchJsonWithTimeout<AttendanceStats>(`/api/attendance/stats${studentIdParam}`)
+          : Promise.resolve(null),
+        fetchJsonWithTimeout<ClassSession[]>("/api/sessions"),
+        canReviewExcuses && user?.id
+          ? fetchJsonWithTimeout<ExcuseRequest[]>(`/api/excuses/instructor/${user.id}`)
+          : Promise.resolve([] as ExcuseRequest[]),
       ]);
 
-      if (statsRes.ok) setStats(await statsRes.json());
-      if (sessionsRes.ok) {
-        const sessionsData = await sessionsRes.json();
-        setActiveSessions(sessionsData.filter((s: ClassSession) => s.status === "ACTIVE" || s.status === "UPCOMING"));
-      }
-      if (inboxRes?.ok) setInboxExcuses(await inboxRes.json());
-    } catch (err) {
+      setStats(statsData);
+      setActiveSessions(
+        sessionsData.filter((s) => s.status === "ACTIVE" || s.status === "UPCOMING"),
+      );
+      setInboxExcuses(inboxData);
+    } catch (err: any) {
       console.error("Failed to load dashboard metrics:", err);
-      setDashboardError("Could not load dashboard data. Check your connection and try again.");
+      setDashboardError(
+        err?.message || "Could not load dashboard data. Check your connection and try again.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -151,20 +159,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
 
       {isLoading && (
         <div role="status" aria-label="Loading dashboard" className="space-y-4">
-          <Skeleton className="h-36 w-full rounded-[var(--radius-lg)]" />
+          <Skeleton className="h-44 w-full rounded-[var(--radius-lg)]" />
           <div className="grid grid-cols-2 gap-3">
-            <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
-            <Skeleton className="h-24 w-full rounded-[var(--radius-lg)]" />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
           </div>
         </div>
       )}
 
       {/* Today / active sessions */}
+      {!isLoading && !dashboardError && (
       <motion.div variants={dashSection}>
       <Card title={user?.role === "STUDENT" ? "Upcoming sessions" : "Today"} subtitle="Sessions ready for attendance">
-        {activeSessions.length === 0 ? (
-          <EmptyState title="Nothing scheduled" description="Active and upcoming sessions will appear here." />
-        ) : (
+        {activeSessions.length === 0 ? (() => {
+          const todayCopy = getEmptyStateCopy("dashboardToday", user?.role);
+          return (
+            <EmptyState
+              icon={<CalendarDays className="w-6 h-6" aria-hidden="true" />}
+              title={todayCopy.title}
+              description={todayCopy.description}
+              action={
+                todayCopy.actionLabel ? (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    className="rounded-[var(--radius-pill)]"
+                    onClick={() => onNavigateToTab("events")}
+                  >
+                    {todayCopy.actionLabel}
+                  </Button>
+                ) : undefined
+              }
+            />
+          );
+        })() : (
           <ul className="divide-fade" aria-live="polite">
             {activeSessions.map((session, index) => (
               <li
@@ -201,14 +229,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
         )}
       </Card>
       </motion.div>
+      )}
 
-      {user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
+      {!isLoading && !dashboardError && user?.role !== "STUDENT" && <DashboardStats stats={stats} />}
 
       {/* Student quick stats (using StatCard with diagonal wash, no thick left border) */}
-      {user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalAbsent].some(Boolean) && (
-        <p className="italic text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
+      {!isLoading && !dashboardError && user?.role === "STUDENT" && stats && ![stats.totalPresent, stats.totalAbsent].some(Boolean) && (
+        <p className="text-[0.875rem] text-[var(--color-text-muted)]">No data yet</p>
       )}
-      {user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalAbsent].some(Boolean) && (
+      {!isLoading && !dashboardError && user?.role === "STUDENT" && stats && [stats.totalPresent, stats.totalAbsent].some(Boolean) && (
         <div className="grid grid-cols-2 gap-3">
           <StatCard
             title="Present"
@@ -226,7 +255,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateToTab })
       )}
 
       {/* Recent absences for students */}
-      {user?.role === "STUDENT" && stats && (
+      {!isLoading && !dashboardError && user?.role === "STUDENT" && stats && (
         <Card title="Recent absences" subtitle="Records that may need an excuse">
           {recentAbsences.length === 0 ? (
             <EmptyState title="No absences" description="Nice — you have no recent absences." />

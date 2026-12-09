@@ -295,6 +295,7 @@ h1, h2, h3 {
   body::before { animation: none; }
   .stagger-item { animation-delay: 0ms !important; }
   .press:active { transform: none; }
+  .skeleton-shimmer::after { display: none; }
 }
 
 button, [role="button"], a { touch-action: manipulation; min-height: 44px; -webkit-tap-highlight-color: transparent; }
