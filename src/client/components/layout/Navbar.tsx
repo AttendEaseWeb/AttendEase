@@ -11,7 +11,6 @@ import { Badge } from "../common/Badge";
 import { MenuSheet, MenuSheetItem } from "../common/MenuSheet";
 import {
   CalendarClock,
-  CheckCircle2,
   ChevronRight,
   Download,
   LogOut,
@@ -141,9 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
       <header className="pointer-events-auto w-full min-h-[calc(3.25rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] glass-bar rounded-b-[var(--radius-xl)] border-t-0 flex items-center">
         <div className="relative flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0 h-[3.25rem]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-[10px] inline-flex items-center justify-center text-[var(--color-on-primary)] accent-gradient shadow-[var(--elevation-1)] shrink-0">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            </div>
+            <img src="/icons/icon.svg" alt="" aria-hidden="true" className="w-7 h-7 rounded-[10px] shadow-[var(--elevation-1)] shrink-0" />
             <span
               className={`font-display font-extrabold text-[1.0625rem] tracking-tight text-[var(--color-on-surface)] truncate transition-[transform,opacity] duration-[var(--motion-base)] ease-[var(--ease-ios)] ${
                 isCollapsed ? "opacity-0 -translate-y-1 sm:opacity-100 sm:translate-y-0" : "opacity-100 translate-y-0"

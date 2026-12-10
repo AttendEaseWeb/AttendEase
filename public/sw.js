@@ -1,15 +1,20 @@
 let authToken = null;
 let localFirst = false;
 
-const CACHE_NAME = "attendease-cache-v14";
+const CACHE_NAME = "attendease-cache-v15";
 const API_CACHE_NAME = "attendease-api-cache-v1";
 const CORE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
   "/favicon.ico",
-  "/icon-192.png",
-  "/icon-512.png",
+  "/icons/icon.svg",
+  "/icons/favicon-32.png",
+  "/icons/apple-touch-icon-180.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-192.png",
+  "/icons/icon-maskable-512.png",
   "/OneSignalSDKWorker.js",
 ];
 
