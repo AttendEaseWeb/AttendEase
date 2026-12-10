@@ -29,6 +29,7 @@ export class OneSignalService {
               external_id: [parentEmail],
             },
             target_channel: "push",
+            chrome_web_icon: "/icons/icon-192.png",
             headings: { en: "Attendance Alert" },
             contents: {
               en: `${studentName} was marked ABSENT for ${record.subject}.`,
