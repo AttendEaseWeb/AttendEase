@@ -9,3 +9,4 @@ coverage/
 !.env.example
 screenshots/
 .tools/
+*.zip
