@@ -138,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab }) => {
           />
         )}
       </AnimatePresence>
-      <header className="pointer-events-auto w-full min-h-[calc(3.25rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-4 glass-bar rounded-b-[var(--radius-xl)] border-t-0 flex items-center">
+      <header className="pointer-events-auto w-full min-h-[calc(3.25rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] glass-bar rounded-b-[var(--radius-xl)] border-t-0 flex items-center">
         <div className="relative flex items-center justify-between gap-2 max-w-[1100px] mx-auto w-full min-w-0 h-[3.25rem]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-[10px] inline-flex items-center justify-center text-[var(--color-on-primary)] accent-gradient shadow-[var(--elevation-1)] shrink-0">

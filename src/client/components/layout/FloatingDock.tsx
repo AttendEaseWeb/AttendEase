@@ -223,7 +223,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
     <div
       data-nav-state={navState}
       data-keyboard-open={isKeyboardOpen ? "true" : "false"}
-      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+24px)] inset-x-4 sm:inset-x-6 z-30 pointer-events-none transition-opacity duration-200 ${
+      className={`fixed bottom-[calc(env(safe-area-inset-bottom)+24px)] inset-x-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:inset-x-6 z-30 pointer-events-none transition-opacity duration-200 ${
         isKeyboardOpen ? "opacity-0" : "opacity-100"
       }`}
     >

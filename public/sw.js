@@ -1,7 +1,7 @@
 let authToken = null;
 let localFirst = false;
 
-const CACHE_NAME = "attendease-cache-v13";
+const CACHE_NAME = "attendease-cache-v14";
 const API_CACHE_NAME = "attendease-api-cache-v1";
 const CORE_ASSETS = [
   "/",

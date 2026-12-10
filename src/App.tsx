@@ -142,7 +142,7 @@ function MainLayout() {
       >
         <main
           tabIndex={0}
-          className={`px-4 py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none transition-[padding-bottom] duration-[250ms] ease-out motion-reduce:transition-none ${
+          className={`px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] py-4 pt-[calc(4.25rem+env(safe-area-inset-top))] sm:px-6 max-w-[1100px] w-full mx-auto min-w-0 space-y-4 outline-none transition-[padding-bottom] duration-[250ms] ease-out motion-reduce:transition-none ${
             isKeyboardOpen
               ? "pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
               : isCollapsed
