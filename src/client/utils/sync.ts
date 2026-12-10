@@ -207,6 +207,19 @@ function scopedItemsForUser(items: QueuedSyncItem[], userId?: string): QueuedSyn
     .sort((a, b) => (a.sequence ?? a.timestamp ?? 0) - (b.sequence ?? b.timestamp ?? 0));
 }
 
+/** Adopt a sliding-renewal token returned by the server (X-Refreshed-Token). */
+export function adoptRefreshedToken(res: Response): void {
+  try {
+    const fresh = res.headers.get("X-Refreshed-Token");
+    if (!fresh || typeof localStorage === "undefined") return;
+    if (localStorage.getItem("attendease_token") === fresh) return;
+    localStorage.setItem("attendease_token", fresh);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.controller?.postMessage({ type: "SET_AUTH_TOKEN", token: fresh });
+    }
+  } catch { /* storage unavailable: keep current token */ }
+}
+
 function withAuth(options: RequestInit): RequestInit {
   const headers = new Headers(options.headers);
   if (!headers.has("Authorization") && typeof localStorage !== "undefined") {
@@ -321,6 +334,7 @@ export async function flushSyncQueue(includeFailed = false): Promise<SyncState> 
           }),
         );
 
+        adoptRefreshedToken(res);
         // SW returned offline fallback while fetch did not reject
         if (res.status === 503 && res.headers.get("X-Offline-Fallback") === "true") {
           lastError = "Connection lost while syncing";
@@ -720,6 +734,7 @@ export async function offlineCapableFetch(
 
   try {
     const res = await fetch(url, withAuth(options));
+    adoptRefreshedToken(res);
 
     // If SW synthesized an offline 503 response while browser thought it was online:
     if (res.status === 503 && res.headers.get("X-Offline-Fallback") === "true") {

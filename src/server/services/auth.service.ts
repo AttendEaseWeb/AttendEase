@@ -31,8 +31,36 @@ function b64url(input: string): string {
   return Buffer.from(input).toString("base64url");
 }
 
+// 30 days sliding window. Teachers work daily on PWA; a 1h access token made
+// them re-login constantly. Revoked server-side by rotating AUTH_TOKEN_SECRET.
+const DEFAULT_TTL_SECONDS = 30 * 24 * 3600;
+export function tokenTtlSeconds(): number {
+  const n = Number(process.env.AUTH_TOKEN_TTL_SECONDS || DEFAULT_TTL_SECONDS);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_TTL_SECONDS;
+}
+
+/** Renew when past halfway through its life; otherwise keep the same token. */
+export function maybeRenewToken(token: string): string | null {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  let payload: { id?: unknown; email?: unknown; name?: unknown; role?: unknown; issuedAt?: unknown; expiresAt?: unknown };
+  try {
+    payload = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+  } catch { return null; }
+  if (!payload?.id || !payload?.role || !payload.expiresAt) return null;
+  const expires = Date.parse(String(payload.expiresAt));
+  const issued = payload.issuedAt ? Date.parse(String(payload.issuedAt)) : NaN;
+  if (Number.isNaN(expires) || expires <= Date.now()) return null;
+  const total = Number.isFinite(issued) ? expires - issued : 0;
+  if (total > 0 && expires - Date.now() > total / 2) return null; // still fresh
+  return createToken({
+    id: String(payload.id), email: String(payload.email ?? ""),
+    name: String(payload.name ?? ""), role: payload.role as AuthUser["role"],
+  });
+}
+
 export function createToken(user: AuthUser): string {
-  const ttlSeconds = Number(process.env.AUTH_TOKEN_TTL_SECONDS || 3600);
+  const ttlSeconds = tokenTtlSeconds();
   const now = Date.now();
   const payload = {
     id: user.id,
@@ -101,8 +129,9 @@ export class AuthService {
     if (error || !data?.session) {
       throw new HttpError(401, "Invalid credentials"); // Supabase Auth rejects bad password
     }
-    // signed expiring session: prefer Supabase access_token; also issue HMAC token
-    return { user, token: data.session.access_token || createToken(user) };
+    // Issue our own long-lived HMAC token. The Supabase access_token lives
+    // only ~1h, which forced teachers to re-login daily.
+    return { user, token: createToken(user) };
   }
 
   static async register(req: RegisterRequest): Promise<AuthResponse> {

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { verifyToken, type AuthUser } from "../services/auth.service";
+import { maybeRenewToken, verifyToken, type AuthUser } from "../services/auth.service";
 import { supabase } from "../db/supabase";
 import { dbStore } from "../db/store";
 
@@ -60,6 +60,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return res.status(401).json({ error: { message: "Unauthenticated", statusCode: 401 } });
   }
   req.user = user; // identity from signed server session, never payload
+  // Sliding renewal: return a fresh token once the current one passes halfway.
+  const renewed = token ? maybeRenewToken(token) : null;
+  if (renewed && renewed !== token) res.setHeader("X-Refreshed-Token", renewed);
   return next();
 }
 
